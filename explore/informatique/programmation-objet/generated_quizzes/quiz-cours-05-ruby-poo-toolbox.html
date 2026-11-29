@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="poo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz · Ruby/POO Toolbox · POO L3</title>
+<meta name="description" content="Quiz interactif sur le cours 5 de POO (L3) : fichiers et répertoires, YAML et Marshal, exceptions, hooks, réflexion, gems et Bundler, ORM et ActiveRecord.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/quiz/assets/quiz.css">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/quiz/assets/quiz.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="../generated_courses/index.html">POO</a>
+    <span aria-current="page">Quiz · Ruby/POO Toolbox</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="quiz">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">POO</span> Quiz · L3</p>
+    <h1>Ruby/POO Toolbox</h1>
+    <p class="chapeau">Fichiers et répertoires, sérialisation (YAML, Marshal), exceptions, hooks, réflexion, gems et Bundler, ORM et ActiveRecord : lecture de code, conventions et deux questions à rédiger. Les réponses à du code ont été vérifiées à l'exécution (Ruby 3.3).</p>
+    <dl class="meta">
+      <div><dt>Porte sur</dt><dd><a href="../generated_courses/cours-05-ruby-poo-toolbox.html">Cours 5 · Ruby/POO Toolbox</a></dd></div>
+      <div><dt>Questions</dt><dd>27</dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-11-29">29 nov. 2026</time></dd></div>
+    </dl>
+  </header>
+
+  <noscript><p class="quiz-alerte">Ce quiz a besoin de JavaScript pour fonctionner.</p></noscript>
+
+</main>
+</div>
+
+<footer class="pied">POO · L3 · <a href="../generated_courses/index.html">tous les chapitres</a></footer>
+
+<script type="application/json" id="quiz-donnees">
+{
+ "id": "poo-cours-05-ruby-poo-toolbox",
+ "melanger": true,
+ "cours": [
+  {
+   "titre": "Cours 5 · Ruby/POO Toolbox",
+   "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html"
+  }
+ ],
+ "questions": [
+  {
+   "type": "trous",
+   "theme": "Entrées/sorties",
+   "difficulte": 1,
+   "enonce": "<p>Compléter à propos des modes d'ouverture de <code>File.open</code>.</p>",
+   "texte": "Le mode \"w\" {{0}} le fichier s'il existe ; le mode \"a\" écrit {{1}} du fichier ; ouvrir en mode \"r\" un fichier qui n'existe pas lève l'exception {{2}}.",
+   "trous": [
+    {
+     "choix": [
+      "écrase",
+      "complète",
+      "refuse d'ouvrir"
+     ],
+     "reponse": 0
+    },
+    {
+     "choix": [
+      "à la fin",
+      "au début",
+      "à la place"
+     ],
+     "reponse": 0
+    },
+    {
+     "reponses": [
+      "Errno::ENOENT",
+      "ENOENT"
+     ]
+    }
+   ],
+   "explication": "<p><code>\"w\"</code> crée le fichier ou l'écrase ; <code>\"a\"</code> (<span lang='en'>append</span>) ajoute à la fin, en créant le fichier au besoin ; <code>\"r\"</code>, le mode par défaut, exige un fichier existant, sinon Ruby lève <code>Errno::ENOENT</code> (« No such file or directory »), une sous-classe de <code>SystemCallError</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Ouvrir un fichier : la classe File",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#ouvrir-un-fichier-la-classe-file"
+   },
+   "id": "q01"
+  },
+  {
+   "type": "qcm",
+   "theme": "Entrées/sorties",
+   "difficulte": 2,
+   "enonce": "<p>Quel est l'intérêt d'écrire <code>File.open(\"log.txt\", \"a\") { |f| f.puts \"ok\" }</code> plutôt que <code>f = File.new(\"log.txt\", \"a\")</code> suivi de <code>f.puts \"ok\"</code> ?</p>",
+   "choix": [
+    "Le fichier est fermé automatiquement à la fin du bloc, même si une exception survient",
+    "Le fichier est ouvert en lecture et en écriture",
+    "Le contenu est écrit plus vite, sans tampon",
+    "<code>File.open</code> renvoie toujours l'objet fichier, même avec un bloc"
+   ],
+   "reponse": 0,
+   "explication": "<p>Avec un bloc, <code>File.open</code> passe le fichier au bloc puis le ferme, quoi qu'il arrive ; il renvoie alors la valeur du bloc (ici celle de <code>puts</code>, <code>nil</code>), pas le fichier. Sans bloc, il faut penser à <code>close</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Ouvrir un fichier : la classe File",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#ouvrir-un-fichier-la-classe-file"
+   },
+   "id": "q02"
+  },
+  {
+   "type": "qcm-multi",
+   "theme": "Sérialisation",
+   "difficulte": 2,
+   "enonce": "<p>Quelles affirmations sur YAML et Marshal sont justes ?</p>",
+   "choix": [
+    "Un fichier YAML se lit et se modifie dans un éditeur de texte",
+    "Marshal est plus rapide que YAML",
+    "Pour recharger un objet, la classe doit exister dans le programme qui recharge",
+    "Marshal produit un format portable entre langages",
+    "Le fichier sauvegardé contient le code des méthodes de la classe"
+   ],
+   "reponses": [
+    0,
+    1,
+    2
+   ],
+   "explication": "<p>YAML est un format texte, lisible et portable ; Marshal produit des <span lang='en'>blobs</span> binaires, illisibles et propres à Ruby, mais beaucoup plus rapides. Tous deux ne sauvegardent que le nom de la classe et les valeurs des variables d'instance : sans la classe, le rechargement échoue (<code>ArgumentError</code> « undefined class/module »).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Recharger un objet : la classe doit exister",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#recharger-un-objet-la-classe-doit-exister"
+   },
+   "id": "q03"
+  },
+  {
+   "type": "qcm",
+   "theme": "Sérialisation",
+   "difficulte": 3,
+   "enonce": "<p>Avec Ruby 3.3, <code>YAML.load(texte)</code> sur un texte qui commence par <code>--- !ruby/object:Ensemble</code> lève <code>Psych::DisallowedClass</code>, alors que la classe <code>Ensemble</code> est chargée. Comment recharger l'objet ?</p>",
+   "choix": [
+    "<code>YAML.load(texte, permitted_classes: [Ensemble])</code>",
+    "<code>require 'yaml'</code> une seconde fois",
+    "<code>Marshal.load(texte)</code>",
+    "<code>Ensemble.new(texte)</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Depuis Ruby 3.1 (Psych 4), <code>YAML.load</code> refuse de recréer un objet d'une classe qui n'est pas autorisée : on liste les classes permises (<code>permitted_classes:</code>), ou l'on emploie <code>YAML.unsafe_load</code> sur des données de confiance. Le support, plus ancien, utilise <code>YAML.load</code> directement.</p>",
+   "revoir": {
+    "texte": "Cours 5 · YAML et Marshal",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#yaml-et-marshal"
+   },
+   "id": "q04"
+  },
+  {
+   "type": "vrai-faux",
+   "theme": "Sérialisation",
+   "difficulte": 2,
+   "enonce": "<p>Appeler <code>Marshal.load</code> sur une chaîne reçue d'un utilisateur est sans danger, tant que le programme n'appelle ensuite aucune méthode de l'objet obtenu.</p>",
+   "reponse": false,
+   "explication": "<p><code>Marshal.load</code> recrée un objet de n'importe quelle classe chargée, nommée dans les données, et appelle déjà certaines de ses méthodes pendant le chargement (<code>marshal_load</code>, <code>_load</code>…) : des attaques connues exécutent ainsi du code. La règle : jamais de <code>Marshal.load</code> (ni de <code>YAML.unsafe_load</code>) sur des données venues de l'extérieur. (Le support dit que <code>Marshal.load</code> appelle <code>initialize</code> ; en réalité il ne le fait pas, mais le danger demeure.)</p>",
+   "revoir": {
+    "texte": "Cours 5 · Marshal : attention danger",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#marshal-attention-danger"
+   },
+   "id": "q05"
+  },
+  {
+   "type": "numerique",
+   "theme": "Exceptions",
+   "difficulte": 2,
+   "enonce": "<p>Qu'affiche ce programme ?</p><pre><code class='language-ruby'>essais = 0\nbegin\n  essais += 1\n  raise \"pas prêt\" if essais &lt; 4\nrescue\n  retry\nend\np essais</code></pre>",
+   "reponse": 4,
+   "tolerance": 0,
+   "indices": [
+    "<p><code>retry</code> revient au début du bloc <code>begin</code>, sans remettre <code>essais</code> à zéro.</p>"
+   ],
+   "explication": "<p>Les trois premiers passages lèvent une <code>RuntimeError</code>, que le <code>rescue</code> attrape avant de recommencer ; au quatrième, <code>essais &lt; 4</code> est faux : plus d'exception, le programme affiche 4. Sans condition d'arrêt, <code>retry</code> boucle indéfiniment.</p>",
+   "revoir": {
+    "texte": "Cours 5 · retry",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#retry"
+   },
+   "id": "q06"
+  },
+  {
+   "type": "qcm",
+   "theme": "Exceptions",
+   "difficulte": 3,
+   "enonce": "<p>Qu'affiche ce programme ?</p><pre><code class='language-ruby'>def f(x)\n  print \"a\"\n  10 / x\n  print \"b\"\nrescue ZeroDivisionError\n  print \"c\"\nelse\n  print \"d\"\nensure\n  print \"e\"\nend\nf(2)\nf(0)</code></pre>",
+   "choix": [
+    "<code>abdeace</code>",
+    "<code>abeace</code>",
+    "<code>abdace</code>",
+    "<code>abdeacde</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Le corps d'une méthode se comporte comme un <code>begin</code>. <code>f(2)</code> : pas d'erreur, donc <code>a</code>, <code>b</code>, puis <code>else</code> (<code>d</code>) et <code>ensure</code> (<code>e</code>). <code>f(0)</code> : <code>a</code>, la division lève <code>ZeroDivisionError</code>, <code>b</code> est sauté, <code>rescue</code> (<code>c</code>), pas de <code>else</code>, puis <code>ensure</code> (<code>e</code>).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Les blocs else et ensure",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#les-blocs-else-et-ensure"
+   },
+   "id": "q07"
+  },
+  {
+   "type": "qcm-multi",
+   "theme": "Exceptions",
+   "difficulte": 2,
+   "enonce": "<p>Un <code>rescue</code> écrit sans classe d'exception attrape lesquelles de ces exceptions ?</p>",
+   "choix": [
+    "<code>ZeroDivisionError</code>",
+    "<code>Errno::ENOENT</code>",
+    "<code>NoMethodError</code>",
+    "<code>Interrupt</code> (Ctrl-C)",
+    "<code>SystemExit</code> (appel à <code>exit</code>)"
+   ],
+   "reponses": [
+    0,
+    1,
+    2
+   ],
+   "explication": "<p>Sans classe, <code>rescue</code> attrape <code>StandardError</code> et ses filles : <code>ZeroDivisionError</code>, <code>SystemCallError</code> (dont <code>Errno::ENOENT</code>), <code>NameError</code> (dont <code>NoMethodError</code>)… <code>Interrupt</code> (sous <code>SignalException</code>) et <code>SystemExit</code> sont sur d'autres branches de la hiérarchie : le programme peut toujours être interrompu ou quitté.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Les exceptions sont des objets",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#les-exceptions-sont-des-objets"
+   },
+   "id": "q08"
+  },
+  {
+   "type": "association",
+   "theme": "Exceptions",
+   "difficulte": 2,
+   "enonce": "<p>Associer chaque forme de <code>raise</code> à son effet.</p>",
+   "paires": [
+    [
+     "<code>raise \"Service indisponible\"</code>",
+     "Lève une <code>RuntimeError</code> avec ce message"
+    ],
+    [
+     "<code>raise ArgumentError, \"vide\"</code>",
+     "Lève une exception d'une classe standard précise"
+    ],
+    [
+     "<code>raise</code> seul, dans un <code>rescue</code>",
+     "Relance l'exception en cours vers l'appelant"
+    ],
+    [
+     "<code>raise SoldeInsuffisantError.new(\"Retrait impossible.\", 200)</code>",
+     "Lève une instance d'une exception définie par le programme"
+    ]
+   ],
+   "explication": "<p>Le type le plus précis est la meilleure pratique : il permet aux <code>rescue</code> de cibler ce qu'ils savent traiter. Le <span lang='en'>re-raise</span> sert à journaliser une erreur avant de la laisser remonter. Une exception métier hérite de <code>StandardError</code> et peut porter des attributs (<code>montant_demande</code>).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Déclencher une exception : raise",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#declencher-une-exception-raise"
+   },
+   "id": "q09"
+  },
+  {
+   "type": "trous",
+   "theme": "Exceptions",
+   "difficulte": 2,
+   "enonce": "<p>Compléter la définition d'une exception métier qui mémorise le montant demandé.</p>",
+   "texte": "class SoldeInsuffisantError &lt; {{0}} ; attr_reader :montant ; def initialize(message, montant) ; @montant = montant ; {{1}}(message) ; end ; end",
+   "trous": [
+    {
+     "reponses": [
+      "StandardError"
+     ]
+    },
+    {
+     "reponses": [
+      "super"
+     ]
+    }
+   ],
+   "explication": "<p>Hériter de <code>StandardError</code> permet à un <code>rescue</code> ordinaire de l'attraper (hériter directement d'<code>Exception</code> est déconseillé). <code>super(message)</code> transmet le message au constructeur de <code>StandardError</code>, qui le rend disponible par <code>e.message</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Définir ses propres exceptions",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#definir-ses-propres-exceptions"
+   },
+   "id": "q10"
+  },
+  {
+   "type": "qcm",
+   "theme": "Hooks",
+   "difficulte": 2,
+   "enonce": "<p>Qu'affiche ce programme ?</p><pre><code class='language-ruby'>module M1\n  def go\n    super\n    puts \"M1\"\n  end\nend\nmodule M2\n  def go\n    super\n    puts \"M2\"\n  end\nend\nclass K\n  def go\n    puts \"K\"\n  end\n  prepend M1\n  prepend M2\nend\nK.new.go</code></pre>",
+   "choix": [
+    "K, puis M1, puis M2",
+    "M2, puis M1, puis K",
+    "K, puis M2, puis M1",
+    "M1, puis M2, puis K"
+   ],
+   "reponse": 0,
+   "explication": "<p><code>K.ancestors</code> commence par <code>[M2, M1, K, …]</code> : le dernier module préfixé reçoit l'appel en premier. Mais chacun appelle <code>super</code> <em>avant</em> d'afficher : l'appel descend jusqu'à <code>K</code>, qui affiche K, puis remonte : M1, puis M2. C'est le mécanisme du panier : le fichier est écrit avant l'affichage console.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Résultat, chaîne d'appel et intérêt",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#resultat-chaine-d-appel-et-interet"
+   },
+   "id": "q11"
+  },
+  {
+   "type": "ordre",
+   "theme": "Hooks",
+   "difficulte": 2,
+   "enonce": "<p>On écrit <code>class Panier</code>, avec <code>include C</code>, puis <code>prepend A</code>, puis <code>prepend B</code>. Remettre dans l'ordre <code>Panier.ancestors</code>.</p>",
+   "elements": [
+    "B",
+    "A",
+    "Panier",
+    "C",
+    "Object",
+    "Kernel",
+    "BasicObject"
+   ],
+   "explication": "<p><code>prepend</code> place un module <em>avant</em> la classe (le dernier préfixé en tête), <code>include</code> <em>après</em> elle. Vérifié en Ruby 3.3 : <code>[B, A, Panier, C, Object, Kernel, BasicObject]</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Résultat, chaîne d'appel et intérêt",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#resultat-chaine-d-appel-et-interet"
+   },
+   "id": "q12"
+  },
+  {
+   "type": "qcm-multi",
+   "theme": "Hooks",
+   "difficulte": 1,
+   "enonce": "<p>Dans l'exemple du panier, lesquels de ces besoins sont <strong>transverses</strong>, donc à placer dans des modules branchés sur le hook ?</p>",
+   "choix": [
+    "Écrire chaque ajout dans un fichier de log",
+    "Afficher chaque ajout dans la console",
+    "Mesurer la durée de chaque ajout",
+    "Mettre à jour le total du panier",
+    "Appliquer une remise ou la TVA"
+   ],
+   "reponses": [
+    0,
+    1,
+    2
+   ],
+   "explication": "<p>Un besoin transverse est une préoccupation technique qui revient partout (log, cache, droits d'accès, mesure de durée) ; il change quand les contraintes techniques changent. Le total, les remises, la TVA sont des règles du domaine : c'est la raison d'être de la classe, ils restent dedans.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Le problème à résoudre",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#le-probleme-a-resoudre"
+   },
+   "id": "q13"
+  },
+  {
+   "type": "qcm-multi",
+   "theme": "Réflexion",
+   "difficulte": 2,
+   "enonce": "<p>Lesquels de ces appels relèvent de l'<strong>intercession</strong> (le programme modifie sa propre structure ou son état) ?</p>",
+   "choix": [
+    "<code>Voiture.class_eval { define_method(:klaxonner) { \"Pouet\" } }</code>",
+    "<code>obj.instance_variable_set(\"@nom\", \"Alice\")</code>",
+    "<code>ma_voiture.respond_to?(:klaxonner)</code>",
+    "<code>Voiture.instance_methods(false)</code>",
+    "<code>obj.instance_variable_get(:@nom)</code>"
+   ],
+   "reponses": [
+    0,
+    1
+   ],
+   "explication": "<p>L'introspection pose des questions au code, en lecture seule : <code>respond_to?</code>, <code>instance_methods</code>, <code>instance_variables</code>, <code>instance_variable_get</code>, <code>ObjectSpace</code>. L'intercession le modifie : <code>class_eval</code>, <code>define_method</code>, <code>instance_variable_set</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Introspection et intercession",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#introspection-et-intercession"
+   },
+   "id": "q14"
+  },
+  {
+   "type": "numerique",
+   "theme": "Réflexion",
+   "difficulte": 3,
+   "enonce": "<p>Qu'affiche ce programme ?</p><pre><code class='language-ruby'>class Base\n  @@filles = []\n  def self.inherited(k)\n    @@filles &lt;&lt; k\n  end\n  def self.filles\n    @@filles\n  end\nend\nclass A &lt; Base; end\nclass B &lt; A; end\nclass C &lt; Base; end\np Base.filles.size</code></pre>",
+   "reponse": 3,
+   "tolerance": 0,
+   "indices": [
+    "<p>Une méthode de classe s'hérite, comme les autres.</p>"
+   ],
+   "explication": "<p><code>inherited</code> est appelé chaque fois qu'une classe est sous-classée. <code>A</code> hérite de la version de <code>Base</code> : quand <code>B</code> hérite de <code>A</code>, <code>A.inherited(B)</code> s'exécute aussi, et la variable de classe <code>@@filles</code> est partagée. On obtient <code>[A, B, C]</code>, soit 3 (c'est pourquoi le parc de véhicules liste aussi <code>Voiture</code>, petite-fille de <code>Vehicule</code>).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Garder la trace des instances et des sous-classes",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#garder-la-trace-des-instances-et-des-sous-classes"
+   },
+   "id": "q15"
+  },
+  {
+   "type": "qcm",
+   "theme": "Réflexion",
+   "difficulte": 2,
+   "enonce": "<p><code>Vehicule#initialize</code> ne prend aucun argument. Dans <code>VehiculeAMoteur &lt; Vehicule</code>, <code>initialize(identifiant)</code> commence par <code>super</code>, sans parenthèses. Que se passe-t-il à <code>VehiculeAMoteur.new(\"Clio\")</code> ?</p>",
+   "choix": [
+    "<code>ArgumentError</code> : <code>super</code> transmet <code>identifiant</code> à un <code>initialize</code> qui n'en attend pas",
+    "L'objet est créé normalement",
+    "<code>NoMethodError</code> : <code>super</code> n'existe pas dans <code>initialize</code>",
+    "<code>identifiant</code> est ignoré et vaut <code>nil</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Sans parenthèses, <code>super</code> transmet tous les arguments reçus ; <code>super()</code> n'en transmet aucun. Le support écrit <code>super</code> : avec Ruby 3.3, on obtient « wrong number of arguments (given 1, expected 0) ». Il faut <code>super()</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Garder la trace des instances et des sous-classes",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#garder-la-trace-des-instances-et-des-sous-classes"
+   },
+   "id": "q16"
+  },
+  {
+   "type": "numerique",
+   "theme": "Réflexion",
+   "difficulte": 3,
+   "enonce": "<p>Avec le module <code>JsonSerializable</code> du cours et la classe <code>Utilisateur</code> (attributs <code>nom</code> et <code>email</code>, valeurs par défaut <code>nil</code>), combien de variables d'instance a l'objet <code>Utilisateur.from_json('{\"nom\":\"A\",\"email\":\"a@b.fr\",\"admin\":true}')</code> ?</p>",
+   "reponse": 3,
+   "tolerance": 0,
+   "explication": "<p><code>Utilisateur.new</code> crée <code>@nom</code> et <code>@email</code> (à <code>nil</code>), puis <code>from_json</code> appelle <code>instance_variable_set</code> pour chaque clé, y compris <code>admin</code>, que la classe ne prévoit pas : 3 variables. Rien n'est exécuté, mais un attaquant peut ajouter ou écraser des attributs : on filtre les clés (par exemple <code>respond_to?(\"#{cle}=\")</code>).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Un exemple plus réaliste : sérialiser en JSON",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#un-exemple-plus-realiste-serialiser-en-json"
+   },
+   "id": "q17"
+  },
+  {
+   "type": "reponse-courte",
+   "theme": "Réflexion",
+   "difficulte": 1,
+   "enonce": "<p>Quel message envoyer à un objet pour obtenir la liste de ses variables d'instance (par exemple <code>[:@nom, :@email]</code>) ?</p>",
+   "reponses": [
+    "instance_variables",
+    "instance_variables()",
+    ".instance_variables"
+   ],
+   "explication": "<p><code>instance_variables</code> renvoie les noms, sous forme de symboles ; <code>instance_variable_get(nom)</code> donne la valeur. C'est ce que fait <code>to_json</code> dans <code>JsonSerializable</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Un exemple plus réaliste : sérialiser en JSON",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#un-exemple-plus-realiste-serialiser-en-json"
+   },
+   "id": "q18"
+  },
+  {
+   "type": "ordre",
+   "theme": "Gems et Bundler",
+   "difficulte": 1,
+   "enonce": "<p>Remettre dans l'ordre la mise en place d'un projet qui utilise la gem <code>sequel</code> avec Bundler, gems installées dans le projet.</p>",
+   "elements": [
+    "Écrire un <code>Gemfile</code> qui liste <code>sqlite3</code> et <code>sequel</code>",
+    "<code>bundle config set --local path vendor/bundle</code>",
+    "<code>bundle install</code>",
+    "Commencer le programme par <code>require 'bundler/setup'</code> puis <code>require 'sequel'</code>",
+    "<code>ruby mon_programme.rb</code>"
+   ],
+   "explication": "<p>Le <code>Gemfile</code> dit quelles gems il faut ; la configuration locale les fait installer dans <code>vendor/bundle</code> (pas de droits d'administrateur) ; <code>bundle install</code> les installe et écrit <code>Gemfile.lock</code> ; <code>require 'bundler/setup'</code> rend ces gems visibles au programme.</p>",
+   "revoir": {
+    "texte": "Cours 5 · La meilleure façon de faire : Bundler",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#la-meilleure-facon-de-faire-bundler"
+   },
+   "id": "q19"
+  },
+  {
+   "type": "qcm",
+   "theme": "Gems et Bundler",
+   "difficulte": 2,
+   "enonce": "<p>Après <code>bundle install</code>, quel fichier enregistre les versions exactes des gems installées (<code>sequel 5.110.0</code>, <code>sqlite3 2.10.2</code>…) pour qu'un autre poste installe les mêmes ?</p>",
+   "choix": [
+    "<code>Gemfile.lock</code>",
+    "<code>Gemfile</code>",
+    "<code>.bundle/config</code>",
+    "<code>vendor/bundle/ruby/3.3.0/specifications</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Le <code>Gemfile</code> dit ce qu'on veut (éventuellement sans version) ; <code>Gemfile.lock</code> fige ce qui a été installé, dépendances comprises (ici <code>bigdecimal</code>) ; on le conserve avec le projet. <code>.bundle/config</code> garde le réglage <code>path vendor/bundle</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · La meilleure façon de faire : Bundler",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#la-meilleure-facon-de-faire-bundler"
+   },
+   "id": "q20"
+  },
+  {
+   "type": "trous",
+   "theme": "ORM et ActiveRecord",
+   "difficulte": 1,
+   "enonce": "<p>Compléter le principe d'un ORM.</p>",
+   "texte": "Une couche ORM fait correspondre les tables à des {{0}}, les lignes à des {{1}} et les colonnes à des {{2}}. Les méthodes de {{3}} opèrent au niveau de la table (recherche…), les méthodes d'instance au niveau d'une ligne.",
+   "trous": [
+    {
+     "choix": [
+      "classes",
+      "objets",
+      "attributs"
+     ],
+     "reponse": 0
+    },
+    {
+     "choix": [
+      "objets",
+      "classes",
+      "méthodes"
+     ],
+     "reponse": 0
+    },
+    {
+     "choix": [
+      "attributs",
+      "classes",
+      "tables"
+     ],
+     "reponse": 0
+    },
+    {
+     "choix": [
+      "classe",
+      "instance",
+      "module"
+     ],
+     "reponse": 0
+    }
+   ],
+   "explication": "<p>Avec ActiveRecord, la table <code>contacts</code> est reliée à la classe <code>Contact</code>, chaque ligne est un objet <code>Contact</code>, et chaque colonne un attribut (<code>nom</code>, <code>adresse</code>…). <code>Contact.find(5)</code> est une méthode de classe ; <code>contact.save</code> une méthode d'instance.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Autre solution : l'objet-relationnel (ORM)",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#autre-solution-l-objet-relationnel-orm"
+   },
+   "id": "q21"
+  },
+  {
+   "type": "trous",
+   "theme": "ORM et ActiveRecord",
+   "difficulte": 2,
+   "enonce": "<p>On déclare <code>class Article &lt; ActiveRecord::Base; belongs_to :auteur; has_many :commentaires; end</code>. Compléter avec les conventions d'ActiveRecord.</p>",
+   "texte": "La classe Article est reliée à la table {{0}} ; la clé étrangère vers l'auteur est la colonne {{1}} de cette table ; la table commentaires contient une colonne {{2}}.",
+   "trous": [
+    {
+     "reponses": [
+      "articles"
+     ]
+    },
+    {
+     "reponses": [
+      "auteur_id"
+     ]
+    },
+    {
+     "reponses": [
+      "article_id"
+     ]
+    }
+   ],
+   "explication": "<p>Par convention : table au pluriel du nom de classe, clé primaire <code>id</code>, clé étrangère <code>autretable_id</code> (au singulier) du côté de <code>belongs_to</code>. Inutile de les déclarer ; <code>article.auteur.nom</code> et <code>article.commentaires</code> fonctionnent alors.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Modèle : les relations",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#modele-les-relations"
+   },
+   "id": "q22"
+  },
+  {
+   "type": "association",
+   "theme": "ORM et ActiveRecord",
+   "difficulte": 1,
+   "enonce": "<p>Associer chaque association d'ActiveRecord à un exemple.</p>",
+   "paires": [
+    [
+     "<code>belongs_to</code>",
+     "Un article appartient à un auteur"
+    ],
+    [
+     "<code>has_many</code>",
+     "Un article a plusieurs commentaires"
+    ],
+    [
+     "<code>has_one</code>",
+     "Un auteur a une seule fiche de biographie"
+    ],
+    [
+     "<code>has_and_belongs_to_many</code>",
+     "Un article a plusieurs catégories, une catégorie regroupe plusieurs articles"
+    ]
+   ],
+   "explication": "<p><code>belongs_to</code> se place du côté qui porte la clé étrangère (<code>articles.auteur_id</code>) ; <code>has_many</code> et <code>has_one</code> de l'autre côté ; <code>has_and_belongs_to_many</code> passe par une table de liaison (<code>articles_categories</code>, avec <code>article_id</code> et <code>categorie_id</code>).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Modèle : les relations",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#modele-les-relations"
+   },
+   "id": "q23"
+  },
+  {
+   "type": "qcm",
+   "theme": "ORM et ActiveRecord",
+   "difficulte": 2,
+   "enonce": "<p>Dans la démonstration, on crée <code>aut = Auteur.new(...)</code> et <code>art = Article.new(...)</code>, puis <code>art.auteur = aut</code>, sans rien sauvegarder. Que valent <code>art.auteur.nom</code> et <code>art.auteur_id</code> ?</p>",
+   "choix": [
+    "<code>\"Jacoboni\"</code> et <code>nil</code> : le lien existe en mémoire, mais l'auteur n'a pas encore d'<code>id</code>",
+    "<code>nil</code> et <code>nil</code> : rien n'existe avant <code>save</code>",
+    "<code>\"Jacoboni\"</code> et <code>1</code> : l'<code>id</code> est attribué à la création",
+    "Une exception : on ne peut pas associer des objets non sauvegardés"
+   ],
+   "reponse": 0,
+   "explication": "<p>« Ben oui ! Si on ne sauve pas, les id ne sont pas mis à jour dans la BD. » Un objet n'a d'<code>id</code> qu'une fois enregistré ; ensuite seulement la clé étrangère <code>auteur_id</code> est remplie. Après <code>save</code>, <code>aut.articles</code> retrouve les deux articles.</p>",
+   "revoir": {
+    "texte": "Cours 5 · La démonstration : articles, auteurs, commentaires",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#la-demonstration-articles-auteurs-commentaires"
+   },
+   "id": "q24"
+  },
+  {
+   "type": "vrai-faux",
+   "theme": "ORM et ActiveRecord",
+   "difficulte": 1,
+   "enonce": "<p>Avec des règles de validation dans le modèle, <code>save</code> renvoie <code>false</code> quand une règle n'est pas respectée, et l'objet n'est pas enregistré dans la base.</p>",
+   "reponse": true,
+   "explication": "<p>La validation se produit au moment de <code>save</code> : <code>true</code> si tout est valide, <code>false</code> sinon, sans écriture dans la base. <code>objet.errors.full_messages</code> donne les messages (par exemple « Prix doit être positif »).</p>",
+   "revoir": {
+    "texte": "Cours 5 · Modèle : la validation",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#modele-la-validation"
+   },
+   "id": "q25"
+  },
+  {
+   "type": "ouverte",
+   "theme": "Hooks",
+   "difficulte": 2,
+   "enonce": "<p>Expliquer ce qu'est un hook, en prenant l'exemple du panier : quel problème il résout, comment on branche un comportement (mots-clés), et ce qu'on y gagne.</p>",
+   "reponse_modele": "<p>Une classe <code>Panier</code> qui écrit elle-même dans un fichier et dans la console mélange son besoin métier (ajouter un produit, tenir le total) et des besoins transverses (log) : couplage fort. Le hook est une méthode vide, <code>on_produit_ajoute</code>, que <code>ajouter</code> appelle après son travail : « si quelqu'un veut écouter, qu'il en profite » (inversion de contrôle). Des modules redéfinissent ce hook, commencent par <code>super</code> et ajoutent leur comportement ; on les branche avec <code>prepend</code>, qui les place avant la classe dans <code>ancestors</code>. On y gagne la séparation des responsabilités (le panier ignore fichiers et console), l'extensibilité (autant de modules qu'on veut, sans toucher au code d'origine, et une ligne <code>prepend</code> à retirer pour en désactiver un) et la testabilité (le panier se teste seul).</p>",
+   "criteres": [
+    "Le problème : besoin métier et besoins transverses mélangés dans la classe",
+    "Le hook : méthode vide appelée par la classe à un moment clé",
+    "Les modules redéfinissent le hook et appellent super",
+    "Branchement avec prepend (ordre de ancestors)",
+    "Au moins deux bénéfices : séparation, extensibilité, testabilité"
+   ],
+   "revoir": {
+    "texte": "Cours 5 · Qu'est-ce qu'un hook ?",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#qu-est-ce-qu-un-hook"
+   },
+   "id": "q26"
+  },
+  {
+   "type": "ouverte",
+   "theme": "Sérialisation",
+   "difficulte": 3,
+   "enonce": "<p>Comparer la sérialisation par Marshal et celle du module <code>JsonSerializable</code> du cours : format, usage, sécurité, et la limite qui reste à la seconde.</p>",
+   "reponse_modele": "<p>Marshal produit un format binaire, rapide mais propre à Ruby et illisible ; il enregistre le nom de la classe et recrée, au chargement, un objet de n'importe quelle classe chargée : sur des données venues de l'extérieur, un attaquant peut faire recréer des objets choisis et exécuter du code. <code>JsonSerializable</code> utilise JSON, format texte universel (web, API) : <code>to_json</code> lit les variables d'instance par introspection, <code>from_json</code> crée un objet de la classe demandée par le programme et lui affecte les valeurs par intercession (<code>instance_variable_set</code>). Le JSON ne contient que des données : une chaîne <code>\"system(...)\"</code> reste une chaîne, jamais exécutée. La limite : toute clé devient une variable d'instance, y compris une clé inattendue (<code>admin</code>) ; il faut filtrer les clés (accesseurs déclarés ou liste blanche).</p>",
+   "criteres": [
+    "Marshal : binaire, rapide, propre à Ruby",
+    "Marshal.load recrée des objets de classes choisies par les données : dangereux sur des données externes",
+    "JSON : texte universel, interopérabilité",
+    "to_json par introspection, from_json par intercession, la classe est choisie par le programme",
+    "Limite : attributs arbitraires, d'où un filtrage des clés"
+   ],
+   "revoir": {
+    "texte": "Cours 5 · Un exemple plus réaliste : sérialiser en JSON",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#un-exemple-plus-realiste-serialiser-en-json"
+   },
+   "id": "q27"
+  }
+ ]
+}
+</script>
+
+</body>
+</html>

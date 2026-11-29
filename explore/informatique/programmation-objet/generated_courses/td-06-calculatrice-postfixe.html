@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="poo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 6 · Calculatrice postfixe · POO L3</title>
+<meta name="description" content="TD 6 interactif d'introduction à la POO (L3) : simulation d'une calculatrice postfixe (notation polonaise inversée) avec un écran, une unité centrale et une hiérarchie de touches ; tableau de simulation, diagramme de classes et code Ruby, corrections de l'enseignant cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">POO</a>
+    <span aria-current="page">TD 6 · Calculatrice postfixe</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">POO</span> TD 6 · L3 S5 · interactif</p>
+    <h1>Calculatrice postfixe</h1>
+    <p class="chapeau">On simule en Ruby une calculatrice en notation polonaise inversée, à la manière des calculatrices HP : un écran qui gère la saisie, une unité centrale qui tient la pile et calcule, et des touches qui encapsulent chacune une commande. Le but est une architecture où l'on ajoute une opération sans toucher au cœur du système.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/TD6/Sujet%20Td6%202025.pdf">Sujet Td6 2025.pdf</a> · 2 pages (P. Jacoboni, E. Delozanne)</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-03-heritage.html">Cours 3 · L'héritage</a> (classes abstraites, polymorphisme), <a href="cours-04-manipuler-des-donnees.html">Cours 4 · Manipuler des données</a> (blocs)</dd></div>
+      <div><dt>Séance</dt><dd>TD de POO, sujet mis sur UMTICE le 18 novembre 2026 ; il prépare le <a href="../TP/TP4/TP4-2026.pdf">TP 4</a></dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-11-29">29 nov. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Répartir les responsabilités entre trois composants qui coopèrent : écran, unité centrale, touches.</li>
+        <li>Concevoir une hiérarchie de touches dont la racine est abstraite et où chaque sous-classe sait s'activer (<code>activeToi</code>).</li>
+        <li>Passer une opération à une touche sous forme de bloc (lambda) : une nouvelle opération ne demande qu'une nouvelle touche.</li>
+        <li>Faire évoluer la conception : des entiers aux nombres réels.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-03-heritage.html">Héritage, redéfinition, <code>super</code>, classes abstraites</a> (cours 3)</li>
+        <li><a href="cours-04-manipuler-des-donnees.html">Blocs, <code>Proc</code> et lambdas, <code>each</code></a> (cours 4)</li>
+        <li>Une pile : <code>empiler</code>, <code>depiler</code>, <code>sommet</code>, <code>vide</code>, <code>raz</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Le tableau se remplit case par case ; le diagramme se dessine dans l'atelier (double-clic sur le fond pour une classe, « Les deux » montre aussi la vue texte) ; le code s'écrit dans l'éditeur Ruby (Tab indente). Ruby ne s'exécute pas ici.</li>
+      <li>L'enseignant a publié une correction : le déroulé du tableau et le diagramme de classes (diapos de <a href="../TD/TD6/L'analyse%20de%20la%20calculatrice%20(21%20diapos)/index.html">L'analyse de la calculatrice</a>), et le code de la version réelle (<code>TD/TD6/calculatrice_Réél.rb</code>, avec la pile <code>tdaPile.rb</code>). Elle est derrière le bouton <strong>Correction</strong>, après confirmation. Les autres réponses sont des solutions proposées, tirées de cette correction. Fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul. Avec le serveur local (<code>lancer.bat</code>), il va dans <code>td_results/</code> et Claude est disponible pour t'aider ou te corriger.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>L'énoncé <span class="ref">p. 1</span></h2>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Énoncé <span>Simulation d'une calculatrice postfixe</span></p>
+      <p>L'objectif est de développer une simulation en Ruby d'une calculatrice postfixe (notation polonaise inversée). L'intérêt de cette approche est de pouvoir exprimer des expressions sans parenthésage, par exemple <code>35 enter 3 + 4 enter 10 * 5 ! + -</code> retourne la valeur −122. Cela correspond à l'expression parenthésée (35 + 3) − ((4 × 10) + 5 !).</p>
+      <p>L'architecture devra être orientée objet et permettre d'ajouter facilement de nouvelles fonctionnalités (nouvelles opérations) sans modifier le cœur du système. La calculatrice sera composée de trois composants principaux :</p>
+      <ul>
+        <li>un <strong>Écran</strong> (<code>Ecran</code>), qui gère l'affichage et la logique de saisie des nombres ;</li>
+        <li>une <strong>Unité Centrale</strong> (<code>UniteCentrale</code>), qui contient la pile de calcul et exécute les opérations. On utilisera sans la redéfinir une classe <code>Pile</code> qui possède les fonctions suivantes : <code>sommet</code>, <code>dépiler</code>, <code>empiler</code>, <code>vide</code> (teste si une pile est vide) et <code>raz</code> (vide la pile). Vous pouvez également utiliser un objet de la classe <code>Pile</code> du système si elle existe ;</li>
+        <li>des <strong>Touches</strong> (<code>Touche</code> et ses dérivés), qui représentent les interactions de l'utilisateur et encapsulent des commandes.</li>
+      </ul>
+      <p>On peut considérer plusieurs sortes de touches :</p>
+      <ul>
+        <li>des touches numériques pour saisir les chiffres (0, 1, 2, 3, 4, 5, 6, 7, 8, 9) ;</li>
+        <li>des touches qui permettent d'effectuer un calcul sur les valeurs saisies :
+          <ul>
+            <li>des fonctions binaires (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) qui opèrent avec 2 opérandes arithmétiques : il faudra utiliser le sommet de la pile comme opérande gauche et la valeur de l'écran comme opérande droite ;</li>
+            <li>des fonctions unaires (<code>fibo</code>, <code>facto</code>…), qui opèrent sur la valeur numérique affichée à l'écran et affichent le résultat sur l'écran ;</li>
+          </ul>
+        </li>
+        <li>des fonctions spéciales qui opèrent directement sur la calculatrice (<code>enter</code>, <code>clear</code>, etc.).</li>
+      </ul>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Spécifications <span>Le modèle RPN et la saisie des nombres</span></p>
+      <p>Le comportement de la calculatrice s'inspire du modèle RPN (Reverse Polish Notation) sophistiqué, popularisé par les calculatrices HP classiques. Dans ce sujet, quand on utilise le terme écran, il s'agit bien évidemment de l'écran de la calculatrice qu'on simule et pas de l'écran de l'ordinateur qu'on utilise pour la simulation. On ne s'intéresse pas à l'interface graphique de cette calculatrice : pour activer une touche, on enverra un message à la touche (<code>activeToi</code> par exemple).</p>
+      <p><strong>La saisie de nombres</strong></p>
+      <ul>
+        <li>Lorsque l'utilisateur appuie sur des touches numériques, les chiffres sont concaténés pour former un nombre sur l'écran.</li>
+        <li>La saisie d'un nombre est terminée lorsque l'utilisateur utilise la touche entrée ou une touche d'opérateur.
+          <ul>
+            <li>Si c'est la touche <code>enter</code>, on attend ensuite la saisie d'un nouveau nombre (exemple <code>30 enter 4</code>). Donc le prochain chiffre saisi doit remplacer le nombre présent à l'écran et il faut sauvegarder celui-ci dans la pile de l'Unité centrale.</li>
+            <li>Si c'est un opérateur unaire, il s'applique sur le nombre présent à l'écran. Le calcul est effectué et l'écran est remplacé par le résultat.</li>
+            <li>Si c'est un opérateur binaire, on dépile pour obtenir l'opérande gauche, l'écran représente l'opérande droite et le calcul est effectué, le résultat est stocké dans l'écran.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>On a donc besoin d'un indicateur qui sert à préciser ce qui se passe quand on utilise une touche numérique. Cet indicateur peut s'appeler <em>recouvrement</em> :</p>
+      <ul>
+        <li>quand il est actif, l'appui sur une touche numérique provoque la mise en pile de la valeur de l'écran puis l'affichage sur l'écran de l'étiquette de la touche ;</li>
+        <li>quand il est inactif, l'appui sur une touche numérique provoque la concaténation de la valeur actuelle de l'écran avec l'étiquette de la touche.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Tableau de simulation de référence <span class="ref">p. 2</span></h2>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Simulation <span>Le déroulé pas à pas</span></p>
+      <p>Pour bien comprendre le fonctionnement attendu de la calculatrice, simuler dans ce tableau l'exécution pas à pas de la saisie de l'expression <code>35 enter 3 + 4 enter 10 * 5 ! + -</code> (qui doit produire le résultat <strong>−122</strong> et laisser la pile vide). Voici le déroulé exact attendu :</p>
+    </div>
+
+    <div class="atelier" id="td6-simulation" data-editeur="table">
+      <script type="application/json">
+      {
+        "titre": "Tableau de simulation",
+        "options": {
+          "verrou": "depart",
+          "lignes": false,
+          "ordre": true,
+          "complet": true
+        },
+        "consigne": "<p>Une ligne par touche pressée. Pile écrite du bas vers le sommet, entre crochets (<code>[38, 4]</code>, <code>[]</code> si elle est vide) ; mode de recouvrement « Actif » ou « Inactif ». La colonne « Action et Logique » se rédige librement : à la comparaison, ses cases diffèrent presque toujours de la correction sans être fausses ; ce sont les quatre autres colonnes qui comptent.</p>",
+        "depart": [
+          "| Étape | Touche(s) | Action et Logique | État de la Pile (Après) | État de l'Écran (Après) | Mode Recouvrement |",
+          "|---|---|---|---|---|---|",
+          "| 1 |  |  |  |  |  |",
+          "| 2 |  |  |  |  |  |",
+          "| 3 |  |  |  |  |  |",
+          "| 4 |  |  |  |  |  |",
+          "| 5 |  |  |  |  |  |",
+          "| 6 |  |  |  |  |  |",
+          "| 7 |  |  |  |  |  |",
+          "| 8 |  |  |  |  |  |",
+          "| 9 |  |  |  |  |  |",
+          "| 10 |  |  |  |  |  |",
+          "| 11 |  |  |  |  |  |",
+          "| 12 |  |  |  |  |  |",
+          "| 13 |  |  |  |  |  |",
+          "| 14 |  |  |  |  |  |"
+        ],
+        "solution": [
+          "| Étape | Touche(s) | Action et Logique | État de la Pile (Après) | État de l'Écran (Après) | Mode Recouvrement |",
+          "|---|---|---|---|---|---|",
+          "| 1 | 3 | Saisie du premier chiffre. | [] | 3 | Inactif |",
+          "| 2 | 5 | Concaténation du second chiffre. | [] | 35 | Inactif |",
+          "| 3 | enter | L'écran est « marqué ». Le mode Recouvrement est activé. | [] | 35 | Actif |",
+          "| 4 | 3 | Saisie en mode Recouvrement : 35 est empilé. | [35] | 3 | Inactif |",
+          "| 5 | + | Op. binaire : 35 (pile) + 3 (écran) = 38. | [] | 38 | Actif |",
+          "| 6 | 4 | Saisie en mode Recouvrement : 38 est empilé. | [38] | 4 | Inactif |",
+          "| 7 | enter | L'écran est « marqué ». Le mode Recouvrement est activé. | [38] | 4 | Actif |",
+          "| 8 | 1 | Saisie en mode Recouvrement : 4 est empilé. | [38, 4] | 1 | Inactif |",
+          "| 9 | 0 | Concaténation du second chiffre. | [38, 4] | 10 | Inactif |",
+          "| 10 | * | Op. binaire : 4 (pile) * 10 (écran) = 40. | [38] | 40 | Actif |",
+          "| 11 | 5 | Saisie en mode Recouvrement : 40 est empilé. | [38, 40] | 5 | Inactif |",
+          "| 12 | ! | Op. unaire : 5! (écran) = 120. | [38, 40] | 120 | Actif |",
+          "| 13 | + | Op. binaire : 40 (pile) + 120 (écran) = 160. | [38] | 160 | Actif |",
+          "| 14 | - | Op. binaire : 38 (pile) - 160 (écran) = -122. | [] | -122 | Actif |"
+        ],
+        "solution_source": "enseignant",
+        "explication": "<p>Le tableau de l'enseignant (diapo 3 de <em>L'analyse de la calculatrice</em>). Les deux pièges : <code>enter</code> n'empile rien, il ne fait qu'activer le recouvrement (c'est le chiffre suivant qui empile l'écran, étapes 4, 8 et 11) ; et un calcul laisse son résultat à l'écran, pas dans la pile, avec le recouvrement actif. À l'étape 6, c'est donc ce résultat, 38, qui est empilé par la saisie du 4. Le <code>enter</code> de l'étape 7 vient juste après une saisie : il ne change que le mode.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Les questions <span class="ref">p. 2</span></h2>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 1 <span>Diagramme de classes</span></p>
+      <p>Donnez le diagramme de classe.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Trois sortes de touches, dont une famille de « touches fonction » qui partagent la connaissance de l'unité centrale et d'un bloc à exécuter. Qui connaît qui ? Une touche numérique parle à l'écran ; une touche fonction, à l'unité centrale ; l'écran et l'unité centrale se connaissent l'un l'autre.</p>
+    </details>
+
+    <div class="atelier" id="td6-q1-classes" data-editeur="classes">
+      <script type="application/json">
+      {
+        "titre": "Question 1. Diagramme de classes",
+        "options": {
+          "methodes": true
+        },
+        "hauteur": 640,
+        "solution": [
+          "classe abstraite Touche",
+          "  - label : String",
+          "  + activeToi()",
+          "classe abstraite TFonction",
+          "  - uc : UniteCentrale",
+          "  - proc : Proc",
+          "classe TNumerique",
+          "  - ecran : Ecran",
+          "  + activeToi()",
+          "classe TFBinaire",
+          "  + activeToi()",
+          "classe TFUnaire",
+          "  + activeToi()",
+          "classe TFSpeciale",
+          "  - proc : Proc",
+          "  + activeToi()",
+          "classe UniteCentrale",
+          "  - ecran : Ecran",
+          "  - pile : Array",
+          "  + init()",
+          "  + empiler(valeur)",
+          "  + validation()",
+          "  + operation_unaire(proc)",
+          "  + operation_binaire(proc)",
+          "classe Ecran",
+          "  - afficheur : String",
+          "  - uc : UniteCentrale",
+          "  - recouvrir : Boolean",
+          "  + raz()",
+          "  + activer_recouvrir()",
+          "  + saisie_chiffre(chiffre)",
+          "  + valeur() : Integer",
+          "  + valeur=(valeur)",
+          "TFonction --|> Touche",
+          "TNumerique --|> Touche",
+          "TFSpeciale --|> Touche",
+          "TFBinaire --|> TFonction",
+          "TFUnaire --|> TFonction",
+          "TNumerique \"*\" --> \"1\" Ecran : interagit avec",
+          "TFonction \"*\" --> \"1\" UniteCentrale : interagit avec",
+          "TFSpeciale \"*\" --> \"1\" UniteCentrale : interagit avec (via Proc)",
+          "UniteCentrale \"1\" *-- \"1\" Ecran : crée et possède",
+          "Ecran \"1\" --> \"1\" UniteCentrale : communique avec"
+        ],
+        "solution_source": "enseignant",
+        "explication": "<p>Le diagramme final de l'enseignant (diapo 21). <code>Touche</code> et <code>TFonction</code> sont abstraites : leur <code>activeToi</code> est de la responsabilité des sous-classes. <code>TFSpeciale</code> hérite directement de <code>Touche</code> : elle exécute une commande de l'unité centrale (<code>enter</code>, <code>C</code>) sans aller chercher d'opérande dans la pile ou à l'écran, ce n'est pas vraiment une touche de fonction (la diapo 20 la plaçait encore sous <code>TFonction</code> ; les deux se défendent). En Ruby, la fonction d'une touche est un bloc (<code>Proc</code>) : une seule variable <code>proc</code> sert aux fonctions unaires et binaires, là où C++ ou Java demanderaient un type par arité. L'unité centrale crée l'écran et le garde ; l'écran la connaît pour lui faire empiler sa valeur. Les multiplicités ne sont pas toutes sur le diagramme de l'enseignant : chaque touche connaît un seul écran ou une seule unité centrale, qui sert à toutes les touches.</p><p>Le diagramme note <code>valeur() : int</code> et une pile <code>Array</code> ; le code de l'enseignant rend un flottant (version réelle) et utilise une classe <code>TDAPile</code>.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 2 <span>Créer la calculatrice</span></p>
+      <p>Donnez le code Ruby permettant de créer la calculatrice.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Les classes d'abord, puis la création : l'unité centrale (qui crée son écran), les dix touches numériques, et une touche par opération, chacune avec son bloc. La pile s'appelle <code>TDAPile</code> chez l'enseignant (<code>empile</code>, <code>depile</code>, <code>estVide?</code>, <code>sommet</code>, <code>raz</code>).</p>
+    </details>
+
+    <div class="atelier" id="td6-q2-code" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 2. Les classes et la création de la calculatrice",
+        "options": {
+          "langage": "ruby",
+          "lignes": 30
+        },
+        "solution": [
+          "require_relative 'tdaPile'",
+          "",
+          "class Ecran",
+          "  attr_reader :afficheur",
+          "",
+          "  def initialize(uc)",
+          "    @uc = uc",
+          "    raz",
+          "  end",
+          "",
+          "  def raz",
+          "    @afficheur = \"\"",
+          "    @recouvrir = false",
+          "  end",
+          "",
+          "  def activer_recouvrir",
+          "    @recouvrir = true",
+          "  end",
+          "",
+          "  def saisie_chiffre(chiffre)",
+          "    if @recouvrir",
+          "      @uc.empiler(valeur)",
+          "      @afficheur = \"\"",
+          "      @recouvrir = false",
+          "    end",
+          "    @afficheur += chiffre.to_s",
+          "  end",
+          "",
+          "  def valeur",
+          "    @afficheur.empty? ? 0 : @afficheur.to_i",
+          "  end",
+          "",
+          "  def valeur=(val)",
+          "    @afficheur = val.to_s",
+          "  end",
+          "",
+          "  def to_s",
+          "    \"-> #{@afficheur}\"",
+          "  end",
+          "end",
+          "",
+          "class UniteCentrale",
+          "  attr_reader :ecran",
+          "",
+          "  def initialize",
+          "    @ecran = Ecran.new(self)",
+          "    init",
+          "  end",
+          "",
+          "  def init",
+          "    @pile = TDAPile.new",
+          "    @ecran.raz",
+          "  end",
+          "",
+          "  def empiler(val)",
+          "    @pile.empile(val)",
+          "  end",
+          "",
+          "  def validation",
+          "    @ecran.activer_recouvrir",
+          "  end",
+          "",
+          "  def operation_unaire(proc)",
+          "    @ecran.valeur = proc.call(@ecran.valeur)",
+          "    @ecran.activer_recouvrir",
+          "  end",
+          "",
+          "  def operation_binaire(proc)",
+          "    return if @pile.estVide?",
+          "    a = @pile.depile",
+          "    b = @ecran.valeur",
+          "    @ecran.valeur = proc.call(a, b)",
+          "    @ecran.activer_recouvrir",
+          "  end",
+          "end",
+          "",
+          "class Touche",
+          "  def initialize(label)",
+          "    @label = label",
+          "  end",
+          "",
+          "  def activeToi",
+          "    raise NotImplementedError",
+          "  end",
+          "end",
+          "",
+          "class TNumerique < Touche",
+          "  def initialize(label, ecran)",
+          "    super(label)",
+          "    @ecran = ecran",
+          "  end",
+          "",
+          "  def activeToi",
+          "    @ecran.saisie_chiffre(@label)",
+          "  end",
+          "end",
+          "",
+          "class TFonction < Touche",
+          "  def initialize(label, uc, proc)",
+          "    super(label)",
+          "    @uc = uc",
+          "    @proc = proc",
+          "  end",
+          "end",
+          "",
+          "class TFBinaire < TFonction",
+          "  def activeToi",
+          "    @uc.operation_binaire(@proc)",
+          "  end",
+          "end",
+          "",
+          "class TFUnaire < TFonction",
+          "  def activeToi",
+          "    @uc.operation_unaire(@proc)",
+          "  end",
+          "end",
+          "",
+          "class TFSpeciale < Touche",
+          "  def initialize(label, proc)",
+          "    super(label)",
+          "    @proc = proc",
+          "  end",
+          "",
+          "  def activeToi",
+          "    @proc.call",
+          "  end",
+          "end",
+          "",
+          "# Création de la calculatrice",
+          "uc = UniteCentrale.new",
+          "ecran = uc.ecran",
+          "",
+          "t0 = TNumerique.new(\"0\", ecran)",
+          "t1 = TNumerique.new(\"1\", ecran)",
+          "t2 = TNumerique.new(\"2\", ecran)",
+          "t3 = TNumerique.new(\"3\", ecran)",
+          "t4 = TNumerique.new(\"4\", ecran)",
+          "t5 = TNumerique.new(\"5\", ecran)",
+          "t6 = TNumerique.new(\"6\", ecran)",
+          "t7 = TNumerique.new(\"7\", ecran)",
+          "t8 = TNumerique.new(\"8\", ecran)",
+          "t9 = TNumerique.new(\"9\", ecran)",
+          "",
+          "plus  = TFBinaire.new(\"+\", uc, ->(a, b) { a + b })",
+          "moins = TFBinaire.new(\"-\", uc, ->(a, b) { a - b })",
+          "mult  = TFBinaire.new(\"*\", uc, ->(a, b) { a * b })",
+          "div   = TFBinaire.new(\"/\", uc, ->(a, b) { a / b })",
+          "",
+          "def facto(n)",
+          "  n.zero? ? 1 : (1..n).inject(:*)",
+          "end",
+          "",
+          "fac = TFUnaire.new(\"!\", uc, ->(n) { facto(n) })",
+          "inv = TFUnaire.new(\"+-\", uc, ->(a) { -a })",
+          "",
+          "valid = TFSpeciale.new(\"enter\", -> { uc.validation })",
+          "reset = TFSpeciale.new(\"C\", -> { uc.init })",
+          ""
+        ],
+        "explication": "<p>Solution proposée : le code de l'enseignant (<code>calculatrice_Réél.rb</code>) ramené aux entiers, c'est-à-dire sans la touche point et avec <code>to_i</code> au lieu de <code>to_f</code> dans <code>Ecran#valeur</code> ; le reste est le sien. Chaque touche ne fait qu'une chose : transmettre un message. La logique de saisie est dans l'écran (recouvrement), le calcul dans l'unité centrale, qui reçoit l'opération sous forme de bloc et n'a donc aucun <code>case</code> sur les opérateurs. <code>TDAPile</code> (fichier <code>tdaPile.rb</code> de l'enseignant) joue le rôle de la classe <code>Pile</code> du sujet, avec <code>empile</code>, <code>depile</code> et <code>estVide?</code> pour <code>empiler</code>, <code>dépiler</code> et <code>vide</code>. Une opération binaire sur une pile vide est ignorée sans message (<code>return if @pile.estVide?</code>).</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 3 <span>Évaluer une expression</span></p>
+      <p>Donnez le code Ruby permettant de lancer l'évaluation de l'expression <code>35 enter 3 + 4 enter 10 * 5 ! + -</code>.</p>
+    </div>
+
+    <div class="atelier" id="td6-q3-code" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 3. Évaluation de 35 enter 3 + 4 enter 10 * 5 ! + -",
+        "options": {
+          "langage": "ruby",
+          "lignes": 8
+        },
+        "solution": [
+          "uc.init",
+          "[t3, t5, valid, t3, plus, t4, valid, t1, t0, mult, t5, fac, plus, moins].each(&:activeToi)",
+          "puts ecran   # -> -122",
+          ""
+        ],
+        "solution_source": "enseignant",
+        "explication": "<p>Le programme de test de l'enseignant : chaque touche de la suite reçoit le message <code>activeToi</code> (<code>each(&amp;:activeToi)</code> est la forme courte de <code>each { |t| t.activeToi }</code>). Le résultat reste à l'écran et la pile est vide. Avec la version réelle de l'enseignant, l'écran affiche <code>-122.0</code>. On peut aussi décomposer une chaîne (<code>\"35 enter 3 + …\".split</code>) et retrouver la touche de chaque mot dans une table : c'est ce que demande le REPL du TP 4.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 4 <span>Un nouvel opérateur</span></p>
+      <p>Donnez le code Ruby permettant d'ajouter l'opérateur x².</p>
+    </div>
+
+    <div class="atelier" id="td6-q4-code" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 4. L'opérateur x²",
+        "options": {
+          "langage": "ruby",
+          "lignes": 8
+        },
+        "solution": [
+          "carre = TFUnaire.new(\"x2\", uc, ->(x) { x * x })",
+          "",
+          "# Exemple : 12 x2 enter 5 +  ->  149",
+          "uc.init",
+          "[t1, t2, carre, valid, t5, plus].each(&:activeToi)",
+          "puts ecran",
+          ""
+        ],
+        "explication": "<p>Solution proposée : une seule ligne, une nouvelle touche unaire avec son bloc. Aucune classe n'est modifiée : c'est l'intérêt de passer l'opération en bloc plutôt que de la coder dans l'unité centrale (principe ouvert/fermé, que le TP 4 développe). Dans l'exemple, 12 x2 donne 144 et active le recouvrement ; <code>enter</code> le laisse actif ; 5 empile 144 ; <code>+</code> donne 149.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 5 <span>Les nombres réels</span></p>
+      <p>Quels sont les changements à apporter à votre calculatrice pour prendre en compte la saisie et la gestion des nombres réels ? Réaliser cette seconde version de la calculatrice.</p>
+    </div>
+
+    <div class="atelier" id="td6-q5-texte" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 5. Les changements à apporter",
+        "options": {
+          "lignes": 8,
+          "placeholder": "Les classes à modifier, celles à ajouter, et pourquoi."
+        },
+        "solution": [
+          "Il faut une touche « . » et savoir lire un réel à l'écran ; rien ne change dans l'unité centrale ni dans les touches de fonction.",
+          "",
+          "1. Une nouvelle touche, TPoint (sous-classe de Touche, reliée à l'écran comme TNumerique) : son activeToi envoie ajoute_point à l'écran.",
+          "2. L'écran apprend ajoute_point : en mode recouvrement, il commence un nouveau nombre (comme pour un chiffre : empiler l'écran, puis afficher « 0 ») ; un écran vide devient « 0 » ; enfin il ajoute « . » s'il n'y a pas déjà un point.",
+          "3. Ecran#valeur convertit en réel (to_f, 0.0 pour un écran vide) au lieu d'un entier.",
+          "4. Les opérations restent les mêmes blocs ; seule la factorielle doit convertir son opérande en entier (facto(n.to_i)).",
+          "",
+          "Exemple : 3 . 5 enter 2 . 1 + donne 5.6."
+        ],
+        "solution_source": "enseignant",
+        "explication": "<p>D'après la correction de l'enseignant : dans <code>calculatrice_Réél.rb</code>, les ajouts sont marqués « POUR AJOUTER LE TRAITEMENT DES NOMBRE RÉÉL ». La conception tient : l'ajout se fait par une nouvelle touche et une méthode de l'écran, le seul composant qui sait comment un nombre se saisit.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="atelier" id="td6-q5-code" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 5. La seconde version (réels)",
+        "options": {
+          "langage": "ruby",
+          "lignes": 24
+        },
+        "consigne": "<p>Les seules parties qui changent : l'écran, la nouvelle touche, la factorielle et un essai (<code>3.5 enter 2.1 +</code>).</p>",
+        "solution": [
+          "class Ecran",
+          "  # ... initialize, raz, activer_recouvrir, saisie_chiffre, valeur=, to_s inchangés",
+          "",
+          "  # POUR AJOUTER LE TRAITEMENT DES NOMBRE RÉÉL",
+          "  def ajoute_point",
+          "    if @recouvrir",
+          "      saisie_chiffre('0')",
+          "    elsif @afficheur.empty?",
+          "      @afficheur += '0'",
+          "    end",
+          "    @afficheur += '.' unless @afficheur.include?('.')",
+          "  end",
+          "",
+          "  def valeur",
+          "    @afficheur.empty? ? 0.0 : @afficheur.to_f",
+          "  end",
+          "end",
+          "",
+          "# POUR AJOUTER LE TRAITEMENT DES NOMBRE RÉÉL",
+          "class TPoint < Touche",
+          "  def initialize(label, ecran)",
+          "    super(label)",
+          "    @ecran = ecran",
+          "  end",
+          "",
+          "  def activeToi",
+          "    @ecran.ajoute_point",
+          "  end",
+          "end",
+          "",
+          "point = TPoint.new(\".\", ecran)",
+          "fac = TFUnaire.new(\"!\", uc, ->(n) { facto(n.to_i) })",
+          "",
+          "# Calcul de \"3.5 enter 2.1 +\"",
+          "uc.init",
+          "[t3, point, t5, valid, t2, point, t1, plus].each(&:activeToi)",
+          "puts ecran # Devrait afficher 5.6",
+          ""
+        ],
+        "solution_source": "enseignant",
+        "explication": "<p>Extraits de <code>calculatrice_Réél.rb</code> (fichier complet dans <code>TD/TD6/</code>, à côté de <code>tdaPile.rb</code>). Dans <code>ajoute_point</code>, le cas du recouvrement passe par <code>saisie_chiffre('0')</code> : l'écran est empilé et le nouveau nombre commence par « 0 », puis le point s'ajoute (« 0. »). Le test <code>include?('.')</code> empêche un second point. Avec <code>to_f</code>, toute la calculatrice calcule en flottants : l'expression de la question 3 affiche alors <code>-122.0</code>.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <div class="bloc note">
+      <p class="bloc-titre">Pour aller plus loin <span>La présentation de l'enseignant et le TP 4</span></p>
+      <p>Les 21 diapos de <a href="../TD/TD6/L'analyse%20de%20la%20calculatrice%20(21%20diapos)/index.html">L'analyse de la calculatrice</a> déroulent la conception : fonctionnement, tableau de simulation, connaissances et comportements de l'unité centrale, de l'écran et de chaque touche, puis trois versions du diagramme de classes. À ouvrir après avoir fait l'exercice.</p>
+      <p>Le <a href="../TP/TP4/TP4-2026.pdf">TP 4</a> repart de ce code (entiers et réels) pour en faire un REPL, un registre d'opérations chargées depuis un dossier (patron Stratégie), des crochets de persistance avec Sequel et une mémoire (MS, MR, MC). Il se fait dans Hop3x.</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">Les méthodes</p>
+      <ul>
+        <li>Une touche encapsule une commande : elle ne sait que transmettre un message (<code>activeToi</code>) à l'écran ou à l'unité centrale ; c'est le patron Commande.</li>
+        <li>Une opération passée en bloc (lambda) à sa touche évite tout test sur l'opérateur : ajouter x² ne modifie aucune classe.</li>
+        <li>La logique de saisie (concaténer, ou empiler puis remplacer) appartient à l'écran, avec un indicateur de recouvrement ; <code>enter</code> ne fait qu'activer cet indicateur.</li>
+        <li>Une classe abstraite (<code>Touche</code>, <code>TFonction</code>) factorise ce que ses sous-classes connaissent et laisse leur comportement à leur charge ; en Ruby, la méthode abstraite lève <code>NotImplementedError</code>.</li>
+        <li>Une bonne répartition des responsabilités se voit à l'évolution : les réels ne touchent que l'écran et ajoutent une touche.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Que contient la pile après <code>30 enter 4</code> ?</summary>
+        <div><p>30 : <code>enter</code> active le recouvrement, puis la saisie du 4 empile 30 et affiche 4.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi le résultat d'une opération reste-t-il à l'écran plutôt que dans la pile ?</summary>
+        <div><p>Parce qu'il peut servir d'opérande droite au calcul suivant, ou d'opérande d'une fonction unaire ; le recouvrement actif fait qu'il sera empilé si l'on tape un nouveau nombre.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que faut-il écrire pour ajouter la touche <code>fibo</code> ?</summary>
+        <div><p>Une méthode (ou un bloc) qui calcule le terme de Fibonacci et une touche <code>TFUnaire.new("fibo", uc, -&gt;(n) { fibo(n) })</code> : aucune classe ne change.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi <code>TFSpeciale</code> peut-elle ne pas hériter de <code>TFonction</code> ?</summary>
+        <div><p>Elle ne va chercher aucune opérande dans la pile ou à l'écran : elle demande seulement à l'unité centrale d'exécuter une commande (<code>validation</code>, <code>init</code>). Elle n'a donc besoin que de son bloc.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="td-05-modules-conception.html"><small>← TD 5</small>Modules et conception objet</a>
+    <a class="suivant" href="index.html"><small>Suivant →</small>Tous les chapitres</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">POO · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visionneuse de Diapositives</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-glass: rgba(15, 23, 42, 0.9);
+      --bg-card: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --accent-color: #0284c7;
+      --accent-hover: #0369a1;
+      --border-color: rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Top Progress Bar */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 100;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      width: 0%;
+      transition: width 0.2s ease-out;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 50;
+      height: 60px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: white;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .doc-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 380px;
+    }
+
+    .slide-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-secondary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .slide-counter input {
+      width: 42px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .slide-counter input:focus {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--accent-color);
+      color: white;
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+
+    .btn-icon:active {
+      transform: translateY(1px);
+    }
+
+    .btn-icon.active {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    /* Main Viewer Area */
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .slide-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-image-wrapper {
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: var(--shadow-lg);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000;
+    }
+
+    .slide-image {
+      max-width: 100%;
+      max-height: calc(100vh - 190px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.15s ease;
+      cursor: zoom-in;
+    }
+
+    .slide-image.zoomed {
+      max-height: none;
+      max-width: none;
+      cursor: zoom-out;
+      transform: scale(1.5);
+    }
+
+    /* Navigation Chevrons */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      z-index: 10;
+      opacity: 0.75;
+    }
+
+    .nav-arrow:hover {
+      opacity: 1;
+      background-color: var(--accent-color);
+      color: white;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .nav-arrow.prev {
+      left: 20px;
+    }
+
+    .nav-arrow.next {
+      right: 20px;
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.15;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      z-index: 20;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      gap: 16px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.3s ease-out;
+    }
+
+    .empty-state.show {
+      display: flex;
+    }
+
+    .empty-state-icon {
+      color: var(--accent-color);
+      opacity: 0.8;
+    }
+
+    .empty-state-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .empty-state-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Filmstrip (Thumbnails Footer) */
+    footer {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 50;
+      transition: transform 0.3s ease, max-height 0.3s ease;
+    }
+
+    footer.collapsed {
+      transform: translateY(100%);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .filmstrip-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 8px 2px;
+      scroll-behavior: smooth;
+    }
+
+    .filmstrip-container::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .filmstrip-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+
+    .filmstrip-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    .filmstrip-container::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-color);
+    }
+
+    .thumbnail-card {
+      flex: 0 0 auto;
+      width: 100px;
+      height: 62px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      border: 2px solid transparent;
+      opacity: 0.6;
+      transition: var(--transition);
+      background-color: #000;
+    }
+
+    .thumbnail-card:hover {
+      opacity: 0.9;
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .thumbnail-card.active {
+      opacity: 1;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .thumbnail-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumbnail-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Grid Overview Modal */
+    .grid-modal {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-primary);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .grid-modal.open {
+      display: flex;
+    }
+
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .grid-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+
+    .grid-item {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-color);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .grid-item.active {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .grid-item-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .grid-item-info {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .grid-item-info span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Help Modal */
+    .help-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .help-modal.open {
+      display: flex;
+    }
+
+    .help-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.2s ease-out;
+    }
+
+    .help-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .help-header h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .key-badge {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-weight: 600;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 400;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .doc-title {
+        display: none;
+      }
+      .nav-arrow {
+        width: 42px;
+        height: 42px;
+      }
+      .thumbnail-card {
+        width: 80px;
+        height: 50px;
+      }
+      .slide-image {
+        max-height: calc(100vh - 170px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <span class="logo-badge" id="badgeLabel">COURS</span>
+      <span class="doc-title" id="docTitle">Diapositives</span>
+    </div>
+
+    <div class="slide-counter" id="counterContainer">
+      <span>Diapo</span>
+      <input type="number" id="slideInput" min="1" value="1" aria-label="Numéro de diapositive">
+      <span>/ <span id="totalSlidesCount">...</span></span>
+    </div>
+
+    <div class="header-actions">
+      <!-- Autoplay -->
+      <button class="btn-icon" id="btnAutoplay" title="Lecture automatique (Diaporama) [P]" aria-label="Play Slideshow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="playIcon">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </button>
+
+      <!-- Grid view -->
+      <button class="btn-icon" id="btnGrid" title="Vue d'ensemble en grille [G]" aria-label="Vue grille">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+      </button>
+
+      <!-- Thumbnails toggle -->
+      <button class="btn-icon" id="btnThumbnailsToggle" title="Afficher/Masquer la pellicule [T]" aria-label="Basculer pellicule">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+      </button>
+
+      <!-- Fullscreen -->
+      <button class="btn-icon" id="btnFullscreen" title="Plein écran [F]" aria-label="Plein écran">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+
+      <!-- Theme -->
+      <button class="btn-icon" id="btnTheme" title="Changer de thème (Sombre/Clair)" aria-label="Thème">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <!-- Help -->
+      <button class="btn-icon" id="btnHelp" title="Raccourcis clavier [?]" aria-label="Aide">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Slide Display Area -->
+  <main>
+    <button class="nav-arrow prev" id="btnPrev" title="Diapositive précédente (Flèche Gauche)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="slide-stage" id="slideStage">
+      <!-- Loading Spinner -->
+      <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <span>Chargement des diapositives...</span>
+      </div>
+
+      <!-- Active Slide Wrapper -->
+      <div class="slide-image-wrapper" id="slideWrapper" style="display:none;">
+        <img src="" alt="Diapositive" class="slide-image" id="currentSlideImg">
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <h2 class="empty-state-title">Aucune diapositive trouvée</h2>
+        <p class="empty-state-desc">
+          Les images de la présentation n'ont pas pu être chargées dans ce dossier.
+        </p>
+      </div>
+    </div>
+
+    <button class="nav-arrow next" id="btnNext" title="Diapositive suivante (Flèche Droite ou Espace)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Thumbnails Filmstrip Footer -->
+  <footer id="filmstripFooter">
+    <div class="filmstrip-container" id="filmstripContainer">
+      <!-- Generated dynamically -->
+    </div>
+  </footer>
+
+  <!-- Grid Overview Modal -->
+  <div class="grid-modal" id="gridModal">
+    <div class="grid-header">
+      <h2 class="grid-title" id="gridTitle">Toutes les diapositives</h2>
+      <button class="btn-icon" id="btnCloseGrid" title="Fermer la vue d'ensemble [Echap]">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="grid-container" id="gridContainer">
+      <!-- Generated dynamically -->
+    </div>
+  </div>
+
+  <!-- Help & Shortcuts Modal -->
+  <div class="help-modal" id="helpModal">
+    <div class="help-card">
+      <div class="help-header">
+        <h3>Raccourcis clavier & Navigation</h3>
+        <button class="btn-icon" id="btnCloseHelp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row">
+          <span>Diapositive suivante</span>
+          <div><span class="key-badge">→</span> <span class="key-badge">Espace</span> <span class="key-badge">↓</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span>Diapositive précédente</span>
+          <div><span class="key-badge">←</span> <span class="key-badge">Retour</span> <span class="key-badge">↑</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span>Première / Dernière diapo</span>
+          <div><span class="key-badge">Début</span> <span class="key-badge">Fin</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span>Plein écran</span>
+          <span class="key-badge">F</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Vue d'ensemble en grille</span>
+          <span class="key-badge">G</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Afficher / masquer pellicule</span>
+          <span class="key-badge">T</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Lancer / Arrêter diaporama</span>
+          <span class="key-badge">P</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Zoomer l'image</span>
+          <span class="key-badge">Clic sur l'image</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast">Message</div>
+
+  <script>
+    // State
+    let slides = [];
+    let currentIndex = 0;
+    let autoplayInterval = null;
+    const autoplayDelay = 4000;
+
+    // DOM Elements
+    const slideWrapper = document.getElementById('slideWrapper');
+    const currentSlideImg = document.getElementById('currentSlideImg');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const emptyState = document.getElementById('emptyState');
+    const slideInput = document.getElementById('slideInput');
+    const totalSlidesCount = document.getElementById('totalSlidesCount');
+    const progressBar = document.getElementById('progressBar');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const filmstripContainer = document.getElementById('filmstripContainer');
+    const filmstripFooter = document.getElementById('filmstripFooter');
+    const gridModal = document.getElementById('gridModal');
+    const gridContainer = document.getElementById('gridContainer');
+    const gridTitle = document.getElementById('gridTitle');
+    const btnGrid = document.getElementById('btnGrid');
+    const btnCloseGrid = document.getElementById('btnCloseGrid');
+    const helpModal = document.getElementById('helpModal');
+    const btnHelp = document.getElementById('btnHelp');
+    const btnCloseHelp = document.getElementById('btnCloseHelp');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const btnTheme = document.getElementById('btnTheme');
+    const btnAutoplay = document.getElementById('btnAutoplay');
+    const playIcon = document.getElementById('playIcon');
+    const btnThumbnailsToggle = document.getElementById('btnThumbnailsToggle');
+    const toast = document.getElementById('toast');
+    const docTitle = document.getElementById('docTitle');
+    const badgeLabel = document.getElementById('badgeLabel');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getCurrentFolderName() {
+      try {
+        const parts = decodeURIComponent(window.location.pathname).split('/').filter(Boolean);
+        if (parts.length > 0) {
+          const last = parts[parts.length - 1];
+          if (last.toLowerCase().endsWith('.html') || last.toLowerCase().endsWith('.htm')) {
+            return parts.length > 1 ? parts[parts.length - 2] : 'Diapositives';
+          }
+          return last;
+        }
+      } catch (e) {}
+      return 'Diapositives';
+    }
+
+    // Set slides (supports incremental background loading)
+    function setSlides(newSlides, collectionName = null, isIncremental = false) {
+      loadingSpinner.style.display = 'none';
+
+      if (!newSlides || newSlides.length === 0) {
+        if (!isIncremental) {
+          slides = [];
+          slideWrapper.style.display = 'none';
+          emptyState.classList.add('show');
+          totalSlidesCount.textContent = '0';
+          slideInput.value = '0';
+          progressBar.style.width = '0%';
+          filmstripContainer.innerHTML = '';
+        }
+        return;
+      }
+
+      const folderName = collectionName || getCurrentFolderName();
+      slides = newSlides;
+
+      emptyState.classList.remove('show');
+      slideWrapper.style.display = 'flex';
+      totalSlidesCount.textContent = isIncremental ? `${slides.length}...` : slides.length;
+      slideInput.max = slides.length;
+      gridTitle.textContent = `Toutes les diapositives (${slides.length})`;
+      docTitle.textContent = folderName;
+      document.title = `${folderName} (${slides.length} diapos)`;
+
+      buildFilmstrip();
+
+      if (!isIncremental || currentIndex === 0) {
+        goToSlide(currentIndex);
+      }
+    }
+
+    function updateIncrementalCount(count) {
+      totalSlidesCount.textContent = count;
+      slideInput.max = count;
+      btnNext.disabled = currentIndex === count - 1;
+    }
+
+    // Build thumbnails filmstrip
+    function buildFilmstrip() {
+      filmstripContainer.innerHTML = '';
+      slides.forEach((slide, index) => {
+        const card = document.createElement('div');
+        card.className = `thumbnail-card ${index === currentIndex ? 'active' : ''}`;
+        card.title = `${slide.name || slide.title} (#${index + 1})`;
+        card.innerHTML = `
+          <img src="${slide.src}" alt="${slide.name || slide.title}" loading="lazy">
+          <span class="thumbnail-badge">${index + 1}</span>
+        `;
+        card.addEventListener('click', () => goToSlide(index));
+        filmstripContainer.appendChild(card);
+      });
+    }
+
+    // Build grid overview
+    function buildGrid() {
+      gridContainer.innerHTML = '';
+      slides.forEach((slide, index) => {
+        const item = document.createElement('div');
+        item.className = `grid-item ${index === currentIndex ? 'active' : ''}`;
+        item.innerHTML = `
+          <img class="grid-item-img" src="${slide.src}" alt="${slide.name || slide.title}" loading="lazy">
+          <div class="grid-item-info">
+            <span title="${slide.name || slide.title}">${slide.name || slide.title}</span>
+            <span style="color:var(--accent-color); flex-shrink: 0;">#${index + 1}</span>
+          </div>
+        `;
+        item.addEventListener('click', () => {
+          goToSlide(index);
+          closeGrid();
+        });
+        gridContainer.appendChild(item);
+      });
+    }
+
+    // Preload next and previous images
+    function preloadAdjacent() {
+      if (slides.length <= 1) return;
+      const nextIdx = (currentIndex + 1) % slides.length;
+      const prevIdx = (currentIndex - 1 + slides.length) % slides.length;
+      if (slides[nextIdx]?.src) new Image().src = slides[nextIdx].src;
+      if (slides[prevIdx]?.src) new Image().src = slides[prevIdx].src;
+    }
+
+    // Go to slide
+    function goToSlide(index) {
+      if (slides.length === 0) return;
+      if (index < 0 || index >= slides.length) return;
+
+      currentIndex = index;
+      const slide = slides[currentIndex];
+
+      currentSlideImg.style.opacity = '0.3';
+      currentSlideImg.classList.remove('zoomed');
+
+      const tempImg = new Image();
+      tempImg.onload = () => {
+        currentSlideImg.src = slide.src;
+        currentSlideImg.alt = slide.name || slide.title;
+        currentSlideImg.style.opacity = '1';
+      };
+      tempImg.onerror = () => {
+        currentSlideImg.src = slide.src;
+        currentSlideImg.style.opacity = '1';
+      };
+      tempImg.src = slide.src;
+
+      // Update counter and progress
+      slideInput.value = currentIndex + 1;
+      const progressPercent = ((currentIndex + 1) / slides.length) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Update button states
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === slides.length - 1;
+
+      // Update active thumbnails
+      document.querySelectorAll('.thumbnail-card').forEach((el, idx) => {
+        el.classList.toggle('active', idx === currentIndex);
+      });
+
+      const activeThumb = filmstripContainer.children[currentIndex];
+      if (activeThumb) {
+        activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      document.querySelectorAll('.grid-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === currentIndex);
+      });
+
+      preloadAdjacent();
+    }
+
+    function nextSlide() {
+      if (slides.length === 0) return;
+      if (currentIndex < slides.length - 1) {
+        goToSlide(currentIndex + 1);
+      } else if (autoplayInterval) {
+        goToSlide(0);
+      }
+    }
+
+    function prevSlide() {
+      if (slides.length === 0) return;
+      if (currentIndex > 0) {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    // Autoplay / Slideshow
+    function toggleAutoplay() {
+      if (autoplayInterval) {
+        clearInterval(autoplayInterval);
+        autoplayInterval = null;
+        btnAutoplay.classList.remove('active');
+        playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        showToast('Diaporama arrêté');
+      } else {
+        if (slides.length === 0) return;
+        autoplayInterval = setInterval(nextSlide, autoplayDelay);
+        btnAutoplay.classList.add('active');
+        playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        showToast('Diaporama lancé (4s/diapo)');
+      }
+    }
+
+    // Grid Modal
+    function openGrid() {
+      if (slides.length === 0) return;
+      buildGrid();
+      gridModal.classList.add('open');
+    }
+
+    function closeGrid() {
+      gridModal.classList.remove('open');
+    }
+
+    // Fullscreen
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Toggle Theme
+    function toggleTheme() {
+      const isLight = document.body.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.body.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'dark');
+        showToast('Mode sombre');
+      } else {
+        document.body.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+        showToast('Mode clair');
+      }
+    }
+
+    // Toggle Thumbnails
+    function toggleThumbnails() {
+      filmstripFooter.classList.toggle('collapsed');
+      btnThumbnailsToggle.classList.toggle('active');
+    }
+
+    currentSlideImg.addEventListener('click', () => {
+      currentSlideImg.classList.toggle('zoomed');
+    });
+
+    /* ==========================================================
+       Targeted Priority Prober for Course Slides
+       ========================================================== */
+    function testImage(url, timeoutMs = 1200) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) {
+            done = true;
+            img.src = '';
+            resolve(false);
+          }
+        }, timeoutMs);
+
+        img.onload = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(true);
+          }
+        };
+        img.onerror = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(false);
+          }
+        };
+        img.src = url;
+      });
+    }
+
+    // High-priority candidate patterns
+    const priorityCandidateFns = [
+      (i) => `Diapositive${String(i).padStart(2, '0')}.png`,
+      (i) => `Diapositive${i}.png`,
+      (i) => `Diapositive ${String(i).padStart(2, '0')}.png`,
+      (i) => `Diapositive ${i}.png`,
+      (i) => `Slide${String(i).padStart(2, '0')}.png`,
+      (i) => `Slide${i}.png`,
+      (i) => `Slide ${i}.png`,
+      (i) => `slide_${i}.png`,
+      (i) => `slide${i}.png`,
+      (i) => `diapositive${String(i).padStart(2, '0')}.png`,
+      (i) => `diapo${String(i).padStart(2, '0')}.png`,
+      (i) => `diapo_${String(i).padStart(2, '0')}.png`,
+      (i) => `${String(i).padStart(2, '0')}.png`,
+      (i) => `${i}.png`,
+      (i) => `${String(i).padStart(3, '0')}.png`,
+      (i) => `Page ${i}.png`,
+      (i) => `page_${i}.png`,
+      (i) => `page${i}.png`,
+      (i) => `Diapositive${String(i).padStart(2, '0')}.jpg`,
+      (i) => `Diapositive${i}.jpg`,
+      (i) => `Slide${i}.jpg`
+    ];
+
+    async function probeAndLoadSlides() {
+      let matchedFn = null;
+      let startIdx = 1;
+
+      for (const fn of priorityCandidateFns) {
+        const hasOne = await testImage(fn(1), 600);
+        if (hasOne) {
+          matchedFn = fn;
+          startIdx = 1;
+          break;
+        }
+        const hasZero = await testImage(fn(0), 400);
+        if (hasZero) {
+          matchedFn = fn;
+          startIdx = 0;
+          break;
+        }
+      }
+
+      if (!matchedFn) {
+        return false;
+      }
+
+      const detected = [];
+      const firstSrc = matchedFn(startIdx);
+      detected.push({
+        id: 1,
+        name: firstSrc,
+        title: `Diapositive 1`,
+        src: firstSrc
+      });
+
+      // Show slide 1 right away
+      setSlides(detected, getCurrentFolderName(), true);
+
+      // Load remaining slides in the background
+      let currentNum = startIdx + 1;
+      let consecutiveFails = 0;
+
+      while (currentNum < 500 && consecutiveFails < 2) {
+        const nextSrc = matchedFn(currentNum);
+        const exists = await testImage(nextSrc, 1200);
+
+        if (exists) {
+          detected.push({
+            id: detected.length + 1,
+            name: nextSrc,
+            title: `Diapositive ${detected.length + 1}`,
+            src: nextSrc
+          });
+          consecutiveFails = 0;
+          updateIncrementalCount(detected.length);
+        } else {
+          consecutiveFails++;
+        }
+        currentNum++;
+      }
+
+      // Finalize complete list
+      setSlides(detected, getCurrentFolderName(), false);
+      showToast(`${detected.length} diapositives prêtes`);
+      return true;
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === slideInput) return;
+
+      if (e.key === 'Escape') {
+        if (helpModal.classList.contains('open')) helpModal.classList.remove('open');
+        else if (gridModal.classList.contains('open')) closeGrid();
+        return;
+      }
+
+      if (gridModal.classList.contains('open') || helpModal.classList.contains('open')) return;
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case ' ':
+        case 'PageDown':
+          e.preventDefault();
+          nextSlide();
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'Backspace':
+        case 'PageUp':
+          e.preventDefault();
+          prevSlide();
+          break;
+        case 'Home':
+          e.preventDefault();
+          goToSlide(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          goToSlide(slides.length - 1);
+          break;
+        case 'f':
+        case 'F':
+          toggleFullscreen();
+          break;
+        case 'g':
+        case 'G':
+          openGrid();
+          break;
+        case 'p':
+        case 'P':
+          toggleAutoplay();
+          break;
+        case 't':
+        case 'T':
+          toggleThumbnails();
+          break;
+        case '?':
+        case 'h':
+        case 'H':
+          helpModal.classList.toggle('open');
+          break;
+      }
+    });
+
+    // Touch swipe gestures
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Event Listeners
+    btnNext.addEventListener('click', nextSlide);
+    btnPrev.addEventListener('click', prevSlide);
+
+    slideInput.addEventListener('change', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!isNaN(val) && val >= 1 && val <= slides.length) {
+        goToSlide(val - 1);
+      } else {
+        slideInput.value = currentIndex + 1;
+      }
+    });
+
+    btnAutoplay.addEventListener('click', toggleAutoplay);
+    btnGrid.addEventListener('click', openGrid);
+    btnCloseGrid.addEventListener('click', closeGrid);
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+    btnTheme.addEventListener('click', toggleTheme);
+    btnThumbnailsToggle.addEventListener('click', toggleThumbnails);
+
+    btnHelp.addEventListener('click', () => helpModal.classList.add('open'));
+    btnCloseHelp.addEventListener('click', () => helpModal.classList.remove('open'));
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) helpModal.classList.remove('open');
+    });
+
+    // Init Theme
+    if (localStorage.getItem('theme') === 'light') {
+      document.body.setAttribute('data-theme', 'light');
+    }
+
+    // Startup with Safety Timeout
+    async function init() {
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(false), 3000));
+      const loadPromise = probeAndLoadSlides();
+
+      const success = await Promise.race([loadPromise, timeoutPromise]);
+      if (!success && slides.length === 0) {
+        setSlides([], getCurrentFolderName(), false);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

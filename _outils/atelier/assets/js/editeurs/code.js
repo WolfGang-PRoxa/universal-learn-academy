@@ -81,10 +81,10 @@
       if (!t) return;
       // Une instruction peut suivre un « ; » ou une affectation (prenom = if …)
       t.split(';').forEach(function (instr) {
-        var s = instr.trim().replace(/^[\w@$.[\]]+\s*[+\-*/|&]?=\s*(?=(if|unless|case|begin|while)\b)/, '');
+        var s = instr.trim().replace(/^[\w@$.[\]]+\s*[+\-*/|&]?=[ \t]?(?=(if|unless|case|begin|while)\b)/, '');
         if (
           OUVRANTS.test(s) &&
-          !/^(?:(?:private|protected|public|module_function)\s+)?def\s+[\w.?!]+(\(.*\))?\s*=/.test(s)
+          !/^(?:(?:private|protected|public|module_function)\s+)?def\s+[\w.?!]+(?:\(.*\)\s*|\s+)=(?!=)/.test(s)
         )
           ouverts++;
         if (/\bdo\b(\s*\|[^|]*\|)?\s*$/.test(s)) ouverts++;

@@ -702,6 +702,11 @@ test('code : blocs Ruby, parenthèses, chaînes et commentaires', () => {
     ouverts: 2,
     fermes: 2,
   });
+  // Mutateur (def valeur=(v)) : un bloc ouvert, pas une méthode sans end ; modificateur après une chaîne
+  egal(C.blocsRuby("def valeur=(val)\n  @a = val.to_s\nend\n@a += '.' unless @a.include?('.')"), {
+    ouverts: 1,
+    fermes: 1,
+  });
   contient(C.controler(lireOk('code', 'Class Numeric\n  def p(x)\n    x\n  end\nend'), {}), /s'écrit en minuscules/);
   contient(C.controler(lireOk('code', 'puts(f(1)'), {}), /Il manque 1 parenthèse fermante/);
   egal(C.comparer(), null);

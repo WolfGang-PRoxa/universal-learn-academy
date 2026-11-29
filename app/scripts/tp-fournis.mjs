@@ -69,8 +69,14 @@ export const REGLES = [
   },
   {
     dossier: 'romain/L3/BDD/TP/',
-    inclure: [/\.pdf$/i, /Script_PlateformeJeux\.sql$/, /script_sw7\.sql$/, /^TP4\/script\.sql$/],
-    raison: 'sujets et scripts d’origine',
+    inclure: [
+      /\.pdf$/i,
+      /Script_PlateformeJeux\.sql$/,
+      /script_sw7\.sql$/,
+      /^TP4\/script\.sql$/,
+      /^TP5\/(carnet_TP_L3_Qlik\.html|Blocs script TP Qlik\.txt)$/,
+    ],
+    raison: 'sujets, scripts d’origine, carnet et blocs de script du TP Qlik',
   },
   {
     dossier: 'romain/L3/Codage/TP/',
@@ -91,8 +97,8 @@ export const REGLES = [
   },
   {
     dossier: 'romain/L3/POO/TP/',
-    inclure: [/\.pdf$/i, /README\.md$/, /Monte-Carlo/],
-    raison: 'sujets (script.txt à confirmer)',
+    inclure: [/\.pdf$/i, /README\.md$/, /Monte-Carlo/, /^TP4\/(Installation_sequel_et_sqlite3\.html|schema REPL\.rb)$/],
+    raison: 'sujets, fichiers fournis du TP 4 (script.txt à confirmer)',
   },
   { dossier: 'romain/L3/POO_Java/TP/', inclure: [/./], raison: 'sujets' },
   {

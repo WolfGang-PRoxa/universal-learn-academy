@@ -6,6 +6,10 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+### Fixed
+
+- Workshop, Ruby code editor: a setter (`def value=(v)`) now counts as an open block, not as an endless method; a modifier after a string (`@a += '.' unless …`) no longer opens a block. “Check” no longer reports an extra or missing `end` in these two cases.
+
 ## [2.11.0] - 2026-11-27
 
 ### Added

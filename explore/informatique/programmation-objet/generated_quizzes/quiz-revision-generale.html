@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · Révision générale · POO L3</title>
-<meta name="description" content="Quiz de révision générale de POO (L3) avant le contrôle terminal : principes de l'objet, Ruby, héritage et super, polymorphisme, Liskov, duck typing, blocs et collections, modules, Comparable et Enumerable.">
+<meta name="description" content="Quiz de révision générale de POO (L3) avant le contrôle terminal : principes de l'objet, Ruby, héritage et super, polymorphisme, Liskov, duck typing, blocs et collections, modules, Comparable et Enumerable, exceptions, hooks, réflexion et ORM (cours 5).">
 <link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
 <link rel="stylesheet" href="../../../../_outils/quiz/assets/quiz.css">
@@ -34,11 +34,11 @@
   <header class="entete">
     <p class="surtitre"><span class="badge matiere">POO</span> Quiz · L3</p>
     <h1>Révision générale</h1>
-    <p class="chapeau">Pour préparer le contrôle terminal du 15 décembre, sans annale fournie : les cours 1 à 4 et les modules Ruby, croisés dans des questions de lecture de code, des questions de cours à rédiger, du code à écrire et un diagramme de classes. Le code se lit sans être exécuté ; toutes les réponses ont été vérifiées avec Ruby.</p>
+    <p class="chapeau">Pour préparer le contrôle terminal du 15 décembre, sans annale fournie : les cours 1 à 5 et les modules Ruby, croisés dans des questions de lecture de code, des questions de cours à rédiger, du code à écrire et un diagramme de classes. Le code se lit sans être exécuté ; toutes les réponses ont été vérifiées avec Ruby.</p>
     <dl class="meta">
-      <div><dt>Porte sur</dt><dd><a href="../generated_courses/cours-01-concepts-principes.html">Cours 1</a>, <a href="../generated_courses/cours-02-ruby-panorama.html">2</a>, <a href="../generated_courses/cours-03-heritage.html">3</a>, <a href="../generated_courses/cours-04-manipuler-des-donnees.html">4</a> et <a href="../generated_courses/cours-modules-ruby.html">les modules Ruby</a></dd></div>
-      <div><dt>Questions</dt><dd>37</dd></div>
-      <div><dt>Mise à jour</dt><dd><time datetime="2026-11-08">8 nov. 2026</time></dd></div>
+      <div><dt>Porte sur</dt><dd><a href="../generated_courses/cours-01-concepts-principes.html">Cours 1</a>, <a href="../generated_courses/cours-02-ruby-panorama.html">2</a>, <a href="../generated_courses/cours-03-heritage.html">3</a>, <a href="../generated_courses/cours-04-manipuler-des-donnees.html">4</a>, <a href="../generated_courses/cours-05-ruby-poo-toolbox.html">5</a> et <a href="../generated_courses/cours-modules-ruby.html">les modules Ruby</a></dd></div>
+      <div><dt>Questions</dt><dd>43</dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-11-29">29 nov. 2026</time></dd></div>
     </dl>
   </header>
 
@@ -73,6 +73,10 @@
   {
    "titre": "Les modules Ruby",
    "lien": "../generated_courses/cours-modules-ruby.html"
+  },
+  {
+   "titre": "Cours 5 · Ruby/POO Toolbox",
+   "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html"
   }
  ],
  "questions": [
@@ -912,6 +916,130 @@
     "lien": "../generated_courses/cours-04-manipuler-des-donnees.html#exemple-complet-une-playlist"
    },
    "id": "q37"
+  },
+  {
+   "type": "qcm",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 2,
+   "enonce": "<p>Qu'affiche ce programme ?</p><pre><code class='language-ruby'>class Stock\n  class RuptureError &lt; StandardError; end\n  def initialize(n)\n    @n = n\n  end\n  def retirer(k)\n    raise RuptureError, \"plus que #{@n}\" if k &gt; @n\n    @n -= k\n  end\nend\ns = Stock.new(5)\nr = []\n[2, 4, 3].each do |k|\n  begin\n    r &lt;&lt; s.retirer(k)\n  rescue Stock::RuptureError =&gt; e\n    r &lt;&lt; e.message\n  end\nend\np r</code></pre>",
+   "choix": [
+    "<code>[3, \"plus que 3\", 0]</code>",
+    "<code>[3, \"plus que 3\"]</code>",
+    "<code>[3, -1, -4]</code>",
+    "<code>[3, \"plus que 5\", 2]</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Retirer 2 laisse 3 (valeur de <code>@n -= k</code>). Retirer 4 &gt; 3 lève <code>RuptureError</code> avant toute modification : le <code>rescue</code>, à l'intérieur de la boucle, range le message et la boucle continue. Retirer 3 laisse 0. L'exception est une classe définie dans <code>Stock</code>, d'où <code>Stock::RuptureError</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Définir ses propres exceptions",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#definir-ses-propres-exceptions"
+   },
+   "id": "q38"
+  },
+  {
+   "type": "trous",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 2,
+   "enonce": "<p>Compléter ce module qui trace les paiements d'une <code>Caisse</code> sans modifier sa méthode <code>payer</code>.</p>",
+   "texte": "module Trace ; def payer(m) ; puts \"avant #{m}\" ; res = {{0}} ; puts \"après #{res}\" ; res ; end ; end ; class Caisse ; {{1}} Trace ; end",
+   "trous": [
+    {
+     "reponses": [
+      "super",
+      "super(m)"
+     ]
+    },
+    {
+     "choix": [
+      "prepend",
+      "include",
+      "extend"
+     ],
+     "reponse": 0
+    }
+   ],
+   "explication": "<p><code>prepend</code> place <code>Trace</code> avant <code>Caisse</code> dans <code>ancestors</code> (<code>[Trace, Caisse, …]</code>) : <code>payer</code> de <code>Trace</code> s'exécute d'abord et <code>super</code> appelle celle de <code>Caisse</code>. Avec <code>include</code>, <code>Trace</code> passerait après <code>Caisse</code> et ne serait jamais appelé. <code>Caisse.new.payer(5)</code> affiche « avant 5 », « après 10 » et renvoie 10.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Les trois étapes",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#les-trois-etapes"
+   },
+   "id": "q39"
+  },
+  {
+   "type": "qcm",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 2,
+   "enonce": "<p>Avec <code>class Point; attr_accessor :x, :y; def initialize; @x = 1; end; end</code>, que renvoie <code>Point.new.instance_variables</code> ?</p>",
+   "choix": [
+    "<code>[:@x]</code>",
+    "<code>[:@x, :@y]</code>",
+    "<code>[:x, :y]</code>",
+    "<code>[]</code>"
+   ],
+   "reponse": 0,
+   "explication": "<p>Une variable d'instance n'existe qu'une fois affectée : <code>attr_accessor</code> définit des méthodes (<code>x</code>, <code>x=</code>, <code>y</code>, <code>y=</code>, que liste <code>Point.instance_methods(false)</code>), pas des variables. Après <code>pt.y = 2</code>, on obtiendrait <code>[:@x, :@y]</code>. C'est pourquoi la classe <code>Utilisateur</code> du cours initialise ses deux attributs, même à <code>nil</code>.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Un premier exemple : la voiture",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#un-premier-exemple-la-voiture"
+   },
+   "id": "q40"
+  },
+  {
+   "type": "vrai-faux",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 1,
+   "enonce": "<p>Un <code>rescue</code> écrit sans classe attrape toutes les exceptions, y compris un Ctrl-C (<code>Interrupt</code>).</p>",
+   "reponse": false,
+   "explication": "<p>Il n'attrape que <code>StandardError</code> et ses filles. <code>Interrupt</code> descend de <code>SignalException</code>, <code>SystemExit</code> d'<code>Exception</code> directement : un programme reste interruptible.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Les exceptions sont des objets",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#les-exceptions-sont-des-objets"
+   },
+   "id": "q41"
+  },
+  {
+   "type": "trous",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 1,
+   "enonce": "<p>Compléter à propos de la réflexion.</p>",
+   "texte": "Examiner sa propre structure à l'exécution (respond_to?, instance_methods) s'appelle l'{{0}} ; la modifier (define_method, instance_variable_set) s'appelle l'{{1}}.",
+   "trous": [
+    {
+     "reponses": [
+      "introspection"
+     ]
+    },
+    {
+     "reponses": [
+      "intercession"
+     ]
+    }
+   ],
+   "explication": "<p>L'introspection est en lecture seule : on pose des questions au code. L'intercession est en lecture-écriture : on change le comportement, par exemple en ajoutant une méthode à une classe déjà chargée (<code>class_eval</code> + <code>define_method</code>), ce que Java ne permet pas.</p>",
+   "revoir": {
+    "texte": "Cours 5 · Introspection et intercession",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#introspection-et-intercession"
+   },
+   "id": "q42"
+  },
+  {
+   "type": "ouverte",
+   "theme": "Outils de Ruby (cours 5)",
+   "difficulte": 2,
+   "enonce": "<p>Expliquer le principe d'un ORM et ce qu'ActiveRecord apporte par ses conventions, en prenant l'exemple des articles, de leurs auteurs et de leurs commentaires.</p>",
+   "reponse_modele": "<p>Un ORM fait correspondre le monde relationnel et le monde objet : une table à une classe, une ligne à un objet, une colonne à un attribut ; les méthodes de classe agissent sur la table (<code>Article.find</code>, <code>where</code>), les méthodes d'instance sur une ligne (<code>save</code>). Le programme manipule des objets, sans SQL mêlé à la logique métier. ActiveRecord se configure par conventions : la classe <code>Article</code> va avec la table <code>articles</code>, la clé primaire s'appelle <code>id</code>, la clé étrangère <code>auteur_id</code>. Il suffit d'écrire <code>belongs_to :auteur</code> et <code>has_many :commentaires</code> pour disposer de <code>article.auteur.nom</code> et <code>article.commentaires</code> ; les accesseurs des colonnes sont créés en lisant la table (réflexion). Un objet n'a d'<code>id</code>, et ses clés étrangères ne sont remplies, qu'après <code>save</code>, qui valide aussi l'objet.</p>",
+   "criteres": [
+    "Table ↔ classe, ligne ↔ objet, colonne ↔ attribut",
+    "Méthodes de classe pour la table, d'instance pour une ligne",
+    "Conventions : table au pluriel, id, autretable_id",
+    "belongs_to / has_many et les méthodes qu'ils ajoutent",
+    "Rôle de save (id attribué, validation)"
+   ],
+   "revoir": {
+    "texte": "Cours 5 · Autre solution : l'objet-relationnel (ORM)",
+    "lien": "../generated_courses/cours-05-ruby-poo-toolbox.html#autre-solution-l-objet-relationnel-orm"
+   },
+   "id": "q43"
   }
  ]
 }

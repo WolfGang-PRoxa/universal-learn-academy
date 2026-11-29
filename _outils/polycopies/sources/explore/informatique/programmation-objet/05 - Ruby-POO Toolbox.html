@@ -1,0 +1,3414 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cours 5 — Ruby/POO Toolbox</title>
+    <link rel="stylesheet" href="../../../../polycopie.css" />
+    <style>
+      @page {
+        @top-left {
+          content: 'Introduction à la programmation objet · Cours 5 — Ruby/POO Toolbox';
+        }
+      }
+      @page couverture {
+        @top-left {
+          content: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="couverture">
+      <div class="contenu">
+        <p class="surtitre">Licence 3 informatique · Cours 5</p>
+        <h1>Ruby/POO Toolbox</h1>
+        <p class="sous-titre">Entrées-sorties, sérialisation, exceptions, hooks, réflexion, gems et bases de données</p>
+        <div class="filet"></div>
+        <p class="resume">
+          Ce cours ouvre la « boîte à outils » de Ruby : lire et écrire des fichiers et des répertoires, sauvegarder des
+          objets (YAML, Marshal), traiter les erreurs avec les exceptions, laisser une classe s'enrichir de l'extérieur
+          grâce aux hooks, s'observer et se modifier à l'exécution grâce à la réflexion, installer des bibliothèques
+          (gems, Bundler) et enfin conserver ses objets dans une base de données relationnelle avec un ORM
+          (ActiveRecord, Sequel).
+        </p>
+      </div>
+      <div class="pied">
+        <div><strong>Enseignant</strong>Pierre Jacoboni — LIUM<br />Le Mans Université</div>
+        <div class="droite"><strong>Année universitaire</strong>2026 – 2027</div>
+      </div>
+    </section>
+    <section class="sommaire">
+      <h2>Sommaire</h2>
+      <ol>
+        <li>
+          <div class="n1"><span class="num">1</span><span>Introduction</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">1.1</span><span>Le programme de ce cours</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">2</span><span>Les entrées/sorties</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">2.1</span><span>Les classes d'E/S</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">2.2</span><span>Ouvrir un fichier : la classe File</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">2.3</span><span>Lire et écrire : la classe IO</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">2.4</span><span>Deux exemples complets</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">2.5</span><span>Les répertoires : la classe Dir</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">2.6</span><span>Le module FileTest</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">3</span><span>La sauvegarde des objets</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">3.1</span><span>Trois solutions</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">3.2</span><span>YAML et Marshal</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">3.3</span><span>Recharger un objet : la classe doit exister</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">3.4</span><span>Sérialiser dans un fichier</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">3.5</span><span>Marshal : attention danger</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">4</span><span>Les exceptions</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">4.1</span><span>Le problème</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.2</span><span>begin et rescue</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.3</span><span>retry</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.4</span><span>Les blocs else et ensure</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.5</span><span>Les exceptions sont des objets</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.6</span><span>Déclencher une exception : raise</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">4.7</span><span>Définir ses propres exceptions</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">5</span><span>Les hooks</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">5.1</span><span>Le problème à résoudre</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">5.2</span><span>Qu'est-ce qu'un hook ?</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">5.3</span><span>Les trois étapes</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">5.4</span><span>Résultat, chaîne d'appel et intérêt</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">6</span><span>La réflexion</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">6.1</span><span>Introspection et intercession</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">6.2</span><span>Un premier exemple : la voiture</span></div>
+            </li>
+            <li>
+              <div class="n2">
+                <span class="num">6.3</span><span>Garder la trace des instances et des sous-classes</span>
+              </div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">6.4</span><span>L'arbre d'héritage</span></div>
+            </li>
+            <li>
+              <div class="n2">
+                <span class="num">6.5</span><span>Un exemple plus réaliste : sérialiser en JSON</span>
+              </div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">7</span><span>Ajouter des fonctionnalités : les gems</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">7.1</span><span>RubyGems et la commande gem</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">7.2</span><span>Quelques gems</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">7.3</span><span>La meilleure façon de faire : Bundler</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">8</span><span>Les objets et les bases de données</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">8.1</span><span>BD relationnelles et objets</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">8.2</span><span>Autre solution : l'objet-relationnel (ORM)</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">8.3</span><span>ActiveRecord</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">8.4</span><span>Modèle : la validation</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">8.5</span><span>Modèle : les relations</span></div>
+            </li>
+            <li>
+              <div class="n2">
+                <span class="num">8.6</span><span>La démonstration : articles, auteurs, commentaires</span>
+              </div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">8.7</span><span>Refaire la démonstration chez soi</span></div>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div class="n1"><span class="num">9</span><span>Synthèse</span></div>
+          <ol>
+            <li>
+              <div class="n2"><span class="num">9.1</span><span>À retenir</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">9.2</span><span>Questions de révision</span></div>
+            </li>
+            <li>
+              <div class="n2"><span class="num">9.3</span><span>Pour aller plus loin</span></div>
+            </li>
+          </ol>
+        </li>
+      </ol>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">1</span>Introduction</h1>
+      <h2 class="sous-section"><span class="num">1.1</span>Le programme de ce cours</h2>
+      <p>
+        Les cours 1 à 4 ont posé les principes de la programmation objet (objets, messages, classes, héritage) et les
+        outils de Ruby pour manipuler les données (blocs, containers, itérateurs, modules et mixins). Ce cinquième
+        chapitre, intitulé « Ruby/POO Toolbox », rassemble les outils dont a besoin tout programme réel. Il comporte six
+        parties :
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Partie</th>
+            <th>Contenu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete">Les entrées/sorties</td>
+            <td>
+              Les classes <code>IO</code>, <code>File</code>, <code>Dir</code> et le module <code>FileTest</code> ; la
+              sauvegarde des objets par sérialisation (YAML, Marshal).
+            </td>
+          </tr>
+          <tr>
+            <td class="tete">Les exceptions</td>
+            <td>
+              <code>begin</code>, <code>rescue</code>, <code>retry</code>, <code>else</code>, <code>ensure</code>,
+              <code>raise</code>, la hiérarchie des exceptions et ses propres classes d'exceptions.
+            </td>
+          </tr>
+          <tr>
+            <td class="tete">Les hooks</td>
+            <td>
+              Des points d'ancrage laissés par une classe, que des modules enrichissent avec <code>prepend</code>.
+            </td>
+          </tr>
+          <tr>
+            <td class="tete">La réflexion</td>
+            <td>
+              Introspection (le programme s'examine) et intercession (il se modifie) ; un sérialiseur JSON générique.
+            </td>
+          </tr>
+          <tr>
+            <td class="tete">Ajouter des fonctionnalités</td>
+            <td>RubyGems, la commande <code>gem</code>, quelques gems et le gestionnaire de dépendances Bundler.</td>
+          </tr>
+          <tr>
+            <td class="tete">Les objets et les BD</td>
+            <td>
+              Le mariage des objets et des bases relationnelles : les ORM, ActiveRecord, la validation et les relations,
+              et la démonstration articles, auteurs, commentaires.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 class="titre">Ce que l'on doit savoir faire à la fin du cours</h3>
+      <ul>
+        <li>
+          Ouvrir, lire et écrire un fichier (<code>File.open</code> avec un bloc, les modes <code>"r"</code>,
+          <code>"w"</code>, <code>"a"</code>…), parcourir un répertoire (<code>Dir</code>) et tester un chemin
+          (<code>File.exist?</code>, <code>File.directory?</code>…).
+        </li>
+        <li>
+          Sauvegarder et recharger des objets avec YAML ou Marshal, et expliquer pourquoi la classe doit exister au
+          rechargement et pourquoi <code>Marshal.load</code> est dangereux sur des données non fiables.
+        </li>
+        <li>
+          Intercepter une erreur (<code>begin</code>/<code>rescue</code>), cibler un type d'exception, réessayer
+          (<code>retry</code>), nettoyer (<code>ensure</code>), déclencher (<code>raise</code>) et définir ses propres
+          exceptions.
+        </li>
+        <li>Séparer besoin métier et besoin transverse avec un hook et des modules préfixés (<code>prepend</code>).</li>
+        <li>
+          Distinguer introspection et intercession ; employer <code>respond_to?</code>, <code>instance_methods</code>,
+          <code>instance_variables</code>, <code>ObjectSpace</code>, <code>inherited</code>, <code>class_eval</code>,
+          <code>define_method</code>, <code>instance_variable_get</code>/<code>set</code>.
+        </li>
+        <li>
+          Installer et utiliser une gem ; décrire un projet avec un <code>Gemfile</code> et <code>bundle install</code>.
+        </li>
+        <li>
+          Expliquer le principe d'un ORM (table ↔ classe, ligne ↔ objet, colonne ↔ attribut) et écrire un modèle
+          ActiveRecord avec validations et relations (<code>belongs_to</code>, <code>has_many</code>…).
+        </li>
+      </ul>
+      <div class="encadre">
+        <p class="etiquette">Remarque — les exemples de ce document</p>
+        <p>
+          Les programmes des sections 2 à 6 ont été exécutés avec Ruby 3.3. Ceux du support datent souvent d'anciennes
+          versions de Ruby (1.8.6 pour les captures RubyMate, Rails 2 pour ActiveRecord) ; les écarts avec Ruby actuel
+          sont signalés dans des remarques. Les commentaires et les messages des programmes sont ceux du support,
+          parfois raccourcis.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">2</span>Les entrées/sorties</h1>
+      <p>
+        Un programme lit des données au clavier ou dans des fichiers et écrit ses résultats à l'écran ou dans d'autres
+        fichiers. Ruby offre pour cela quelques classes, qui fonctionnent comme leurs équivalents en C.
+      </p>
+      <h2 class="sous-section"><span class="num">2.1</span>Les classes d'E/S</h2>
+      <p>Les classes à utiliser pour manipuler les fichiers et les systèmes de fichiers sont :</p>
+      <ul>
+        <li>la classe <code>IO</code>, et sa classe fille <code>File</code> ;</li>
+        <li>la classe <code>Dir</code>, pour les répertoires ;</li>
+        <li>le module <code>FileTest</code>, pour interroger le système de fichiers.</li>
+      </ul>
+      <p>
+        La classe <code>IO</code> définit les méthodes de base d'entrées/sorties : <code>gets</code>, <code>puts</code>,
+        <code>print</code>, <code>read</code>, <code>write</code>… Le module <code>Kernel</code>, mixin
+        d'<code>Object</code>, fournit également ces méthodes d'E/S à tous les objets du système : c'est pourquoi on
+        écrit <code>puts</code> sans receveur. Les flux classiques sont des instances globales de la classe
+        <code>IO</code> : <code>$stdin</code>, <code>$stdout</code> et <code>$stderr</code>.
+      </p>
+      <div class="encadre">
+        <p class="etiquette">Remarque — la documentation</p>
+        <p>
+          Le support montre la page du module <code>Kernel</code> dans la documentation de Ruby : « The Kernel module is
+          included by class Object, so its methods are available in every Ruby object ». Ses méthodes s'appellent sans
+          receveur, sous forme fonctionnelle, par exemple <code>sprintf "%.1f", 1.234 # =&gt; "1.2"</code>.
+        </p>
+      </div>
+      <h3 class="titre">Les E/S de base</h3>
+      <p>
+        <code>gets</code> lit une ligne sur l'entrée standard ; <code>printf</code>, <code>puts</code> et
+        <code>putc</code> écrivent, comme en C.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>puts <span class="s">"Entrez une valeur"</span>
+val = gets
+puts val</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — le retour à la ligne (complément)</p>
+        <p>
+          <code>gets</code> renvoie la ligne avec son <code>"\n"</code> final (ou <code>nil</code> en fin de fichier) ;
+          on écrit le plus souvent <code>val = gets.chomp</code> pour l'enlever.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">2.2</span>Ouvrir un fichier : la classe File</h2>
+      <p>
+        <code>File.new(nom, mode)</code> ouvre un fichier et renvoie un objet <code>File</code>. Le fonctionnement est
+        celui de C : le nom est suivi d'un mode d'ouverture, et pour ouvrir un fichier en lecture, il faut qu'il existe.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>fic = <span class="t">File</span>.new(<span class="s">"Test.dat"</span>, <span class="s">"r"</span>)         <span class="c"># =&gt; #&lt;File:Test.dat&gt;</span>
+<span class="t">File</span>.new(<span class="s">"c:\\temp\\tata.dat"</span>, <span class="s">"r"</span>)     <span class="c"># les backslashs doivent être protégés</span></pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>Signification (complément)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete"><code>"r"</code></td>
+            <td>Lecture seule, depuis le début ; le fichier doit exister (mode par défaut).</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>"r+"</code></td>
+            <td>Lecture et écriture, depuis le début ; le fichier doit exister.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>"w"</code></td>
+            <td>Écriture seule ; crée le fichier, ou l'écrase s'il existe.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>"w+"</code></td>
+            <td>Lecture et écriture ; crée le fichier, ou l'écrase s'il existe.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>"a"</code></td>
+            <td>Ajout (<em>append</em>) en fin de fichier ; crée le fichier s'il n'existe pas.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>"a+"</code></td>
+            <td>Lecture, et ajout en fin de fichier ; crée le fichier s'il n'existe pas.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Autre solution : <code>File.open</code>, qui accepte en plus <strong>un bloc</strong>. Le bloc reçoit l'objet
+        fichier, et le fichier est fermé à la fin du bloc, même en cas d'erreur. <code>File.open</code> renvoie alors la
+        valeur du bloc, ici celle de <code>puts</code>, c'est-à-dire <code>nil</code>.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>fic = <span class="t">File</span>.open(<span class="s">"Test.dat"</span>, <span class="s">"r"</span>)
+fic2 = <span class="t">File</span>.open(<span class="s">"Essai.dat"</span>, <span class="s">"w"</span>) { |f| puts <span class="s">"Le fichier #{f} est ouvert en écriture"</span> }
+print fic2.inspect     <span class="c"># =&gt; nil</span></pre>
+      </div>
+      <h2 class="sous-section"><span class="num">2.3</span>Lire et écrire : la classe IO</h2>
+      <p>Les méthodes de lecture et d'écriture sont définies dans <code>IO</code>, dont hérite <code>File</code>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Rôle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete"><code>sysread(n)</code></td>
+            <td>Lit <code>n</code> caractères (octets) du fichier.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>syswrite(chaine)</code></td>
+            <td>Écrit la chaîne dans le fichier.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>each_byte</code></td>
+            <td>Itérateur sur les octets du fichier.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>close</code></td>
+            <td>Ferme le fichier.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>readlines</code></td>
+            <td>Lit le fichier ligne par ligne et renvoie le tableau des lignes.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>foreach</code></td>
+            <td>Comme <code>readlines</code>, mais on lui passe un bloc, exécuté pour chaque ligne.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>fic3 = <span class="t">File</span>.open(<span class="s">"GuiFxCalculatrice.rb"</span>, <span class="s">"r"</span>)
+ch = fic3.sysread(<span class="n">80</span>)          <span class="c"># les 80 premiers caractères du fichier</span>
+print <span class="s">"\n"</span>, ch
+
+fic4 = <span class="t">File</span>.open(<span class="s">"Essai.dat"</span>, <span class="s">"r+"</span>)
+fic4.syswrite(<span class="s">"JACOBONI"</span>)
+fic4.close
+
+fic5 = <span class="t">File</span>.open(<span class="s">"GuiFxCalculatrice.rb"</span>, <span class="s">"r"</span>)
+fic5.each_byte { |ch| putc ch }  <span class="c"># recopie le fichier à l'écran, octet par octet</span></pre>
+      </div>
+      <h2 class="sous-section"><span class="num">2.4</span>Deux exemples complets</h2>
+      <h3 class="titre">Exemple 1 — Écriture, puis lecture ligne par ligne</h3>
+      <div class="code longue">
+        <div class="entete"><span>journal.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Définir le nom du fichier</span>
+nom_fichier = <span class="s">"journal.txt"</span>
+
+<span class="c"># === Écriture dans le fichier ===</span>
+<span class="c"># Le mode "w" (write) crée un nouveau fichier ou écrase un fichier existant.</span>
+puts <span class="s">"J'écris dans #{nom_fichier}..."</span>
+<span class="t">File</span>.open(nom_fichier, <span class="s">"w"</span>) <span class="k">do</span> |fichier|
+  fichier.puts <span class="s">"Première entrée du journal."</span>
+  fichier.puts <span class="s">"Il fait beau aujourd'hui."</span>
+  fichier.puts <span class="s">"Fin des entrées."</span>
+<span class="k">end</span>
+puts <span class="s">"Écriture terminée."</span>
+
+puts <span class="s">"\n"</span> <span class="c"># Saut de ligne pour la clarté</span>
+
+<span class="c"># === Lecture du fichier ===</span>
+<span class="c"># File.foreach est très efficace pour lire un fichier ligne par ligne,</span>
+<span class="c"># car il ne charge pas tout le fichier en mémoire.</span>
+puts <span class="s">"Lecture de #{nom_fichier} ligne par ligne :"</span>
+<span class="t">File</span>.foreach(nom_fichier).with_index(<span class="n">1</span>) <span class="k">do</span> |ligne, num_ligne|
+  print <span class="s">"Ligne #{num_ligne}: #{ligne}"</span>
+<span class="k">end</span>
+
+<span class="c"># Pour inspecter le résultat, le fichier journal.txt n'est pas supprimé.</span>
+<span class="c"># Vous pouvez décommenter la ligne suivante pour le supprimer à la fin.</span>
+<span class="c"># File.delete(nom_fichier)</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+J'écris dans journal.txt...
+Écriture terminée.
+
+Lecture de journal.txt ligne par ligne :
+Ligne 1: Première entrée du journal.
+Ligne 2: Il fait beau aujourd'hui.
+Ligne 3: Fin des entrées.</pre>
+      </div>
+      <h3 class="titre">Exemple 2 — Lecture complète, manipulation et ajout</h3>
+      <p>
+        <code>File.write</code> et <code>File.read</code> écrivent et lisent un fichier entier en une instruction ; le
+        mode <code>"a"</code> ajoute à la fin du fichier sans l'écraser.
+      </p>
+      <div class="code longue">
+        <div class="entete"><span>salutation.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Définir les noms de fichiers</span>
+fichier_source = <span class="s">"salutation.txt"</span>
+fichier_destination = <span class="s">"log.txt"</span>
+
+<span class="c"># === Création du fichier source ===</span>
+contenu_initial = <span class="s">"Bonjour, monde !"</span>
+puts <span class="s">"Création de #{fichier_source} avec le contenu : '#{contenu_initial}'"</span>
+<span class="t">File</span>.write(fichier_source, contenu_initial)
+
+<span class="c"># === Lecture, manipulation et ajout ===</span>
+puts <span class="s">"Lecture de #{fichier_source}, mise en majuscules et ajout à #{fichier_destination}..."</span>
+contenu_lu = <span class="t">File</span>.read(fichier_source)      <span class="c"># lire le contenu complet</span>
+contenu_modifie = contenu_lu.upcase         <span class="c"># manipuler le contenu</span>
+<span class="c"># Ouvrir le fichier de destination en mode "a" (append) pour ajouter à la fin</span>
+<span class="t">File</span>.open(fichier_destination, <span class="s">"a"</span>) <span class="k">do</span> |fichier|
+  fichier.puts <span class="s">"[#{Time.now}] - #{contenu_modifie}"</span>
+<span class="k">end</span>
+puts <span class="s">"Opération terminée."</span>
+
+<span class="c"># === Vérification ===</span>
+puts <span class="s">"Contenu final de #{fichier_destination} :"</span>
+puts <span class="t">File</span>.read(fichier_destination)</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie, après trois exécutions</span></div>
+        <pre>
+Contenu final de log.txt :
+[2025-10-09 15:02:48 +0200] - BONJOUR, MONDE !
+[2025-10-09 15:02:48 +0200] - BONJOUR, MONDE !
+[2025-10-09 19:13:06 +0200] - BONJOUR, MONDE !</pre>
+      </div>
+      <h2 class="sous-section"><span class="num">2.5</span>Les répertoires : la classe Dir</h2>
+      <p>
+        Les objets de classe <code>Dir</code> sont des flux de répertoires représentant des répertoires dans le système
+        de fichiers. Ils offrent une variété de façons de lister les répertoires et leur contenu :
+        <code>Dir.entries</code>, <code>Dir.foreach</code>, <code>Dir.glob</code> (ou <code>Dir[…]</code>),
+        <code>Dir.mkdir</code>, <code>Dir.exist?</code>, <code>Dir.chdir</code>, <code>Dir.pwd</code>…
+      </p>
+      <h3 class="titre">Exemple 3 — Utilisation de la classe Dir</h3>
+      <div class="code longue">
+        <div class="entete"><span>repertoire.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'fileutils'</span>
+
+<span class="c"># Le nom de notre répertoire de démonstration</span>
+nom_repertoire = <span class="s">"mon_repertoire_test"</span>
+
+<span class="c"># --- 1. Création d'un répertoire ---</span>
+<span class="k">unless</span> <span class="t">Dir</span>.exist?(nom_repertoire)
+  puts <span class="s">"Création du répertoire #{nom_repertoire}"</span>
+  <span class="t">Dir</span>.mkdir(nom_repertoire)
+<span class="k">end</span>
+
+<span class="c"># --- 2. Création de quelques fichiers ---</span>
+<span class="t">File</span>.write(<span class="s">"#{nom_repertoire}/rapport.txt"</span>, <span class="s">"contenu du rapport"</span>)
+<span class="t">File</span>.write(<span class="s">"#{nom_repertoire}/notes.txt"</span>, <span class="s">"contenu des notes"</span>)
+<span class="t">File</span>.write(<span class="s">"#{nom_repertoire}/script.rb"</span>, <span class="s">"puts 'hello'"</span>)
+
+<span class="c"># --- 3. Lister le contenu (méthode simple) ---</span>
+contenu = <span class="t">Dir</span>.entries(nom_repertoire)
+puts contenu.inspect
+
+<span class="c"># --- 4. Itérer sur le contenu (plus pratique) ---</span>
+<span class="t">Dir</span>.foreach(nom_repertoire) <span class="k">do</span> |fichier|
+  <span class="k">next</span> <span class="k">if</span> fichier == <span class="s">'.'</span> <span class="k">or</span> fichier == <span class="s">'..'</span>
+  puts <span class="s">"- #{fichier}"</span>
+<span class="k">end</span>
+
+<span class="c"># --- 5. Recherche de fichiers (globbing) ---</span>
+fichiers_txt = <span class="t">Dir</span>.glob(<span class="s">"#{nom_repertoire}/*.txt"</span>)
+fichiers_txt.each <span class="k">do</span> |fichier|
+  puts <span class="s">"- #{fichier}"</span>
+<span class="k">end</span>
+
+<span class="c"># --- 6. Nettoyage ---</span>
+<span class="c"># Ce script nettoie le répertoire qu'il a créé.</span>
+<span class="t">FileUtils</span>.rm_rf(nom_repertoire)</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie (ordre de Dir.entries du support, sous macOS)</span></div>
+        <pre>
+Création du répertoire mon_repertoire_test
+[".", "..", "rapport.txt", "notes.txt", "script.rb"]
+- rapport.txt
+- notes.txt
+- script.rb
+- mon_repertoire_test/notes.txt
+- mon_repertoire_test/rapport.txt</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — l'ordre des fichiers (complément)</p>
+        <p>
+          <code>Dir.entries</code> et <code>Dir.foreach</code> rendent les fichiers dans l'ordre du système de fichiers,
+          qui varie d'une machine à l'autre ; on trie au besoin (<code>Dir.entries(rep).sort</code>).
+          <code>Dir.glob</code> trie ses résultats depuis Ruby 3.0.
+        </p>
+      </div>
+      <h3 class="titre">Exemple 4 — Charger tous les fichiers d'un dossier</h3>
+      <p>
+        Imaginons que l'on a bien rangé ses affaires : les fichiers de classes sont dans un sous-dossier
+        <code>operations</code>, et il faut les inclure dans le programme principal. Une ligne suffit :
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Chargement automatique de tous les fichiers rb du dossier 'operations'</span>
+<span class="t">Dir</span>[<span class="t">File</span>.join(__dir__, <span class="s">'operations'</span>, <span class="s">'*.rb'</span>)].each <span class="k">do</span> |file|
+  <span class="k">require_relative</span> file
+<span class="k">end</span></pre>
+      </div>
+      <p>Cela peut éviter 25 lignes de <code>require_relative</code>.</p>
+      <h2 class="sous-section"><span class="num">2.6</span>Le module FileTest</h2>
+      <p>
+        Le module <code>FileTest</code> contient des méthodes pour vérifier les propriétés des fichiers : leur type,
+        leur taille, leurs permissions. Ces méthodes sont le plus souvent utilisées via la classe
+        <code>File</code> (<code>File.directory?</code>, <code>File.exist?</code>…).
+      </p>
+      <h3 class="titre">Exemple 5 — Utilisation du module FileTest</h3>
+      <div class="code longue">
+        <div class="entete"><span>filetest.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'fileutils'</span>
+
+<span class="c"># --- 1. Préparation de l'environnement de test ---</span>
+<span class="t">DEMO_DIR</span> = <span class="s">"filetest_demo"</span>
+<span class="t">Dir</span>.mkdir(<span class="t">DEMO_DIR</span>) <span class="k">unless</span> <span class="t">Dir</span>.exist?(<span class="t">DEMO_DIR</span>)
+<span class="c"># Un fichier normal avec du contenu</span>
+<span class="t">File</span>.write(<span class="s">"#{DEMO_DIR}/document.txt"</span>, <span class="s">"Ceci est un test."</span>)
+<span class="c"># Un fichier vide</span>
+<span class="t">File</span>.write(<span class="s">"#{DEMO_DIR}/empty_file.log"</span>, <span class="s">""</span>)
+<span class="c"># Un script que nous rendrons exécutable</span>
+script_path = <span class="s">"#{DEMO_DIR}/run.sh"</span>
+<span class="t">File</span>.write(script_path, <span class="s">"#!/bin/bash\necho 'Hello World'"</span>)
+<span class="t">FileUtils</span>.chmod(<span class="s">"+x"</span>, script_path)
+<span class="c"># Un chemin qui n'existe pas</span>
+non_existent_path = <span class="s">"fichier_inexistant.txt"</span>
+
+<span class="c"># --- 2. Une série de tests FileTest sur un chemin donné ---</span>
+<span class="k">def</span> run_tests_on(path)
+  puts <span class="s">"--- Tests pour : '#{path}' ---"</span>
+  <span class="c"># Le test le plus basique : existe-t-il ?</span>
+  puts <span class="s">"  - File.exist?      : #{File.exist?(path)}"</span>
+  <span class="c"># On ne continue que si le chemin existe</span>
+  <span class="k">if</span> <span class="t">File</span>.exist?(path)
+    puts <span class="s">"  - File.file?       : #{File.file?(path)}"</span>
+    puts <span class="s">"  - File.directory?  : #{File.directory?(path)}"</span>
+    puts <span class="s">"  - File.size        : #{File.size(path)} bytes"</span>
+    <span class="c"># .zero? est un raccourci pour .file? &amp;&amp; .size == 0</span>
+    puts <span class="s">"  - File.zero?       : #{File.zero?(path)}"</span>
+    puts <span class="s">"  - File.readable?   : #{File.readable?(path)}"</span>
+    puts <span class="s">"  - File.writable?   : #{File.writable?(path)}"</span>
+    puts <span class="s">"  - File.executable? : #{File.executable?(path)}"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># --- 3. Exécution des tests ---</span>
+run_tests_on(<span class="t">DEMO_DIR</span>)
+run_tests_on(<span class="s">"#{DEMO_DIR}/document.txt"</span>)
+run_tests_on(<span class="s">"#{DEMO_DIR}/empty_file.log"</span>)
+run_tests_on(script_path)
+run_tests_on(non_existent_path)
+
+<span class="c"># --- 4. Nettoyage ---</span>
+<span class="t">FileUtils</span>.rm_rf(<span class="t">DEMO_DIR</span>)</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie (extrait)</span></div>
+        <pre>
+--- Tests pour : 'filetest_demo/empty_file.log' ---
+  - File.exist?      : true
+  - File.file?       : true
+  - File.directory?  : false
+  - File.size        : 0 bytes
+  - File.zero?       : true
+  - File.readable?   : true
+  - File.writable?   : true
+  - File.executable? : false
+--- Tests pour : 'filetest_demo/run.sh' ---
+  - File.exist?      : true
+  - File.file?       : true
+  - File.directory?  : false
+  - File.size        : 30 bytes
+  - File.zero?       : false
+  - File.readable?   : true
+  - File.writable?   : true
+  - File.executable? : true
+--- Tests pour : 'fichier_inexistant.txt' ---
+  - File.exist?      : false</pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Attention — File.zero? (complément)</p>
+        <p>
+          Sur un répertoire, <code>File.zero?</code> renvoie <code>false</code>, et <code>File.size</code> renvoie la
+          taille de l'entrée de répertoire, pas celle de son contenu. Pour savoir si un répertoire est vide :
+          <code>Dir.empty?(chemin)</code>.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">3</span>La sauvegarde des objets</h1>
+      <p>
+        Un programme crée des objets en mémoire ; quand il s'arrête, ils disparaissent. Comment les retrouver à la
+        prochaine exécution, ou les envoyer à un autre programme ?
+      </p>
+      <h2 class="sous-section"><span class="num">3.1</span>Trois solutions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Solution</th>
+            <th>Principe</th>
+            <th>Quand l'employer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete">1. Champ par champ</td>
+            <td>Écrire chaque attribut dans un fichier.</td>
+            <td>Pas très pratique : comment recharge-t-on ?</td>
+          </tr>
+          <tr>
+            <td class="tete">2. Base de données</td>
+            <td>Stocker les objets dans les tables d'une base (section 8).</td>
+            <td>Pour les données importantes en quantité et/ou en taille.</td>
+          </tr>
+          <tr>
+            <td class="tete">3. Sérialisation</td>
+            <td>Convertir l'objet en une suite d'octets, puis l'inverse.</td>
+            <td>Quand les données tiennent en mémoire.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="encadre definition">
+        <p class="etiquette">Définition — Sérialisation</p>
+        <p>
+          La sérialisation donne une représentation d'un objet sous la forme d'une suite d'octets qui pourra ensuite
+          être utilisée pour la sauvegarde (<strong>persistance</strong>) ou le transport sur le réseau (proxy, RPC…).
+          Le codage est symétrique : la <strong>désérialisation</strong> reconstruit l'objet. (Wikipédia, cité par le
+          support.)
+        </p>
+      </div>
+      <p>Deux problèmes se posent : la gestion des références entre objets, et la portabilité des encodages.</p>
+      <h2 class="sous-section"><span class="num">3.2</span>YAML et Marshal</h2>
+      <p>
+        En Ruby, deux solutions permettent de sérialiser et désérialiser les chaînes, booléens, nombres, dates et temps,
+        tableaux et hachages (éventuellement imbriqués), et les objets de ses propres classes, sans écrire de code de
+        sauvegarde.
+      </p>
+      <ul>
+        <li>
+          <strong>Le module YAML</strong> : YAML est un standard <em>lisible</em> et <em>portable</em> qui utilise un
+          format textuel décrivant les structures de données simples des langages modernes. Pour l'utiliser, il suffit
+          d'inclure le module <code>yaml</code>. Intérêt : on peut créer les fichiers de données dans un éditeur de
+          textes et les charger dans les programmes.
+        </li>
+        <li>
+          <strong>Le module Marshal</strong> : il produit des <em>blobs</em> (<em>Binary Large Objects</em>) de données
+          illisibles, au contraire de YAML ; il est beaucoup plus rapide que YAML, avec les mêmes possibilités de
+          sérialisation.
+        </li>
+      </ul>
+      <p>
+        Après un <code>require 'yaml'</code>, les objets Ruby disposent d'une méthode d'instance
+        <code>to_yaml</code> qui fournit leur représentation YAML ; la méthode de classe <code>YAML.load</code> reçoit
+        en paramètre une chaîne, ou même un fichier, et reconstruit l'objet. Avec Marshal,
+        <code>Marshal.dump</code> transforme une structure de données en chaîne binaire, que
+        <code>Marshal.load</code> reconstitue.
+      </p>
+      <div class="colonnes">
+        <div>
+          <p><strong>Avec YAML</strong></p>
+          <div class="code">
+            <div class="entete"><span></span><span class="langue">Ruby</span></div>
+            <pre><span class="k">require</span> <span class="s">"yaml"</span>
+
+<span class="k">class</span> <span class="t">Klass</span>
+  <span class="k">def</span> initialize(str)
+    <span class="v">@str</span> = str
+  <span class="k">end</span>
+  <span class="k">def</span> sayHello
+    <span class="v">@str</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+o = <span class="t">Klass</span>.new(<span class="s">"hello\n"</span>)
+p o
+data = o.to_yaml()
+p data
+obj = <span class="t">YAML</span>.load(data)
+p obj
+print obj.sayHello</pre>
+          </div>
+        </div>
+        <div>
+          <p><strong>Avec Marshal</strong></p>
+          <div class="code">
+            <div class="entete"><span></span><span class="langue">Ruby</span></div>
+            <pre><span class="k">class</span> <span class="t">Klass</span>
+  <span class="k">def</span> initialize(str)
+    <span class="v">@str</span> = str
+  <span class="k">end</span>
+  <span class="k">def</span> sayHello
+    <span class="v">@str</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+o = <span class="t">Klass</span>.new(<span class="s">"hello\n"</span>)
+data = <span class="t">Marshal</span>.dump(o)
+p data
+obj = <span class="t">Marshal</span>.load(data)
+print obj.sayHello</pre>
+          </div>
+        </div>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sorties du support</span></div>
+        <pre>
+#&lt;Klass:0x4775d4 @str="hello\n"&gt;
+"--- !ruby/object:Klass \nstr: |\n  hello\n\n"
+#&lt;Klass:0x476940 @str="hello\n"&gt;
+hello
+
+"\004\bo:\nKlass\006:\t@str\"\vhello\n"
+hello</pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Écart avec Ruby actuel — YAML.load et les objets</p>
+        <p>
+          Depuis Ruby 3.1 (Psych 4), <code>YAML.load</code> est « sûr » : il refuse de recréer un objet d'une classe
+          quelconque et lève <code>Psych::DisallowedClass</code> (« Tried to load unspecified class: Klass »). Pour
+          recharger ses propres objets, on autorise la classe :
+          <code>YAML.load(data, permitted_classes: [Klass])</code>, ou l'on emploie
+          <code>YAML.unsafe_load(data)</code> sur des données de confiance. Les exemples du support, écrits avant,
+          utilisent <code>YAML.load</code>.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">3.3</span>Recharger un objet : la classe doit exister</h2>
+      <p>
+        Marshal et YAML dépendent de la présence des classes originales dans le système : on ne peut pas désérialiser
+        une référence à une classe qui n'existe pas. Exemple avec une classe <code>Ensemble</code>, qui élimine les
+        doublons de ses données.
+      </p>
+      <div class="code">
+        <div class="entete"><span>Ensemble.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Ensemble</span>
+  <span class="k">def</span> initialize(lesDonnees)
+    <span class="v">@donnees</span> = lesDonnees.uniq
+  <span class="k">end</span>
+  <span class="k">def</span> to_s()
+    <span class="s">"les données de l'ensemble sont : #{
+      resu = ""
+      @donnees.each { |d| resu += "|#{d}|" }
+      resu
+    }"</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="colonnes">
+        <div>
+          <div class="code">
+            <div class="entete"><span>Test1.rb</span><span class="langue">Ruby</span></div>
+            <pre><span class="k">require</span> <span class="s">'yaml'</span>
+<span class="k">require_relative</span> <span class="s">'Ensemble'</span>
+e = <span class="t">Ensemble</span>.new([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">1</span>])
+print e, <span class="s">"\n\n"</span>
+print e.to_yaml()</pre>
+          </div>
+        </div>
+        <div>
+          <div class="code sortie">
+            <div class="entete"><span>Sortie</span></div>
+            <pre>
+les données de l'ensemble sont : |1||2||3|
+
+--- !ruby/object:Ensemble
+donnees:
+- 1
+- 2
+- 3</pre>
+          </div>
+        </div>
+      </div>
+      <p>
+        Le programme <code>Test2.rb</code> recharge la même chaîne YAML sans connaître la classe <code>Ensemble</code> :
+        le support obtient un objet <code>#&lt;YAML::Object:0x3668c0&gt;</code> non résolu. « Normal, il ne connaît pas
+        Ensemble. » Le programme <code>Test3.rb</code> ajoute <code>require "Ensemble.rb"</code> : l'objet est
+        correctement recréé. « Normal, il connaît Ensemble. »
+      </p>
+      <div class="colonnes">
+        <div>
+          <div class="code">
+            <div class="entete"><span>Test2.rb</span><span class="langue">Ruby</span></div>
+            <pre><span class="k">require</span> <span class="s">'yaml'</span>
+x = <span class="s">"--- !ruby/object:Ensemble
+donnees:
+- 1
+- 2
+- 3
+"</span>
+e = <span class="t">YAML</span>.load(x)
+print e</pre>
+          </div>
+        </div>
+        <div>
+          <div class="code">
+            <div class="entete"><span>Test3.rb</span><span class="langue">Ruby</span></div>
+            <pre><span class="k">require</span> <span class="s">'yaml'</span>
+<span class="k">require_relative</span> <span class="s">'Ensemble'</span>
+x = <span class="s">"--- !ruby/object:Ensemble
+donnees:
+- 1
+- 2
+- 3
+"</span>
+e = <span class="t">YAML</span>.load(x)
+print e
+<span class="c"># les données de l'ensemble sont : |1||2||3|</span></pre>
+          </div>
+        </div>
+      </div>
+      <div class="encadre retenir">
+        <p class="etiquette">À retenir</p>
+        <p>
+          Marshal et YAML dépendent de la présence des classes originales dans le système. Si on désérialise quand même
+          une référence à une classe inconnue, le support obtient avec YAML un objet <code>YAML::Object</code> non
+          résolu, et avec Marshal une exception <code>ArgumentError</code>.
+        </p>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — avec Ruby 3.3</p>
+        <p>
+          <code>YAML::Object</code> n'existe plus : avec <code>YAML.unsafe_load</code>, une classe inconnue lève, comme
+          avec Marshal, <code>ArgumentError</code> (« undefined class/module Ensemble ») ; avec <code>YAML.load</code>,
+          c'est l'erreur <code>Psych::DisallowedClass</code> vue plus haut. Dans <code>Test3.rb</code>, il faut donc
+          écrire <code>YAML.load(x, permitted_classes: [Ensemble])</code>. <code>require "Ensemble.rb"</code> ne trouve
+          plus non plus un fichier du dossier courant (il n'est plus dans le chemin de recherche) : on écrit
+          <code>require_relative 'Ensemble'</code>.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">3.4</span>Sérialiser dans un fichier</h2>
+      <p>On peut aussi sauvegarder dans des fichiers et recharger :</p>
+      <div class="code">
+        <div class="entete"><span>Test1.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">load</span> <span class="s">"Ensemble.rb"</span>
+<span class="k">require</span> <span class="s">'yaml'</span>
+e = <span class="t">Ensemble</span>.new([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">1</span>])
+print e, <span class="s">"\n\n"</span>
+print e.to_yaml()
+
+<span class="c"># Sauvegarde dans un fichier</span>
+monFichier = <span class="t">File</span>.open(<span class="s">"ensemble.yaml"</span>, <span class="s">"w"</span>)
+monFichier.write(e.to_yaml())
+monFichier.close</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>EnsembleTest2.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'yaml'</span>
+<span class="k">load</span> <span class="s">"Ensemble.rb"</span>
+
+<span class="c"># test en rechargeant le fichier</span>
+puts <span class="s">"\n# test en rechargeant le fichier"</span>
+monFichier = <span class="t">File</span>.open(<span class="s">"ensemble.yaml"</span>, <span class="s">"r"</span>)
+z = monFichier.read
+monFichier.close
+e = <span class="t">YAML</span>.load(z)
+print e</pre>
+      </div>
+      <p>
+        Le fichier <code>ensemble.yaml</code> contient le texte YAML vu plus haut ; on peut l'ouvrir et le modifier dans
+        un éditeur.
+      </p>
+      <h2 class="sous-section"><span class="num">3.5</span>Marshal : attention danger</h2>
+      <p>
+        Quand <code>Marshal.dump</code> sauvegarde un objet, il ne sauvegarde pas seulement les données, mais aussi une
+        référence à sa classe. Lors de l'appel à <code>Marshal.load</code>, le processus est le suivant :
+      </p>
+      <ol class="liste">
+        <li>Marshal lit le nom de la classe à recréer depuis la chaîne binaire ;</li>
+        <li>il cherche cette classe dans l'environnement Ruby ;</li>
+        <li>il recrée l'objet de cette classe.</li>
+      </ol>
+      <p>
+        Le danger est là : un attaquant peut créer une chaîne Marshal qui référence une classe malveillante, qui exécute
+        du code. Le support l'illustre ainsi :
+      </p>
+      <div class="code longue">
+        <div class="entete"><span>exploit.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># L'attaquant définit une classe malveillante</span>
+<span class="k">class</span> <span class="t">Exploit</span>
+  <span class="k">def</span> initialize
+    puts <span class="s">"&gt;&gt;&gt; DANGER : Code arbitraire exécuté ! &lt;&lt;&lt;"</span>
+    <span class="c"># Sur Mac, cela ouvre l'application Calculatrice pour prouver l'exécution.</span>
+    <span class="c"># Sur un vrai serveur, ce serait `rm -rf /` ou une commande pour voler des données.</span>
+    system(<span class="s">'open -a Calculator'</span>)
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Il crée un objet de cette classe...</span>
+payload_object = <span class="t">Exploit</span>.new
+
+<span class="c"># ...et le sérialise avec Marshal.</span>
+<span class="c"># Cette chaîne binaire contient maintenant l'instruction de recréer un objet "Exploit"</span>
+malicious_string = <span class="t">Marshal</span>.dump(payload_object)
+
+<span class="c"># --- Côté victime (votre application) ---</span>
+puts <span class="s">"Mon application reçoit des données d'une source externe..."</span>
+<span class="c"># Votre application s'attend à recevoir un objet Utilisateur,</span>
+<span class="c"># mais reçoit la chaîne malveillante.</span>
+<span class="c"># Au moment où .load est appelé, le mal est fait :</span>
+retrieved_object = <span class="t">Marshal</span>.load(malicious_string)</pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Écart — ce que montre vraiment la démonstration</p>
+        <p>
+          Le support dit que <code>Marshal.load</code> appelle <code>new</code> sur la classe, donc
+          <code>initialize</code>. En réalité, <code>Marshal.load</code> crée l'objet sans appeler
+          <code>initialize</code> (il l'alloue, puis restaure ses variables d'instance) : dans ce script, le message «
+          DANGER » et la calculatrice viennent de la ligne <code>Exploit.new</code>, exécutée côté attaquant, avant même
+          le <code>Marshal.load</code>. Le danger est pourtant bien réel : <code>Marshal.load</code> peut recréer
+          n'importe quel objet de n'importe quelle classe chargée, et appelle certaines de ses méthodes
+          (<code>marshal_load</code>, <code>_load</code>…) ; en combinant des classes existantes, des attaques connues
+          exécutent du code. La règle pratique est celle du support :
+          <strong
+            >ne jamais appeler <code>Marshal.load</code> (ni <code>YAML.unsafe_load</code>) sur des données qui viennent
+            de l'extérieur</strong
+          >. La section 6 montre une sérialisation JSON qui ne recrée que des données.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">4</span>Les exceptions</h1>
+      <h2 class="sous-section"><span class="num">4.1</span>Le problème</h2>
+      <p>Un programme en cours d'exécution peut rencontrer des problèmes inattendus :</p>
+      <ul>
+        <li>un fichier à lire qui n'existe pas ;</li>
+        <li>le disque est plein au moment où il faut sauver des données ;</li>
+        <li>les saisies de l'utilisateur sont inadéquates…</li>
+      </ul>
+      <div class="code sortie">
+        <div class="entete"><span>IRB (support)</span></div>
+        <pre>
+ruby&gt; fichier = File.open("tel_fichier")
+ERR: (eval):1:in `open': No such file or directory - tel_fichier</pre>
+      </div>
+      <p>
+        En cas de problème, il faut <strong>au minimum</strong> envoyer un message d'erreur, sauvegarder l'ensemble du
+        travail en cours et permettre une sortie correcte du programme. Atteindre cet objectif est une tâche pénible :
+        les programmeurs sont supposés vérifier le résultat de tout appel système qui pourrait éventuellement échouer,
+        et décider sur le champ de ce qui doit être fait. Exemple en C :
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">C</span></div>
+        <pre>
+FILE *file = fopen("tel_fichier", "r");
+if (file == NULL) {
+    fprintf(stderr, "Fichier absent.\n");
+    exit(1);
+}
+bytes_read = fread(buf, 1, bytes_desired, file);
+if (bytes_read != bytes_desired) {
+    /* ici, un traitement d'erreur ... */
+}
+...</pre>
+      </div>
+      <p>La vérification systématique d'erreur est une tâche de programmation très fastidieuse :</p>
+      <ul>
+        <li>
+          les programmeurs tendent à devenir imprudents et à la négliger ; le résultat est un programme qui ne gère pas
+          bien les erreurs ;
+        </li>
+        <li>
+          d'un autre côté, faire ce qu'il faut peut rendre les programmes difficiles à lire, parce que beaucoup de code
+          de gestion d'erreur <strong>noie</strong> le code directement utile.
+        </li>
+      </ul>
+      <div class="encadre definition">
+        <p class="etiquette">Définition — Traitement des exceptions</p>
+        <p>
+          Pour gérer ces situations exceptionnelles, on utilise un mécanisme d'interception des erreurs appelé
+          <strong>traitement des exceptions</strong>. Il interrompt le flot normal d'exécution et exécute les
+          éventuelles routines de traitement. Par exemple, si on essaie d'ouvrir en lecture un fichier qui n'existe pas,
+          une exception est générée.
+        </p>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — le nom de l'exception</p>
+        <p>
+          Le support parle d'une <code>IOException</code> (le nom Java). En Ruby, l'exception levée est
+          <code>Errno::ENOENT</code>, sous-classe de <code>SystemCallError</code> : « No such file or directory ».
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">4.2</span>begin et rescue</h2>
+      <p>
+        En Ruby (et dans d'autres langages modernes), on peut gérer des exceptions relatives à un bloc de code d'une
+        façon compartimentée, ce qui permet de faire face aux surprises d'une façon efficace, sans trop charger ni le
+        programmeur ni quiconque aura à relire le programme source.
+      </p>
+      <p>
+        Le bloc de code commençant par <code>begin</code> s'exécute jusqu'à ce que survienne une exception, qui provoque
+        le transfert du contrôle vers le bloc de gestion des exceptions, qui suit le mot <code>rescue</code> (secours).
+        Si aucune exception ne survient, le code de secours n'est pas exécuté.
+      </p>
+      <div class="code">
+        <div class="entete"><span>1. Rescue simple : attraper une erreur</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">begin</span>
+  puts <span class="s">"Je vais tenter une division par zéro..."</span>
+  result = <span class="n">10</span> / <span class="n">0</span>
+  puts <span class="s">"Ce message ne s'affichera jamais."</span>
+<span class="k">rescue</span>
+  <span class="c"># Ce bloc s'exécute si N'IMPORTE QUELLE erreur de type</span>
+  <span class="c"># StandardError (ou une de ses filles) se produit.</span>
+  puts <span class="s">"Oups ! Une erreur a été interceptée, mais le programme continue."</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Je vais tenter une division par zéro...
+Oups ! Une erreur a été interceptée, mais le programme continue.</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — rescue dans une méthode (complément)</p>
+        <p>
+          Le corps d'une méthode (et d'un bloc <code>do … end</code>) se comporte comme un <code>begin</code> : on peut
+          y écrire <code>rescue</code>, <code>else</code> et <code>ensure</code> directement, sans <code>begin</code>.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">4.3</span>retry</h2>
+      <p>
+        <code>retry</code>, écrit dans un <code>rescue</code>, permet de revenir au début du bloc <code>begin</code>
+        pour tenter de réexécuter ce qui a échoué. Attention à ne pas créer de boucle infinie : on compte les
+        tentatives.
+      </p>
+      <div class="code">
+        <div class="entete"><span>4. Utilisation de 'retry' pour réessayer</span><span class="langue">Ruby</span></div>
+        <pre>attempts = <span class="n">0</span>
+<span class="k">begin</span>
+  attempts += <span class="n">1</span>
+  puts <span class="s">"Tentative n°#{attempts}..."</span>
+  <span class="k">if</span> attempts &lt; <span class="n">3</span>
+    <span class="c"># On simule une erreur les deux premières fois</span>
+    <span class="k">raise</span> <span class="s">"Erreur temporaire : le service n'est pas encore prêt."</span>
+  <span class="k">end</span>
+  puts <span class="s">"  -&gt; Succès à la tentative n°#{attempts} !"</span>
+<span class="k">rescue</span> =&gt; e
+  puts <span class="s">"  -&gt; Erreur capturée : #{e.message}"</span>
+  <span class="k">if</span> attempts &lt; <span class="n">3</span>
+    puts <span class="s">"  -&gt; On réessaie dans 1 seconde..."</span>
+    sleep <span class="n">1</span>
+    <span class="k">retry</span> <span class="c"># Revient au début du bloc 'begin'</span>
+  <span class="k">else</span>
+    puts <span class="s">"  -&gt; Nombre maximum de tentatives atteint."</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Tentative n°1...
+  -&gt; Erreur capturée : Erreur temporaire : le service n'est pas encore prêt.
+  -&gt; On réessaie dans 1 seconde...
+Tentative n°2...
+  -&gt; Erreur capturée : Erreur temporaire : le service n'est pas encore prêt.
+  -&gt; On réessaie dans 1 seconde...
+Tentative n°3...
+  -&gt; Succès à la tentative n°3 !</pre>
+      </div>
+      <h2 class="sous-section"><span class="num">4.4</span>Les blocs else et ensure</h2>
+      <ul>
+        <li>Le bloc <code>else</code> s'exécute <strong>seulement s'il n'y a pas eu d'erreur</strong>.</li>
+        <li>
+          Le bloc <code>ensure</code> s'exécute <strong>toujours</strong>, erreur ou pas. À la fin d'une méthode, il
+          peut y avoir un travail de nettoyage à effectuer : un fichier ouvert doit être refermé, la donnée bufferisée
+          doit être transmise, etc.
+        </li>
+      </ul>
+      <div class="code longue">
+        <div class="entete"><span>3. Les blocs 'else' et 'ensure'</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Cas 1 : avec une erreur</span>
+puts <span class="s">"--- Cas avec erreur ---"</span>
+<span class="k">begin</span>
+  puts <span class="s">"Tentative d'ouverture d'un fichier qui n'existe pas..."</span>
+  file = <span class="t">File</span>.open(<span class="s">"inexistant.txt"</span>, <span class="s">"r"</span>)
+<span class="k">rescue</span> <span class="t">Errno</span>::<span class="t">ENOENT</span> =&gt; e
+  puts <span class="s">"Erreur interceptée : Le fichier n'a pas été trouvé."</span>
+<span class="k">else</span>
+  puts <span class="s">"Ce bloc 'else' ne s'exécutera pas."</span>
+<span class="k">ensure</span>
+  puts <span class="s">"Ce bloc 'ensure' s'exécute quoi qu'il arrive (nettoyage, etc.)."</span>
+<span class="k">end</span>
+
+<span class="c"># Cas 2 : sans erreur</span>
+puts <span class="s">"\n--- Cas sans erreur ---"</span>
+<span class="k">begin</span>
+  puts <span class="s">"Écriture puis lecture d'un fichier temporaire..."</span>
+  <span class="t">File</span>.write(<span class="s">"temp.txt"</span>, <span class="s">"ok"</span>)
+  content = <span class="t">File</span>.read(<span class="s">"temp.txt"</span>)
+<span class="k">rescue</span>
+  puts <span class="s">"Ce bloc 'rescue' ne s'exécutera pas."</span>
+<span class="k">else</span>
+  puts <span class="s">"Fichier lu avec succès ! Contenu : '#{content}'. Le bloc 'else' s'exécute."</span>
+<span class="k">ensure</span>
+  puts <span class="s">"Le bloc 'ensure' s'exécute aussi ici."</span>
+  <span class="t">File</span>.delete(<span class="s">"temp.txt"</span>) <span class="c"># Nettoyage</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+--- Cas avec erreur ---
+Tentative d'ouverture d'un fichier qui n'existe pas...
+Erreur interceptée : Le fichier n'a pas été trouvé.
+Ce bloc 'ensure' s'exécute quoi qu'il arrive (nettoyage, etc.).
+
+--- Cas sans erreur ---
+Écriture puis lecture d'un fichier temporaire...
+Fichier lu avec succès ! Contenu : 'ok'. Le bloc 'else' s'exécute.
+Le bloc 'ensure' s'exécute aussi ici.</pre>
+      </div>
+      <h2 class="sous-section"><span class="num">4.5</span>Les exceptions sont des objets</h2>
+      <p>
+        Les exceptions Ruby sont des instances de classes issues d'une hiérarchie dont la racine est la classe
+        <code>Exception</code>. Les classes <code>Interrupt</code>, <code>NoMemoryError</code>,
+        <code>ScriptError</code>, <code>SignalException</code>, <code>SystemExit</code> et <code>StandardError</code>
+        en sont les classes dérivées de base. Il est possible de préciser à Ruby, dans les clauses
+        <code>rescue</code>, les classes d'exceptions que l'on veut traiter ; <code>=&gt; e</code> récupère l'objet
+        exception, qui connaît sa classe (<code>e.class</code>), son message (<code>e.message</code>) et la pile
+        d'appels (<code>e.backtrace</code>).
+      </p>
+      <div class="code">
+        <div class="entete">
+          <span>2. Rescue spécifique et accès à l'objet Exception</span><span class="langue">Ruby</span>
+        </div>
+        <pre><span class="c"># On peut réagir différemment selon le type d'erreur.</span>
+[<span class="n">10</span>, <span class="s">"oops"</span>, <span class="n">0</span>].each <span class="k">do</span> |valeur|
+  <span class="k">begin</span>
+    puts <span class="s">"\nTentative de division par : #{valeur.inspect}"</span>
+    result = <span class="n">10</span> / valeur
+    puts <span class="s">"  -&gt; Résultat : #{result}"</span>
+  <span class="k">rescue</span> <span class="t">ZeroDivisionError</span> =&gt; e
+    <span class="c"># S'exécute SEULEMENT si l'erreur est une division par zéro.</span>
+    puts <span class="s">"  -&gt; Erreur de division par zéro ! (#{e.class})"</span>
+  <span class="k">rescue</span> <span class="t">TypeError</span> =&gt; e
+    <span class="c"># S'exécute SEULEMENT si c'est une erreur de type (ex: Integer / String).</span>
+    puts <span class="s">"  -&gt; Erreur de type ! On ne peut pas diviser par un #{valeur.class}. (#{e.class})"</span>
+    <span class="c"># puts e.backtrace.join("\n") # Utile pour le débogage</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Tentative de division par : 10
+  -&gt; Résultat : 1
+
+Tentative de division par : "oops"
+  -&gt; Erreur de type ! On ne peut pas diviser par un String. (TypeError)
+
+Tentative de division par : 0
+  -&gt; Erreur de division par zéro ! (ZeroDivisionError)</pre>
+      </div>
+      <h3 class="titre">La hiérarchie des exceptions</h3>
+      <p>
+        Le support reproduit le diagramme « Ruby Class Hierarchy » (insula.cz). Un <code>rescue</code> sans classe
+        n'attrape que <code>StandardError</code> et ses filles : les autres branches (fin du programme, signal, mémoire
+        épuisée, erreur de syntaxe d'un fichier chargé) ne doivent en général pas être interceptées.
+      </p>
+      <div class="code">
+        <div class="entete"><span>Hiérarchie (extrait)</span></div>
+        <pre>
+Exception
+├── NoMemoryError
+├── ScriptError
+│   ├── LoadError                 (require d'un fichier ou d'une gem absente)
+│   ├── NotImplementedError
+│   └── SyntaxError
+├── SignalException
+│   └── Interrupt                 (Ctrl-C)
+├── SystemExit                    (appel à exit)
+└── StandardError                 ← « StandardError and children can be rescued »
+    ├── ArgumentError
+    ├── IOError
+    │   └── EOFError
+    ├── IndexError
+    ├── LocalJumpError
+    ├── RangeError
+    │   └── FloatDomainError
+    ├── RegexpError
+    ├── RuntimeError              (raise "message")
+    ├── SystemCallError
+    │   └── Errno::ENOENT, Errno::EACCES…
+    ├── ThreadError
+    ├── TypeError
+    └── ZeroDivisionError</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — différences avec le diagramme du support</p>
+        <p>
+          Le diagramme du support date d'une ancienne version : <code>Interrupt</code> y est une fille directe d'<code
+            >Exception</code
+          >
+          (c'est aujourd'hui une fille de <code>SignalException</code>), <code>SecurityError</code> y est rangée sous
+          <code>StandardError</code> (elle est aujourd'hui sous <code>Exception</code>), et
+          <code>SystemStackError</code> sous <code>StandardError</code> (aujourd'hui sous <code>Exception</code>). Il
+          manque aussi des classes courantes : <code>NameError</code> et sa fille <code>NoMethodError</code>,
+          <code>KeyError</code> et <code>StopIteration</code> (filles d'<code>IndexError</code>),
+          <code>FrozenError</code> (fille de <code>RuntimeError</code>). La liste exacte :
+          <code>Exception.subclasses</code> et <code>UneClasse.ancestors</code> dans IRB.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">4.6</span>Déclencher une exception : raise</h2>
+      <p>
+        La commande <code>raise</code> est le mécanisme utilisé pour
+        <strong>déclencher manuellement une exception</strong>. C'est fondamental pour signaler qu'une condition
+        anormale, ou une erreur qu'on ne peut pas gérer localement, s'est produite. Il y a différentes façons d'utiliser
+        <code>raise</code> :
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Forme</th>
+            <th>Effet</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete"><code>raise "message"</code></td>
+            <td>Déclenche une erreur <code>RuntimeError</code> avec un message.</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>raise Classe, "message"</code></td>
+            <td>
+              Déclenche une erreur d'un type spécifique, en utilisant les classes d'erreur standard de Ruby
+              (<code>ArgumentError</code>, <code>TypeError</code>, etc.).
+            </td>
+          </tr>
+          <tr>
+            <td class="tete"><code>raise</code> seul (re-raise)</td>
+            <td>
+              Dans un <code>rescue</code> : après une action (comme logger l'erreur), relance l'exception capturée pour
+              qu'elle soit gérée plus haut dans la pile d'appels.
+            </td>
+          </tr>
+          <tr>
+            <td class="tete"><code>raise objet</code></td>
+            <td>Lance une instance d'exception créée avant.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="code">
+        <div class="entete">
+          <span>1. `raise` simple : déclenche une RuntimeError par défaut</span><span class="langue">Ruby</span>
+        </div>
+        <pre><span class="c"># C'est la forme la plus simple, mais souvent trop générique.</span>
+<span class="k">begin</span>
+  puts <span class="s">"Je vais déclencher une erreur volontairement..."</span>
+  <span class="k">raise</span> <span class="s">"Le service externe ne répond pas."</span>
+  puts <span class="s">"Cette ligne ne sera jamais atteinte."</span>
+<span class="k">rescue</span> <span class="t">RuntimeError</span> =&gt; e
+  puts <span class="s">"Exception capturée !"</span>
+  puts <span class="s">"  -&gt; Type    : #{e.class}"</span>
+  puts <span class="s">"  -&gt; Message : #{e.message}"</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code longue">
+        <div class="entete">
+          <span>2. `raise` avec un type d'erreur spécifique : meilleure pratique</span><span class="langue">Ruby</span>
+        </div>
+        <pre><span class="c"># Permet aux blocs `rescue` de cibler précisément le type d'erreur à gérer.</span>
+<span class="k">def</span> calculer_moyenne(notes)
+  <span class="c"># On vérifie les pré-conditions de la méthode.</span>
+  <span class="k">raise</span> <span class="t">TypeError</span>, <span class="s">"L'entrée doit être un tableau (Array)."</span> <span class="k">unless</span> notes.is_a?(<span class="t">Array</span>)
+  <span class="k">raise</span> <span class="t">ArgumentError</span>, <span class="s">"Le tableau de notes ne peut pas être vide."</span> <span class="k">if</span> notes.empty?
+
+  total = notes.sum
+  total / notes.length.to_f
+<span class="k">end</span>
+
+<span class="c"># Cas 1 : Erreur de type</span>
+<span class="k">begin</span>
+  calculer_moyenne(<span class="s">"pas un tableau"</span>)
+<span class="k">rescue</span> <span class="t">TypeError</span> =&gt; e
+  puts <span class="s">"Erreur de type capturée : #{e.message}"</span>
+<span class="k">end</span>
+
+<span class="c"># Cas 2 : Erreur d'argument</span>
+<span class="k">begin</span>
+  calculer_moyenne([])
+<span class="k">rescue</span> <span class="t">ArgumentError</span> =&gt; e
+  puts <span class="s">"Erreur d'argument capturée : #{e.message}"</span>
+<span class="k">end</span>
+
+<span class="c"># Cas 3 : Succès</span>
+puts <span class="s">"La moyenne de [10, 15, 20] est #{calculer_moyenne([10, 15, 20])}"</span></pre>
+      </div>
+      <div class="code longue">
+        <div class="entete">
+          <span>3. Re-`raise` : propager une exception après l'avoir traitée partiellement</span
+          ><span class="langue">Ruby</span>
+        </div>
+        <pre><span class="c"># Utile pour logger une erreur avant de la laisser remonter la pile d'appels.</span>
+<span class="k">def</span> fonction_intermediaire
+  <span class="k">begin</span>
+    puts <span class="s">"Tentative de lecture d'un fichier de configuration..."</span>
+    <span class="c"># Simulation d'une erreur de bas niveau</span>
+    <span class="k">raise</span> <span class="t">Errno</span>::<span class="t">ENOENT</span>, <span class="s">"config.yml"</span>
+  <span class="k">rescue</span> <span class="t">Errno</span>::<span class="t">ENOENT</span> =&gt; e
+    puts <span class="s">"(Fonction intermédiaire) : Fichier non trouvé. "</span> \
+         <span class="s">"Je loggue l'erreur et je la propage."</span>
+    <span class="c"># Ici, on pourrait écrire dans un fichier de log : File.write('error.log', e.message)</span>
+    <span class="k">raise</span> <span class="c"># `raise` sans argument relance l'exception capturée ($!)</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Le programme principal qui appelle la fonction</span>
+<span class="k">begin</span>
+  fonction_intermediaire
+<span class="k">rescue</span> <span class="t">Errno</span>::<span class="t">ENOENT</span> =&gt; e
+  puts <span class="s">"(Programme principal) : Erreur finale capturée. Le programme ne peut pas continuer."</span>
+  puts <span class="s">"  -&gt; Fichier manquant : #{e.message}"</span>
+  <span class="c"># exit # On pourrait arrêter le programme ici.</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Tentative de lecture d'un fichier de configuration...
+(Fonction intermédiaire) : Fichier non trouvé. Je loggue l'erreur et je la propage.
+(Programme principal) : Erreur finale capturée. Le programme ne peut pas continuer.
+  -&gt; Fichier manquant : No such file or directory - config.yml</pre>
+      </div>
+      <h2 class="sous-section"><span class="num">4.7</span>Définir ses propres exceptions</h2>
+      <p>
+        Il est possible de définir ses propres classes d'exceptions, pour gérer les erreurs liées à la logique de
+        l'application que l'on développe : <code>SoldeInsuffisantError</code> pour une application de gestion de compte
+        en banque, <code>AuthentificationError</code> dans une application sécurisée par la saisie d'identifiant. Une
+        exception métier hérite de <code>StandardError</code> (pour être attrapée par un <code>rescue</code> ordinaire)
+        et peut porter des informations supplémentaires.
+      </p>
+      <div class="code longue">
+        <div class="entete"><span>banque.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">SoldeInsuffisantError</span> &lt; <span class="t">StandardError</span>
+  attr_reader <span class="y">:montant_demande</span>
+  <span class="k">def</span> initialize(message = <span class="s">"Le solde est insuffisant."</span>, montant_demande = <span class="n">0</span>)
+    <span class="v">@montant_demande</span> = montant_demande
+    <span class="k">super</span>(message) <span class="c"># Appelle le constructeur de StandardError</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">def</span> retirer_argent(solde, montant)
+  puts <span class="s">"\nTentative de retrait de #{montant}€ sur un solde de #{solde}€."</span>
+  <span class="k">if</span> montant &gt; solde
+    <span class="k">raise</span> <span class="t">SoldeInsuffisantError</span>.new(<span class="s">"Retrait impossible."</span>, montant)
+  <span class="k">end</span>
+  puts <span class="s">"  -&gt; Retrait accepté."</span>
+  <span class="k">return</span> solde - montant
+<span class="k">end</span>
+
+<span class="c"># Cas qui échoue</span>
+<span class="k">begin</span>
+  retirer_argent(<span class="n">100</span>, <span class="n">200</span>)
+<span class="k">rescue</span> <span class="t">SoldeInsuffisantError</span> =&gt; e
+  puts <span class="s">"  -&gt; Erreur de transaction : #{e.message}"</span>
+  puts <span class="s">"  -&gt; Le montant demandé (#{e.montant_demande}€) est trop élevé."</span>
+<span class="k">end</span>
+
+<span class="c"># Cas qui réussit</span>
+<span class="k">begin</span>
+  nouveau_solde = retirer_argent(<span class="n">100</span>, <span class="n">50</span>)
+  puts <span class="s">"  -&gt; Nouveau solde : #{nouveau_solde}€."</span>
+<span class="k">rescue</span> <span class="t">SoldeInsuffisantError</span> =&gt; e
+  puts <span class="s">"Ne devrait pas arriver ici."</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Tentative de retrait de 200€ sur un solde de 100€.
+  -&gt; Erreur de transaction : Retrait impossible.
+  -&gt; Le montant demandé (200€) est trop élevé.
+
+Tentative de retrait de 50€ sur un solde de 100€.
+  -&gt; Retrait accepté.
+  -&gt; Nouveau solde : 50€.</pre>
+      </div>
+      <div class="code">
+        <div class="entete">
+          <span>4. `raise` avec une instance d'exception personnalisée</span><span class="langue">Ruby</span>
+        </div>
+        <pre><span class="k">class</span> <span class="t">AuthentificationError</span> &lt; <span class="t">StandardError</span>
+  attr_reader <span class="y">:utilisateur</span>
+  <span class="k">def</span> initialize(message, utilisateur)
+    <span class="k">super</span>(message)
+    <span class="v">@utilisateur</span> = utilisateur
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">begin</span>
+  utilisateur_tentative = <span class="s">"admin"</span>
+  mot_de_passe_fourni = <span class="s">"mauvais_mdp"</span>
+  <span class="k">if</span> mot_de_passe_fourni != <span class="s">"secret123"</span>
+    <span class="c"># On crée l'instance de notre erreur personnalisée</span>
+    exception = <span class="t">AuthentificationError</span>.new(<span class="s">"Mot de passe invalide."</span>, utilisateur_tentative)
+    <span class="k">raise</span> exception
+  <span class="k">end</span>
+<span class="k">rescue</span> <span class="t">AuthentificationError</span> =&gt; e
+  puts <span class="s">"Échec de l'authentification !"</span>
+  puts <span class="s">"  -&gt; Utilisateur : #{e.utilisateur}"</span>
+  puts <span class="s">"  -&gt; Raison      : #{e.message}"</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Échec de l'authentification !
+  -&gt; Utilisateur : admin
+  -&gt; Raison      : Mot de passe invalide.</pre>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">5</span>Les hooks</h1>
+      <h2 class="sous-section"><span class="num">5.1</span>Le problème à résoudre</h2>
+      <p>Imaginons une classe <code>Panier</code> dans laquelle on ajoute des produits. Elle a trois besoins :</p>
+      <ul>
+        <li><strong>Besoin 1 (métier)</strong> : ajouter le produit et mettre à jour le total ;</li>
+        <li><strong>Besoin 2 (transverse)</strong> : écrire chaque ajout dans un fichier ;</li>
+        <li><strong>Besoin 3 (transverse)</strong> : l'afficher dans la console.</li>
+      </ul>
+      <p>La mauvaise approche (couplage fort) met tout dans la classe :</p>
+      <div class="code">
+        <div class="entete"><span>La mauvaise approche</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Panier</span>
+  <span class="k">def</span> ajouter(produit, prix)
+    <span class="c"># le besoin Métier</span>
+    <span class="v">@total</span> += prix
+
+    <span class="c"># La classe est polluée par les besoins transverses</span>
+    <span class="c"># Écrire chaque ajout dans un fichier</span>
+    <span class="t">File</span>.open(<span class="s">"panier.log"</span>, <span class="s">"a"</span>) { |f| f.puts <span class="s">"#{produit} : #{prix} €"</span> }
+    <span class="c"># L'afficher dans la console</span>
+    puts <span class="s">"#{produit} ajouté"</span>
+    <span class="v">@total</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Besoin métier</th>
+            <th>Besoin transverse</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete">Définition</td>
+            <td>La raison d'être de la classe</td>
+            <td>Une préoccupation technique qui revient partout</td>
+          </tr>
+          <tr>
+            <td class="tete">Dans notre exemple</td>
+            <td>Ajouter un produit, mettre à jour le total</td>
+            <td>Écrire dans un fichier, afficher dans la console</td>
+          </tr>
+          <tr>
+            <td class="tete">Autres exemples</td>
+            <td>Remises, TVA, gestion du stock</td>
+            <td>Log, cache, droits d'accès, mesure de durée</td>
+          </tr>
+          <tr>
+            <td class="tete">Change quand…</td>
+            <td>Les règles du domaine évoluent</td>
+            <td>Les contraintes techniques évoluent</td>
+          </tr>
+          <tr>
+            <td class="tete">Où le placer ?</td>
+            <td>Dans la classe</td>
+            <td>Dans des modules branchés via un hook</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 class="sous-section"><span class="num">5.2</span>Qu'est-ce qu'un hook ?</h2>
+      <div class="encadre definition">
+        <p class="etiquette">Définition — Hook</p>
+        <p>
+          Un <strong>hook</strong> (crochet) est un point d'ancrage vide (ou par défaut) laissé par une classe pour dire
+          : « Coucou ! Je viens de terminer cette action, si quelqu'un veut écouter, qu'il en profite. »
+        </p>
+      </div>
+      <ul>
+        <li><strong>Principe</strong> : l'inversion de contrôle, « Ne m'appelle pas, je t'appellerai ».</li>
+        <li><strong>Avantage</strong> : le cœur du programme reste 100 % pur et ignore l'existence des extensions.</li>
+      </ul>
+      <h2 class="sous-section"><span class="num">5.3</span>Les trois étapes</h2>
+      <h3 class="titre">Étape 1 — Le cœur métier avec un hook vide</h3>
+      <p>La classe déclare explicitement le hook : une méthode qui ne fait rien par défaut.</p>
+      <div class="code">
+        <div class="entete"><span>panier.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Panier</span>
+  attr_reader <span class="y">:total</span>
+
+  <span class="k">def</span> initialize
+    <span class="v">@total</span> = <span class="n">0</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> ajouter(produit, prix)
+    <span class="v">@total</span> += prix
+    on_produit_ajoute(produit, prix, <span class="v">@total</span>)   <span class="c"># appel du hook</span>
+    <span class="v">@total</span>
+  <span class="k">end</span>
+
+  <span class="k">private</span>
+
+  <span class="c"># Hook : vide par défaut, prévu pour être enrichi par des modules</span>
+  <span class="k">def</span> on_produit_ajoute(produit, prix, total); <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <h3 class="titre">Étape 2 — Brancher des comportements externes</h3>
+      <p>
+        Grâce aux modules Ruby et à la méthode <code>prepend</code>, on intercepte l'événement dans des fichiers
+        séparés. Chaque module redéfinit le hook et commence par <code>super</code>.
+      </p>
+      <div class="code">
+        <div class="entete"><span>ecriture_fichier.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">module</span> <span class="t">EcritureFichier</span>
+  <span class="k">private</span>
+
+  <span class="k">def</span> on_produit_ajoute(produit, prix, total)
+    <span class="k">super</span>  <span class="c"># passe la main au hook suivant</span>
+           <span class="c"># (ou au hook vide de la classe)</span>
+
+    <span class="c"># Comportement annexe : écriture dans un fichier</span>
+    <span class="t">File</span>.open(<span class="s">"panier.log"</span>, <span class="s">"a"</span>) <span class="k">do</span> |f|
+      f.puts <span class="s">"#{produit} | #{prix} € | total : #{total} €"</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>log_console.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">module</span> <span class="t">LogConsole</span>
+  <span class="k">private</span>
+
+  <span class="k">def</span> on_produit_ajoute(produit, prix, total)
+    <span class="k">super</span>
+
+    <span class="c"># Comportement annexe : affichage console</span>
+    puts <span class="s">"#{produit} ajouté (#{prix} €) – total : #{total} €"</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <ul>
+        <li>Les deux modules ne se connaissent pas : chacun écoute le même hook de son côté.</li>
+        <li>
+          Le <code>super</code> est toujours sûr : au bout de la chaîne, il tombe sur le hook vide de
+          <code>Panier</code>.
+        </li>
+      </ul>
+      <h3 class="titre">Étape 3 — Assemblage dans le programme principal</h3>
+      <p>On associe les comportements au lancement, sans jamais modifier la classe <code>Panier</code> d'origine :</p>
+      <div class="code">
+        <div class="entete"><span>main.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require_relative</span> <span class="s">'panier'</span>
+<span class="k">require_relative</span> <span class="s">'ecriture_fichier'</span>
+<span class="k">require_relative</span> <span class="s">'log_console'</span>
+
+<span class="c"># On "branche" les plugins sur la classe</span>
+<span class="k">class</span> <span class="t">Panier</span>
+  <span class="k">prepend</span> <span class="t">EcritureFichier</span>
+  <span class="k">prepend</span> <span class="t">LogConsole</span>
+<span class="k">end</span>
+
+panier = <span class="t">Panier</span>.new
+panier.ajouter(<span class="s">"Clavier"</span>, <span class="n">45</span>)
+panier.ajouter(<span class="s">"Souris"</span>, <span class="n">20</span>)</pre>
+      </div>
+      <h2 class="sous-section"><span class="num">5.4</span>Résultat, chaîne d'appel et intérêt</h2>
+      <div class="code sortie">
+        <div class="entete"><span>Console</span></div>
+        <pre>
+Clavier ajouté (45 €) – total : 45 €
+Souris ajouté (20 €) – total : 65 €</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Fichier panier.log</span></div>
+        <pre>
+Clavier | 45 € | total : 45 €
+Souris | 20 € | total : 65 €</pre>
+      </div>
+      <p>Retirer une ligne <code>prepend</code> suffit à désactiver l'extension correspondante.</p>
+      <div class="code">
+        <div class="entete"><span>Chaîne d'appel</span></div>
+        <pre>
+Panier.ancestors
+# =&gt; [LogConsole, EcritureFichier, Panier, Object, ...]
+
+ajouter → on_produit_ajoute
+          └ LogConsole       → super
+            └ EcritureFichier → super
+              └ Panier (hook vide) → retour
+            ← écrit dans le fichier
+          ← affiche dans la console</pre>
+      </div>
+      <p>
+        <code>prepend</code> place le module <strong>avant</strong> la classe dans la chaîne de recherche des méthodes
+        (cours 4) : <strong>le dernier module préfixé est appelé en premier</strong>. Comme chaque module appelle
+        <code>super</code> avant son propre travail, le fichier est écrit avant l'affichage.
+      </p>
+      <h3 class="titre">Pourquoi utiliser des hooks ?</h3>
+      <ul>
+        <li>
+          <strong>Séparation des responsabilités</strong> : le code du panier ne connaît ni le système de fichiers, ni
+          la console.
+        </li>
+        <li>
+          <strong>Extensibilité infinie</strong> : on peut brancher 1, 2 ou 10 modules différents sur le même hook sans
+          toucher au code source initial.
+        </li>
+        <li>
+          <strong>Testabilité</strong> : on peut tester la classe <code>Panier</code> seule, sans écrire de fichier ni
+          polluer la sortie console.
+        </li>
+      </ul>
+      <div class="encadre">
+        <p class="etiquette">Remarque — les hooks de Ruby lui-même (complément)</p>
+        <p>
+          Ruby emploie la même idée pour ses propres événements : il appelle des méthodes vides par défaut que l'on peut
+          redéfinir, comme <code>inherited</code> (une classe vient d'être sous-classée, section 6.3),
+          <code>included</code> (un module vient d'être inclus, section 6.5), <code>method_missing</code> (un message
+          sans méthode correspondante) ou <code>method_added</code>.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">6</span>La réflexion</h1>
+      <h2 class="sous-section"><span class="num">6.1</span>Introspection et intercession</h2>
+      <div class="encadre definition">
+        <p class="etiquette">Définition — Réflexion</p>
+        <p>
+          La <strong>réflexion</strong> est la capacité qu'a un langage de permettre à un programme de s'analyser et de
+          se manipuler lui-même au moment de l'exécution. Deux techniques sont utilisées :
+        </p>
+        <ul>
+          <li>
+            <strong>Introspection</strong> : la capacité d'un programme à <em>examiner</em> son propre état et sa
+            structure au moment de l'exécution. C'est une action en <strong>lecture seule</strong> : on pose des
+            questions au code.
+          </li>
+          <li>
+            <strong>Intercession</strong> : la capacité d'un programme à <em>modifier</em> son propre état et sa
+            structure au moment de l'exécution. C'est une action en <strong>lecture-écriture</strong> : on change le
+            comportement du code.
+          </li>
+        </ul>
+      </div>
+      <h3 class="titre">Nuances selon les langages</h3>
+      <p>La manière dont on parle de ces concepts varie un peu selon la communauté du langage.</p>
+      <ul>
+        <li>
+          <strong>En Java</strong>, le terme « Réflexion » (<em>Reflection</em>) est le plus couramment utilisé pour
+          désigner l'ensemble des fonctionnalités. L'API <code>java.lang.reflect</code> permet de faire de
+          l'introspection (ex : <code>getMethods()</code>, <code>getFields()</code>) et une forme d'intercession (ex :
+          <code>method.invoke()</code>, <code>field.set()</code>). Cependant, l'intercession en Java est plus limitée
+          qu'en Ruby ; par exemple, on ne peut pas ajouter une nouvelle méthode à une classe déjà chargée.
+        </li>
+        <li>
+          <strong>En Ruby</strong>, la distinction entre introspection et intercession est plus marquée dans les
+          discussions, car les capacités d'intercession de Ruby sont extrêmement puissantes : on peut redéfinir
+          n'importe quelle méthode, ajouter des méthodes à la volée, etc., ce qu'on appelle souvent «
+          <em>monkey patching</em> ». Il est donc utile d'avoir un mot spécifique (« intercession ») pour décrire ces
+          modifications profondes, par opposition à la simple observation (« introspection »).
+        </li>
+      </ul>
+      <h2 class="sous-section"><span class="num">6.2</span>Un premier exemple : la voiture</h2>
+      <div class="colonnes">
+        <div>
+          <div class="code">
+            <div class="entete"><span>Introspection</span><span class="langue">Ruby</span></div>
+            <pre><span class="c"># Une Classe pour représenter les voitures</span>
+<span class="k">class</span> <span class="t">Voiture</span>
+  <span class="k">def</span> demarrer_moteur
+    <span class="s">"Vroum !"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+<span class="c"># Création d'un objet Voiture</span>
+ma_voiture = <span class="t">Voiture</span>.new
+
+<span class="c"># On peut poser des questions à l'objet</span>
+<span class="c"># ma_voiture pour en savoir plus sur lui.</span>
+
+<span class="c"># Quelle est ta classe ?</span>
+puts ma_voiture.class
+<span class="c"># =&gt; Voiture</span>
+
+<span class="c"># Sais tu répondre à la méthode "demarrer_moteur" ?</span>
+puts ma_voiture.respond_to?(<span class="y">:demarrer_moteur</span>)
+<span class="c"># =&gt; true</span>
+
+<span class="c"># Et la méthode "klaxonner" ?</span>
+puts ma_voiture.respond_to?(<span class="y">:klaxonner</span>)
+<span class="c"># =&gt; false</span>
+
+<span class="c"># Quelles sont les méthodes d'instance de ta classe ?</span>
+puts <span class="t">Voiture</span>.instance_methods(<span class="k">false</span>)
+<span class="c"># =&gt; [:demarrer_moteur]</span></pre>
+          </div>
+        </div>
+        <div>
+          <div class="code">
+            <div class="entete"><span>Intercession</span><span class="langue">Ruby</span></div>
+            <pre><span class="c"># On modifie la classe au cours de l'exécution</span>
+<span class="t">Voiture</span>.class_eval <span class="k">do</span>
+  <span class="c"># On définit une nouvelle méthode</span>
+  define_method(<span class="y">:klaxonner</span>) <span class="k">do</span>
+    <span class="s">"Pouet pouet !"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Maintenant, est-ce que la voiture peut klaxonner ?</span>
+puts ma_voiture.respond_to?(<span class="y">:klaxonner</span>)
+<span class="c"># =&gt; true</span>
+
+<span class="c"># Appelons la nouvelle méthode !</span>
+puts ma_voiture.klaxonner
+<span class="c"># =&gt; "Pouet pouet !"</span></pre>
+          </div>
+          <p>
+            L'objet <code>ma_voiture</code>, créé <em>avant</em> la modification, sait klaxonner : il cherche ses
+            méthodes dans sa classe au moment de l'envoi du message.
+          </p>
+        </div>
+      </div>
+      <h2 class="sous-section"><span class="num">6.3</span>Garder la trace des instances et des sous-classes</h2>
+      <p>Comment garder une trace de toutes les instances d'une classe et de toutes les sous-classes d'une classe ?</p>
+      <ol class="liste">
+        <li>
+          <strong>À la main</strong>, en utilisant un tableau d'instances et un tableau de sous-classes. Dans
+          l'initialisation de la classe de base, on ajoute la sauvegarde de l'instance dans le tableau. La méthode
+          <code>inherited(sc)</code> est lancée lorsqu'une classe est sous-classée : on l'utilise pour sauvegarder la
+          sous-classe dans le tableau.
+        </li>
+        <li>En utilisant <code>ObjectSpace</code>, qui référence l'ensemble des objets du système.</li>
+      </ol>
+      <div class="code longue">
+        <div class="entete"><span>vehicules.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># --- Classe de Base ---</span>
+<span class="k">class</span> <span class="t">Vehicule</span>
+  <span class="c"># Variable de classe pour sauvegarder les instances</span>
+  <span class="v">@@tabVehicules</span> = <span class="t">Array</span>.new
+  <span class="c"># Variable de classe pour sauvegarder les sous-classes</span>
+  <span class="v">@@tabSousClasse</span> = <span class="t">Array</span>.new
+
+  <span class="k">def</span> <span class="k">self</span>.tabVehicules
+    <span class="v">@@tabVehicules</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="k">self</span>.tabSousClasse
+    <span class="v">@@tabSousClasse</span>
+  <span class="k">end</span>
+
+  <span class="c"># Callback invoqué à chaque fois qu'une classe hérite de celle-ci.</span>
+  <span class="k">def</span> <span class="k">self</span>.inherited(sous_classe)
+    puts <span class="s">"# INFO: La classe '#{sous_classe}' hérite maintenant de '#{self.name}'."</span>
+    <span class="v">@@tabSousClasse</span>.push(sous_classe)
+  <span class="k">end</span>
+
+  <span class="k">def</span> initialize()
+    <span class="c"># On sauvegarde chaque nouvelle instance créée.</span>
+    <span class="v">@@tabVehicules</span>.push(<span class="k">self</span>)
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Un VehiculeAMoteur est un Vehicule avec un identifiant.</span>
+<span class="k">class</span> <span class="t">VehiculeAMoteur</span> &lt; <span class="t">Vehicule</span>
+  attr_reader <span class="y">:identifiant</span>
+
+  <span class="k">def</span> initialize(identifiant)
+    <span class="k">super</span>()
+    <span class="v">@identifiant</span> = identifiant
+  <span class="k">end</span>
+
+  <span class="k">def</span> to_s
+    <span class="s">"[#{self.class}] identifié comme '#{@identifiant}'"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="t">VehiculeTerrestre</span> &lt; <span class="t">VehiculeAMoteur</span>
+<span class="k">end</span>
+<span class="k">class</span> <span class="t">VehiculeAerien</span> &lt; <span class="t">VehiculeAMoteur</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="t">Voiture</span> &lt; <span class="t">VehiculeTerrestre</span>
+  <span class="k">def</span> klaxonner
+    <span class="s">"Tut-tut !"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">class</span> <span class="t">Moto</span> &lt; <span class="t">VehiculeTerrestre</span>
+  <span class="k">def</span> klaxonner
+    <span class="s">"Bip-bip !"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">class</span> <span class="t">Avion</span> &lt; <span class="t">VehiculeAerien</span>
+  <span class="k">def</span> communiquer
+    <span class="s">"Ici Tour de contrôle, prêt au décollage."</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">class</span> <span class="t">Helicoptere</span> &lt; <span class="t">VehiculeAerien</span>
+  <span class="k">def</span> communiquer
+    <span class="s">"Fwap-fwap-fwap... En approche."</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># --- Instanciation ---</span>
+v1 = <span class="t">Voiture</span>.new(<span class="s">"Tesla Model S"</span>)
+v2 = <span class="t">Voiture</span>.new(<span class="s">"Renault Clio"</span>)
+m1 = <span class="t">Moto</span>.new(<span class="s">"Yamaha MT-07"</span>)
+a1 = <span class="t">Avion</span>.new(<span class="s">"Airbus A320"</span>)
+a2 = <span class="t">Avion</span>.new(<span class="s">"Boeing 747"</span>)
+h1 = <span class="t">Helicoptere</span>.new(<span class="s">"Tigre HAP"</span>)</pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Écart — super ou super()</p>
+        <p>
+          Le support écrit <code>super</code> dans <code>VehiculeAMoteur#initialize</code>. Sans parenthèses,
+          <code>super</code> transmet <em>tous</em> les arguments reçus (ici <code>identifiant</code>) au
+          <code>initialize</code> de <code>Vehicule</code>, qui n'en attend aucun : Ruby lève
+          <code>ArgumentError</code> (« wrong number of arguments (given 1, expected 0) »). Il faut écrire
+          <code>super()</code>, qui n'en transmet aucun.
+        </p>
+      </div>
+      <h3 class="titre">Méthode 1 — Les tableaux créés manuellement</h3>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>print <span class="s">"# Le parc de véhicules (toutes instances) :\n#\t"</span>
+<span class="t">Vehicule</span>.tabVehicules.each { |v| print <span class="s">"#{v.identifiant}, "</span> }
+
+print <span class="s">"\n# Les types de véhicules (toutes sous-classes) :\n#\t"</span>
+<span class="t">Vehicule</span>.tabSousClasse.each { |v_type| print <span class="s">"#{v_type}, "</span> }</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+# INFO: La classe 'VehiculeAMoteur' hérite maintenant de 'Vehicule'.
+# INFO: La classe 'VehiculeTerrestre' hérite maintenant de 'VehiculeAMoteur'.
+# INFO: La classe 'VehiculeAerien' hérite maintenant de 'VehiculeAMoteur'.
+# INFO: La classe 'Voiture' hérite maintenant de 'VehiculeTerrestre'.
+# INFO: La classe 'Moto' hérite maintenant de 'VehiculeTerrestre'.
+# INFO: La classe 'Avion' hérite maintenant de 'VehiculeAerien'.
+# INFO: La classe 'Helicoptere' hérite maintenant de 'VehiculeAerien'.
+# Le parc de véhicules (toutes instances) :
+#	Tesla Model S, Renault Clio, Yamaha MT-07, Airbus A320, Boeing 747, Tigre HAP,
+# Les types de véhicules (toutes sous-classes) :
+#	VehiculeAMoteur, VehiculeTerrestre, VehiculeAerien, Voiture, Moto, Avion, Helicoptere,</pre>
+      </div>
+      <p>
+        Remarque : <code>inherited</code> est hérité, donc appelé aussi pour les petites-filles de
+        <code>Vehicule</code>, avec <code>self</code> égal à la classe mère directe. Problème : cette analyse manuelle
+        ne distingue pas les instances par type.
+      </p>
+      <h3 class="titre">Méthode 2 — ObjectSpace, pour une analyse fine</h3>
+      <p>
+        <code>ObjectSpace.each_object(Classe)</code> parcourt tous les objets vivants qui sont des instances de
+        <code>Classe</code> <em>ou de ses sous-classes</em> : on récupère précisément les instances de chaque classe.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre>puts <span class="s">"\n# --- LES VOITURES ---"</span>
+<span class="t">ObjectSpace</span>.each_object(<span class="t">Voiture</span>) { |obj| puts obj }
+puts <span class="s">"\n# --- LES AVIONS ---"</span>
+<span class="t">ObjectSpace</span>.each_object(<span class="t">Avion</span>) { |obj| puts obj }
+puts <span class="s">"\n# --- TOUS LES VEHICULES TERRESTRES (Voitures + Motos) ---"</span>
+<span class="t">ObjectSpace</span>.each_object(<span class="t">VehiculeTerrestre</span>) { |obj| puts obj }
+puts <span class="s">"\n# --- TOUS LES VEHICULES A MOTEUR (tous nos objets) ---"</span>
+<span class="t">ObjectSpace</span>.each_object(<span class="t">VehiculeAMoteur</span>) { |obj| puts obj }</pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie (extrait)</span></div>
+        <pre>
+# --- LES VOITURES ---
+[Voiture] identifié comme 'Renault Clio'
+[Voiture] identifié comme 'Tesla Model S'
+
+# --- TOUS LES VEHICULES TERRESTRES (Voitures + Motos) ---
+[Moto] identifié comme 'Yamaha MT-07'
+[Voiture] identifié comme 'Renault Clio'
+[Voiture] identifié comme 'Tesla Model S'</pre>
+      </div>
+      <p>
+        L'ordre de parcours dépend de la mémoire, pas de l'ordre de création ; et
+        <code>ObjectSpace</code> ne voit que les objets encore vivants : un objet devenu inaccessible peut disparaître
+        au prochain passage du ramasse-miettes (le tableau <code>@@tabVehicules</code>, lui, empêche ses objets de
+        disparaître).
+      </p>
+      <h3 class="titre">D'autres questions au code</h3>
+      <div class="code">
+        <div class="entete"><span>Exemples d'introspection supplémentaires</span><span class="langue">Ruby</span></div>
+        <pre>print <span class="t">Voiture</span>.instance_methods(<span class="k">false</span>).sort  <span class="c"># méthodes d'instance de Voiture (les siennes)</span>
+print <span class="t">Voiture</span>.instance_methods(<span class="k">true</span>).sort   <span class="c"># les siennes et celles héritées</span>
+print <span class="t">Vehicule</span>.methods(<span class="k">false</span>).sort          <span class="c"># méthodes de classe définies dans Vehicule</span>
+print <span class="t">Vehicule</span>.class_variables              <span class="c"># =&gt; [:@@tabVehicules, :@@tabSousClasse]</span>
+print a1.instance_variables                 <span class="c"># variables d'instance de l'objet a1 (un Avion)</span></pre>
+      </div>
+      <h2 class="sous-section"><span class="num">6.4</span>L'arbre d'héritage</h2>
+      <p>
+        Avec <code>ObjectSpace.each_object(Class)</code>, qui parcourt toutes les classes du système, et l'opérateur
+        <code>&lt;</code> entre classes (« est une sous-classe de »), on retrouve les descendants d'une classe, puis on
+        dessine l'arbre d'héritage par une méthode récursive.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Donne la liste des classes qui héritent de la classe paramètre</span>
+<span class="k">def</span> herite_de(classe)
+  <span class="t">ObjectSpace</span>.each_object(<span class="t">Class</span>).select { |k| k &lt; classe }
+<span class="k">end</span>
+puts herite_de(<span class="t">Vehicule</span>)
+
+<span class="c"># Construit l'arbre d'héritage</span>
+<span class="k">def</span> arbreHeritage(classe, niveau = <span class="n">0</span>)
+  puts niveau.zero? ? classe.to_s : <span class="s">"#{' ' * (4 * (niveau - 1))}├── #{classe}"</span>
+  herite_de(classe).select { |k| k.superclass == classe }.each <span class="k">do</span> |k|
+    arbreHeritage(k, niveau + <span class="n">1</span>)
+  <span class="k">end</span>
+<span class="k">end</span>
+arbreHeritage(<span class="t">Vehicule</span>)</pre>
+      </div>
+      <div class="colonnes">
+        <div>
+          <div class="code sortie">
+            <div class="entete"><span>herite_de(Vehicule), support</span></div>
+            <pre>
+VehiculeTerrestre
+VehiculeAMoteur
+Helicoptere
+Avion
+Moto
+Voiture
+VehiculeAerien</pre>
+          </div>
+        </div>
+        <div>
+          <div class="code sortie">
+            <div class="entete"><span>arbreHeritage(Vehicule), support</span></div>
+            <pre>
+Vehicule
+├── VehiculeAMoteur
+    ├── VehiculeTerrestre
+        ├── Moto
+        ├── Voiture
+    ├── VehiculeAerien
+        ├── Helicoptere
+        ├── Avion</pre>
+          </div>
+        </div>
+      </div>
+      <p>
+        Ici encore, l'ordre des classes dépend de la mémoire et change d'une exécution à l'autre (avec Ruby 3.3, la
+        branche <code>VehiculeAerien</code> sort avant <code>VehiculeTerrestre</code>).
+      </p>
+      <div class="encadre">
+        <p class="etiquette">Remarque — Class#subclasses (complément)</p>
+        <p>
+          Depuis Ruby 3.1, <code>Vehicule.subclasses</code> renvoie directement les filles directes d'une classe ;
+          <code>arbreHeritage</code> peut s'écrire avec <code>classe.subclasses.each</code>, sans parcourir
+          <code>ObjectSpace</code>.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">6.5</span>Un exemple plus réaliste : sérialiser en JSON</h2>
+      <p>
+        Un des cas d'usage les plus courants de la réflexion en Ruby est la sérialisation / désérialisation, par exemple
+        pour convertir des objets en JSON et vice-versa de manière générique.
+      </p>
+      <p>
+        <strong>Le problème.</strong> Imaginons que l'on a plusieurs classes différentes dans son application
+        (<code>Utilisateur</code>, <code>Produit</code>, <code>Commande</code>…) et que l'on doit les envoyer via une
+        API au format JSON. L'approche naïve serait d'écrire une méthode <code>to_json</code> pour
+        <em>chaque</em> classe. Ce n'est pas maintenable : si on ajoute un attribut à une classe, il faut penser à
+        mettre à jour sa méthode <code>to_json</code>.
+      </p>
+      <p>
+        <strong>La solution avec la réflexion.</strong> On crée un module <code>JsonSerializable</code> que n'importe
+        quelle classe pourra inclure pour obtenir, automatiquement, la capacité de se convertir en JSON et d'être
+        recréée depuis du JSON.
+      </p>
+      <div class="code longue">
+        <div class="entete"><span>json_serializable.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'json'</span>
+
+<span class="c"># Ce module contient la logique de sérialisation/désérialisation</span>
+<span class="k">module</span> <span class="t">JsonSerializable</span>
+  <span class="c"># --- PARTIE INTROSPECTION ---</span>
+  <span class="c"># Convertit l'objet actuel en une chaîne JSON.</span>
+  <span class="k">def</span> to_json(*args)
+    <span class="c"># On construit un Hash pour stocker les données de l'objet.</span>
+    data = {}
+
+    <span class="c"># INTROSPECTION 1: On demande à l'objet la liste de ses propres variables d'instance.</span>
+    <span class="c"># Ex: pour un utilisateur, il nous retournera [:@nom, :@email, :@id]</span>
+    instance_variables.each <span class="k">do</span> |var_name|
+      <span class="c"># On nettoie le nom de la variable (ex: :@nom -&gt; "nom")</span>
+      key = var_name.to_s.delete_prefix(<span class="s">'@'</span>)
+
+      <span class="c"># INTROSPECTION 2: On demande à l'objet la valeur de la variable correspondante.</span>
+      value = instance_variable_get(var_name)
+
+      data[key] = value
+    <span class="k">end</span>
+
+    <span class="c"># On convertit le Hash final en JSON.</span>
+    data.to_json
+  <span class="k">end</span>
+
+  <span class="c"># Module pour les méthodes de classe</span>
+  <span class="k">module</span> <span class="t">ClassMethods</span>
+    <span class="c"># --- PARTIE INTERCESSION ---</span>
+    <span class="c"># Crée une instance de la classe à partir d'une chaîne JSON.</span>
+    <span class="k">def</span> from_json(json_string)
+      <span class="c"># On parse le JSON pour obtenir un Hash Ruby.</span>
+      data_hash = <span class="t">JSON</span>.parse(json_string)
+
+      <span class="c"># On crée une nouvelle instance vide de la classe (ex: User.new ou Product.new)</span>
+      obj = <span class="k">self</span>.new
+
+      <span class="c"># Pour chaque clé/valeur dans le hash...</span>
+      data_hash.each <span class="k">do</span> |key, value|
+        <span class="c"># INTERCESSION: On modifie l'état du nouvel objet en lui définissant</span>
+        <span class="c"># directement une variable d'instance et sa valeur.</span>
+        <span class="c"># C'est une action "d'écriture" sur la structure de l'objet.</span>
+        obj.instance_variable_set(<span class="s">"@#{key}"</span>, value)
+      <span class="k">end</span>
+
+      obj
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="c"># Astuce Ruby : quand ce module est inclus, on étend aussi la classe</span>
+  <span class="c"># avec les méthodes de ClassMethods.</span>
+  <span class="k">def</span> <span class="k">self</span>.included(base)
+    base.extend(<span class="t">ClassMethods</span>)
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code longue">
+        <div class="entete"><span>Mettons notre module en action !</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Utilisateur</span>
+  <span class="k">include</span> <span class="t">JsonSerializable</span> <span class="c"># On inclut notre module magique</span>
+
+  attr_accessor <span class="y">:nom</span>, <span class="y">:email</span>
+
+  <span class="k">def</span> initialize(nom = <span class="k">nil</span>, email = <span class="k">nil</span>)
+    <span class="v">@nom</span> = nom
+    <span class="v">@email</span> = email
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="t">Produit</span>
+  <span class="k">include</span> <span class="t">JsonSerializable</span> <span class="c"># On l'inclut aussi ici</span>
+
+  attr_accessor <span class="y">:sku</span>, <span class="y">:prix</span>
+
+  <span class="k">def</span> initialize(sku = <span class="k">nil</span>, prix = <span class="k">nil</span>)
+    <span class="v">@sku</span> = sku
+    <span class="v">@prix</span> = prix
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># 1. Sérialisation (Introspection en action)</span>
+puts <span class="s">"--- Sérialisation (Objet -&gt; JSON) ---"</span>
+json_utilisateur = <span class="t">Utilisateur</span>.new(<span class="s">"Alice"</span>, <span class="s">"alice@example.com"</span>).to_json
+json_produit = <span class="t">Produit</span>.new(<span class="s">"TSHIRT-RED-XL"</span>, <span class="n">25.99</span>).to_json
+puts <span class="s">"Utilisateur en JSON: #{json_utilisateur}"</span>
+puts <span class="s">"Produit en JSON: #{json_produit}"</span>
+
+<span class="c"># 2. Désérialisation (Intercession en action)</span>
+puts <span class="s">"--- Désérialisation (JSON -&gt; Objet) ---"</span>
+nouvel_utilisateur = <span class="t">Utilisateur</span>.from_json(json_utilisateur)
+nouveau_produit = <span class="t">Produit</span>.from_json(json_produit)
+puts <span class="s">"Son nom: #{nouvel_utilisateur.nom}"</span>
+puts <span class="s">"Nouveau produit recréé: #{nouveau_produit.inspect}"</span>
+puts <span class="s">"Son prix: #{nouveau_produit.prix}"</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+--- Sérialisation (Objet -&gt; JSON) ---
+Utilisateur en JSON: {"nom":"Alice","email":"alice@example.com"}
+Produit en JSON: {"sku":"TSHIRT-RED-XL","prix":25.99}
+--- Désérialisation (JSON -&gt; Objet) ---
+Son nom: Alice
+Nouveau produit recréé: #&lt;Produit:0x00007f84b8806118 @sku="TSHIRT-RED-XL", @prix=25.99&gt;
+Son prix: 25.99</pre>
+      </div>
+      <h3 class="titre">Ce que montre l'exemple</h3>
+      <ul>
+        <li>
+          <strong>Réaliste</strong> : c'est un problème que l'on rencontre très souvent en développement web. Des
+          frameworks comme Ruby on Rails utilisent ce genre de techniques en permanence (par exemple dans
+          <code>ActiveRecord</code>, section 8).
+        </li>
+        <li>
+          <strong>DRY</strong> (<em>Don't Repeat Yourself</em>) : on a écrit la logique une seule fois dans le module
+          <code>JsonSerializable</code>, et n'importe quelle classe peut maintenant l'utiliser.
+        </li>
+        <li>
+          <strong>Maintenable</strong> : si demain on ajoute un attribut <code>@age</code> à la classe
+          <code>Utilisateur</code>, on n'a aucun code de sérialisation à changer ; la réflexion s'occupera de découvrir
+          et de traiter ce nouvel attribut automatiquement.
+        </li>
+        <li>
+          <strong>Clair</strong> : il sépare bien les deux concepts. <code>to_json</code> <em>regarde</em> l'objet de
+          l'intérieur pour voir de quoi il est fait (introspection) ; <code>from_json</code> <em>construit</em> un objet
+          pièce par pièce en lui injectant des données (intercession).
+        </li>
+      </ul>
+      <p>
+        Tout comme Marshal et YAML, le module <code>JsonSerializable</code> est une façon de « sérialiser », adaptée à
+        un besoin différent, l'<strong>interopérabilité</strong> : il utilise JSON, le format le plus universel pour les
+        applications web et les API, là où Marshal est spécifique à Ruby. Il est implémenté manuellement grâce à la
+        puissance de la réflexion, ce qui permet de contrôler exactement ce qui est sérialisé, en se limitant aux
+        données des variables d'instance : c'est à la fois simple et <strong>sécurisé</strong>.
+      </p>
+      <h3 class="titre">Plus sûr que Marshal</h3>
+      <p>
+        Reprenons l'attaque de la section 3.5. L'attaquant fabrique une chaîne JSON qui ressemble à une attaque ; il ne
+        peut pas y mettre de code, seulement des paires clé/valeur.
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># L'attaquant fabrique une chaîne JSON qui ressemble à une attaque.</span>
+<span class="c"># Il ne peut pas y mettre de code, seulement des paires clé/valeur.</span>
+malicious_json = <span class="s">'{"nom":"Attaquant", "email":"pwned@example.com", '</span> \
+                 <span class="s">'"commande_a_executer":"system(\'open -a Calculator\')"}'</span>
+
+<span class="c"># --- Côté victime (notre application) ---</span>
+puts <span class="s">"Mon application reçoit du JSON d'une source externe..."</span>
+nouvel_utilisateur = <span class="t">Utilisateur</span>.from_json(malicious_json)
+
+<span class="c"># Qu'est-ce qui s'est passé ?</span>
+<span class="c"># 1. JSON.parse a créé le Hash : {"nom"=&gt;"Attaquant", "email"=&gt;"pwned@example.com",</span>
+<span class="c">#    "commande_a_executer"=&gt;"system('open -a Calculator')"}</span>
+<span class="c"># 2. Utilisateur.new a créé un objet Utilisateur vide.</span>
+<span class="c"># 3. instance_variable_set a défini :</span>
+<span class="c">#    - @nom = "Attaquant"</span>
+<span class="c">#    - @email = "pwned@example.com"</span>
+<span class="c">#    - @commande_a_executer = "system('open -a Calculator')"</span>
+<span class="c">#      &lt;-- CECI EST UNE SIMPLE CHAÎNE DE CARACTÈRES !</span>
+puts <span class="s">"Objet recréé : #{nouvel_utilisateur.inspect}"</span>
+
+<span class="c"># La chaîne "system(...)" n'a JAMAIS été exécutée. Elle est juste stockée comme une donnée</span>
+<span class="c"># dans une variable d'instance. Aucun danger.</span></pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Attention — des attributs en trop (complément)</p>
+        <p>
+          Aucun code n'est exécuté, mais l'attaquant a tout de même ajouté une variable d'instance
+          (<code>@commande_a_executer</code>) que la classe ne prévoit pas, et il pourrait écraser n'importe quel
+          attribut, y compris un attribut sensible (<code>@admin</code>…). En pratique, <code>from_json</code> filtre
+          les clés : il n'accepte que les attributs déclarés (par exemple ceux qui ont un accesseur,
+          <code>obj.respond_to?("#{key}=")</code>), ou une liste blanche fixée par la classe.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">7</span>Ajouter des fonctionnalités : les gems</h1>
+      <h2 class="sous-section"><span class="num">7.1</span>RubyGems et la commande gem</h2>
+      <p>
+        Le système utilisé par Ruby pour gérer les paquets s'appelle <strong>RubyGems</strong>, et les paquets ou
+        modules distribués via RubyGems s'appellent des « <strong>gems</strong> ». RubyGems facilite l'installation des
+        logiciels Ruby et gère automatiquement les dépendances, parfois complexes, entre les paquets. Le script
+        principal de RubyGems s'appelle <code>gem</code> et fait partie de la distribution de Ruby, tout comme
+        <code>irb</code> et <code>ri</code>.
+      </p>
+      <p>
+        La commande <code>gem install unGem</code> installe la version la plus récente de la gem demandée,
+        <em>ainsi que toutes</em> les gems nécessaires à son fonctionnement. <code>gem</code> reconnaît également
+        d'autres commandes, dont voici quelques exemples :
+      </p>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Shell</span></div>
+        <pre>
+gem list              # Affiche la liste des gemmes installées
+gem environment       # Affiche les informations de configuration de RubyGems
+gem update            # Met à jour toutes les gemmes installées
+gem update rails      # Met à jour la gemme indiquée
+gem update --system   # Met à jour RubyGems lui-même
+gem uninstall rails   # Supprime la gemme indiquée</pre>
+      </div>
+      <p>
+        Pour utiliser une gem dans son code Ruby : <code>require 'leGemQueJeVeuxUtiliser'</code>. Le site
+        <a href="https://rubygems.org/">rubygems.org</a> permet de trouver, d'installer et de publier des gems.
+      </p>
+      <h2 class="sous-section"><span class="num">7.2</span>Quelques gems</h2>
+      <h3 class="titre">sequel : une base de données</h3>
+      <p>
+        La gem <code>sequel</code> permet de gérer des bases de données, ici une base SQLite en mémoire (ce qui limite
+        un peu ce qu'on peut faire : elle disparaît à la fin du programme).
+      </p>
+      <div class="code sortie">
+        <div class="entete"><span>Terminal</span></div>
+        <pre>
+$ sudo gem install sequel
+Password:
+Fetching: sequel-4.29.0.gem (100%)
+Successfully installed sequel-4.29.0
+Parsing documentation for sequel-4.29.0
+Installing ri documentation for sequel-4.29.0</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>TestSequel.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># Auteur Pierre Jacoboni</span>
+<span class="c"># Version 0.1 : Date : Wed Dec 18 09:16:38 CET 2013</span>
+
+<span class="k">require</span> <span class="s">"sequel"</span>
+
+<span class="c"># connection à une base de donnée en mémoire</span>
+<span class="t">DB</span> = <span class="t">Sequel</span>.sqlite
+
+<span class="c"># creation d'une table produits</span>
+<span class="t">DB</span>.create_table <span class="y">:produits</span> <span class="k">do</span>
+  primary_key <span class="y">:id</span>
+  <span class="t">String</span> <span class="y">:nom</span>
+  <span class="t">Float</span> <span class="y">:prix</span>
+<span class="k">end</span>
+
+<span class="c"># creer un dataset à partir de la table</span>
+lesProduits = <span class="t">DB</span>[<span class="y">:produits</span>]
+
+<span class="c"># on insert des produits</span>
+lesProduits.insert(<span class="y">:nom</span> =&gt; <span class="s">'Le des Prés'</span>, <span class="y">:prix</span> =&gt; <span class="n">50</span>)
+lesProduits.insert(<span class="y">:nom</span> =&gt; <span class="s">'Le Cas Melin'</span>, <span class="y">:prix</span> =&gt; <span class="n">27</span>)
+lesProduits.insert(<span class="y">:nom</span> =&gt; <span class="s">'Le Bar au T'</span>, <span class="y">:prix</span> =&gt; <span class="n">32</span>)
+lesProduits.insert(<span class="y">:nom</span> =&gt; <span class="s">'Le Meuhhhh Niais'</span>, <span class="y">:prix</span> =&gt; <span class="n">12</span>)
+
+<span class="c"># Afficher le nombre de livres</span>
+puts <span class="s">"Nombre de Produits : #{lesProduits.count}"</span>
+
+<span class="c"># Afficher le prix moyen</span>
+puts <span class="s">"Le Prix moyen des produits est : #{lesProduits.avg(:prix)}"</span></pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — la sortie de la capture</p>
+        <p>
+          La capture du support affiche « Nombre de Produits : 3 » et un prix moyen de 36,33 : elle a été faite avant
+          l'ajout de la quatrième insertion. Avec les quatre produits du code, le programme affiche 4 et 30,25.
+        </p>
+      </div>
+      <h3 class="titre">mp3info : manipuler des mp3</h3>
+      <p>
+        <code>gem install mp3info</code> (la gem s'appelle aujourd'hui <code>ruby-mp3info</code>) donne accès aux
+        étiquettes d'un fichier mp3 :
+      </p>
+      <div class="code">
+        <div class="entete"><span>mp3.rb (extrait)</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'mp3info'</span>
+
+<span class="c"># Read and display infos &amp; tags</span>
+<span class="t">Mp3Info</span>.open(<span class="t">FICHIER</span>) <span class="k">do</span> |info|
+  puts <span class="s">"Titre   : #{info.tag.title}"</span>
+  puts <span class="s">"Artiste : #{info.tag.artist}"</span>
+  puts <span class="s">"Album   : #{info.tag.album}"</span>
+  puts <span class="s">"Année   : #{info.tag.year}"</span>
+  puts <span class="s">"N° Piste : #{info.tag.tracknum}"</span>
+<span class="k">end</span>
+
+<span class="c"># tags are written when calling Mp3Info#close or at the end of the #open block</span>
+<span class="t">Mp3Info</span>.open(<span class="t">FICHIER</span>) <span class="k">do</span> |mp3|
+  mp3.tag2.<span class="t">TIT2</span> = <span class="s">"new TIT2"</span>          <span class="c"># you can access four letter v2 tags like this</span>
+  mp3.tag2.options[<span class="y">:lang</span>] = <span class="s">"FRE"</span>
+  mp3.tag2.<span class="t">COMM</span> = <span class="s">"my comment in french, correctly handled when reading and writing"</span>
+<span class="k">end</span></pre>
+      </div>
+      <h3 class="titre">test-unit : les tests unitaires</h3>
+      <p>
+        <code>gem install test-unit</code> : une classe de test hérite de <code>Test::Unit::TestCase</code> ; chaque
+        méthode dont le nom commence par <code>test_</code> est un test, qui vérifie des résultats par des assertions.
+      </p>
+      <div class="code">
+        <div class="entete"><span>simple_number.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># File:  simple_number.rb</span>
+
+<span class="k">class</span> <span class="t">SimpleNumber</span>
+
+  <span class="k">def</span> initialize(num)
+    <span class="k">raise</span> <span class="k">unless</span> num.is_a?(<span class="t">Numeric</span>)
+    <span class="v">@x</span> = num
+  <span class="k">end</span>
+
+  <span class="k">def</span> add(y)
+    <span class="v">@x</span> + y
+  <span class="k">end</span>
+
+  <span class="k">def</span> multiply(y)
+    <span class="v">@x</span> * y
+  <span class="k">end</span>
+
+<span class="k">end</span></pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>tc_simple_number2.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># File:  tc_simple_number2.rb</span>
+<span class="k">require_relative</span> <span class="s">"simple_number"</span>
+<span class="k">require</span> <span class="s">"test/unit"</span>
+
+<span class="k">class</span> <span class="t">TestSimpleNumber</span> &lt; <span class="t">Test</span>::<span class="t">Unit</span>::<span class="t">TestCase</span>
+
+  <span class="k">def</span> test_simple
+    assert_equal(<span class="n">4</span>, <span class="t">SimpleNumber</span>.new(<span class="n">2</span>).add(<span class="n">2</span>))
+    assert_equal(<span class="n">4</span>, <span class="t">SimpleNumber</span>.new(<span class="n">2</span>).multiply(<span class="n">2</span>))
+  <span class="k">end</span>
+
+  <span class="k">def</span> test_typecheck
+    assert_raise(<span class="t">RuntimeError</span>) { <span class="t">SimpleNumber</span>.new(<span class="s">'a'</span>) }
+  <span class="k">end</span>
+
+  <span class="k">def</span> test_failure
+    assert_equal(<span class="n">3</span>, <span class="t">SimpleNumber</span>.new(<span class="n">2</span>).add(<span class="n">2</span>), <span class="s">"Adding doesn't work"</span>)
+  <span class="k">end</span>
+
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Sortie</span></div>
+        <pre>
+Failure: test_failure(TestSimpleNumber)
+Adding doesn't work
+&lt;3&gt; expected but was
+&lt;4&gt;
+
+3 tests, 4 assertions, 1 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
+66.6667% passed</pre>
+      </div>
+      <p>
+        Le premier fichier de test du support, avec le seul <code>test_simple</code> (et
+        <code>assert_equal(6, SimpleNumber.new(2).multiply(3))</code>), passe : « 1 tests, 2 assertions, 0 failures…
+        100% passed ». Le test <code>test_failure</code> échoue volontairement, pour montrer le message.
+      </p>
+      <h3 class="titre">gserver : un serveur réseau</h3>
+      <p>
+        <code>gem install gserver</code> : un serveur qui renvoie l'heure à chaque client qui se connecte. Une classe
+        hérite de <code>GServer</code> et redéfinit la méthode <code>serve</code>, appelée pour chaque connexion (encore
+        un hook).
+      </p>
+      <div class="code">
+        <div class="entete"><span>testgserveur.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">'gserver'</span>
+
+<span class="c">#</span>
+<span class="c"># A server that returns the time in seconds since 1970.</span>
+<span class="c">#</span>
+<span class="k">class</span> <span class="t">TimeServer</span> &lt; <span class="t">GServer</span>
+  <span class="k">def</span> initialize(port = <span class="n">12345</span>, *args)
+    <span class="k">super</span>(port, *args)
+  <span class="k">end</span>
+  <span class="k">def</span> serve(io)
+    io.puts(<span class="s">"AU JOUR D'AUJOURD'HUI C'EST : "</span> + <span class="t">Time</span>.now.to_s)
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Run the server with logging enabled (it's a separate thread).</span>
+server = <span class="t">TimeServer</span>.new
+server.audit = <span class="k">true</span>                  <span class="c"># Turn logging on.</span>
+server.start
+
+<span class="k">while</span> (<span class="k">true</span>)
+<span class="k">end</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Journal du serveur, puis client telnet</span></div>
+        <pre>
+[Sun Oct 13 19:15:14 2024] TimeServer 127.0.0.1:12345 start
+[Sun Oct 13 19:15:33 2024] TimeServer 127.0.0.1:12345 client:56694 … connect
+[Sun Oct 13 19:15:33 2024] TimeServer 127.0.0.1:12345 client:56694 disconnect
+
+$ telnet 127.0.0.1 12345
+AU JOUR D'AUJOURD'HUI C'EST : 2024-10-13 19:15:33 +0200
+Connection closed by foreign host.</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — la boucle d'attente (complément)</p>
+        <p>
+          <code>while (true) end</code> empêche le programme de se terminer (le serveur tourne dans un autre
+          <em>thread</em>), mais occupe le processeur à 100 %. On écrit plutôt <code>server.join</code>, qui attend la
+          fin du serveur sans rien consommer.
+        </p>
+      </div>
+      <h3 class="titre">sinatra : un serveur web</h3>
+      <p>
+        <code>gem install sinatra</code> : en quelques lignes, une application web servie sur
+        <code>http://localhost:8080/</code> ; le support montre un « Super Simple Chat with Sinatra » qui demande un nom
+        d'utilisateur, et le journal des requêtes HTTP du serveur.
+      </p>
+      <h2 class="sous-section"><span class="num">7.3</span>La meilleure façon de faire : Bundler</h2>
+      <p>
+        Installer les gems à la main sur le système pose deux problèmes : il faut des droits d'administrateur
+        (<code>sudo</code>), et deux projets peuvent avoir besoin de versions différentes d'une même gem. La gem
+        <code>bundler</code> (<a href="https://bundler.io/gemfile.html">bundler.io/gemfile.html</a>) fournit un
+        environnement cohérent pour les projets Ruby en suivant et en installant les gems et les versions exactes dont
+        on a besoin :
+      </p>
+      <ul>
+        <li>il gère les dépendances et garantit que les gems dont on a besoin sont présentes ;</li>
+        <li>
+          pour commencer à travailler sur un projet, il suffit de créer un <code>Gemfile</code> précisant les gems
+          utiles et d'exécuter la commande <code>bundle install</code>.
+        </li>
+      </ul>
+      <div class="encadre methode">
+        <p class="etiquette">Méthode — Un projet Ruby avec Bundler</p>
+        <ol class="liste">
+          <li>Créer le nouveau projet Ruby dans un dossier vide.</li>
+          <li>Créer le <code>Gemfile</code>, qui liste les gems du projet.</li>
+          <li>
+            Installer les gems du projet dans le dossier du projet (<code
+              >bundle config set --local path vendor/bundle</code
+            >, puis <code>bundle install</code>). On peut aussi les installer dans le système Ruby (il faut avoir des
+            droits administrateurs).
+          </li>
+          <li>
+            Commencer chaque programme par <code>require 'bundler/setup'</code>, puis les <code>require</code> des gems.
+          </li>
+        </ol>
+      </div>
+      <p>
+        Le support déroule l'exemple dans un dossier <code>test Bundle</code> qui ne contient que
+        <code>Demo Sequel.rb</code>. Sans la gem, le programme échoue :
+      </p>
+      <div class="code sortie">
+        <div class="entete"><span>Terminal</span></div>
+        <pre>
+$ ruby Demo\ Sequel.rb
+&lt;internal:…/kernel_require.rb&gt;:127:in `require':
+        cannot load such file -- sequel (LoadError)
+	from Demo Sequel.rb:3:in `&lt;main&gt;'</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>Gemfile</span><span class="langue">Ruby</span></div>
+        <pre>source <span class="s">'https://rubygems.org'</span>
+
+gem <span class="s">'sqlite3'</span>
+gem <span class="s">'sequel'</span></pre>
+      </div>
+      <div class="code sortie">
+        <div class="entete"><span>Terminal</span></div>
+        <pre>
+$ bundle config set --local path vendor/bundle
+$ bundle install
+Fetching gem metadata from https://rubygems.org/.........
+Resolving dependencies...
+Fetching bigdecimal 4.1.3
+Fetching sqlite3 2.10.2 (arm64-darwin)
+Installing bigdecimal 4.1.3 with native extensions
+Installing sqlite3 2.10.2 (arm64-darwin)
+Fetching sequel 5.110.0
+Installing sequel 5.110.0
+Bundle complete! 2 Gemfile dependencies, 4 gems now installed.
+Bundled gems are installed into `./vendor/bundle`</pre>
+      </div>
+      <p>
+        Le dossier contient alors, en plus du programme et du <code>Gemfile</code> : <code>Gemfile.lock</code> (les
+        versions exactes installées, à conserver avec le projet), <code>.bundle/</code> (la configuration locale) et
+        <code>vendor/bundle/ruby/3.3.0/gems/</code> (les gems <code>bigdecimal</code>, <code>sequel</code>,
+        <code>sqlite3</code>). Le programme fonctionne :
+      </p>
+      <div class="code sortie">
+        <div class="entete"><span>Terminal</span></div>
+        <pre>
+$ ruby Demo\ Sequel.rb
+Nombre d'élèves : 3
+  1. Alice : 15
+  2. Bob : 12
+  3. Chloé : 17
+Moyenne : 14.67
+Notes &gt;= 15 : Alice, Chloé
+Note de Bob après mise à jour : 14
+
+Versions : Sequel 5.110.0, SQLite 3.54.1
+Fichier créé : …/test Bundle/test.db (12288 octets)
+
+Tout fonctionne.</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — bundle exec (complément)</p>
+        <p>
+          Lancer <code>ruby Demo\ Sequel.rb</code> suffit si le programme commence par
+          <code>require 'bundler/setup'</code> ; sinon, on le lance avec <code>bundle exec ruby Demo\ Sequel.rb</code>,
+          qui donne accès aux gems installées dans <code>vendor/bundle</code>.
+        </p>
+      </div>
+      <h3 class="titre">La même chose dans Hop3x</h3>
+      <p>
+        Dans Hop3x, on n'a pas de terminal : un programme <code>Setup.rb</code> prépare l'environnement (création du
+        <code>Gemfile</code> et installation locale), puis <code>Test.rb</code> vérifie que <code>sequel</code> et
+        <code>sqlite3</code> fonctionnent. Sans le <code>Setup.rb</code>, <code>Test.rb</code> échoue sur la même
+        <code>LoadError</code>.
+      </p>
+      <div class="code">
+        <div class="entete"><span>Setup.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># setup.rb : prépare l'environnement (Gemfile + installation locale)</span>
+<span class="t">Dir</span>.chdir(__dir__)
+
+<span class="c"># 1. Création du Gemfile s'il n'existe pas</span>
+<span class="k">unless</span> <span class="t">File</span>.exist?(<span class="s">'Gemfile'</span>)
+  <span class="t">File</span>.write(<span class="s">'Gemfile'</span>, <span class="s">&lt;&lt;~GEMFILE</span>)
+<span class="s">    source 'https://rubygems.org'</span>
+
+<span class="s">    gem 'sqlite3'</span>
+<span class="s">    gem 'sequel'</span>
+<span class="s">  GEMFILE</span>
+  puts <span class="s">"Gemfile créé."</span>
+<span class="k">end</span>
+
+<span class="c"># 2. Installation dans le dossier local vendor/bundle</span>
+ok = system(<span class="s">'bundle config set --local path vendor/bundle'</span>) &amp;&amp;
+     system(<span class="s">'bundle install'</span>)
+<span class="k">if</span> ok
+  puts <span class="s">"\nInstallation terminée."</span>
+  puts <span class="s">"Commencez chaque programme par :"</span>
+  puts <span class="s">"  require 'bundler/setup'"</span>
+  puts <span class="s">"  require 'sequel'"</span>
+  puts <span class="s">"puis lancez-le avec : ruby mon_programme.rb"</span>
+<span class="k">else</span>
+  puts <span class="s">"\nL'installation a échoué, voir les messages ci-dessus."</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>Test.rb (début)</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># test_sequel.rb : vérifie que sequel et sqlite3 fonctionnent</span>
+<span class="k">require</span> <span class="s">'bundler/setup'</span>
+<span class="k">require</span> <span class="s">'sequel'</span>
+
+<span class="t">DB_FILE</span> = <span class="t">File</span>.expand_path(<span class="s">'test.db'</span>, __dir__)
+
+<span class="k">begin</span>
+  <span class="t">DB</span> = <span class="t">Sequel</span>.sqlite(<span class="t">DB_FILE</span>)
+
+  <span class="c"># Création de la table</span>
+  <span class="t">DB</span>.create_table! <span class="y">:eleves</span> <span class="k">do</span>
+    primary_key <span class="y">:id</span>
+    <span class="t">String</span>  <span class="y">:nom</span>, null: <span class="k">false</span>
+    <span class="t">Integer</span> <span class="y">:note</span>
+  <span class="k">end</span>
+
+  <span class="c"># Insertion</span>
+  eleves = <span class="t">DB</span>[<span class="y">:eleves</span>]
+  eleves.insert(nom: <span class="s">'Alice'</span>, note: <span class="n">15</span>)
+  eleves.insert(nom: <span class="s">'Bob'</span>,   note: <span class="n">12</span>)
+  eleves.insert(nom: <span class="s">'Chloé'</span>, note: <span class="n">17</span>)
+
+  <span class="c"># Lecture</span>
+  puts <span class="s">"Nombre d'élèves : #{eleves.count}"</span>
+  eleves.order(<span class="y">:nom</span>).each <span class="k">do</span> |e|
+    puts <span class="s">"  #{e[:id]}. #{e[:nom]} : #{e[:note]}"</span>
+  <span class="k">end</span>
+  <span class="c"># … (suite non visible sur la diapo : moyenne, filtre, mise à jour, versions)</span></pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — le Setup.rb de la diapo</p>
+        <p>
+          Sur la capture, une ligne <code>ruby Demo\ Sequel.rb</code>, surlignée en rouge par l'éditeur, s'est glissée
+          entre l'installation et le <code>if ok</code> : c'est une commande shell, pas du Ruby ; elle est retirée ici.
+          C'est ce même dispositif que reprend le fichier « Installation de sequel et sqlite3 » du TP 4.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">8</span>Les objets et les bases de données</h1>
+      <h2 class="sous-section"><span class="num">8.1</span>BD relationnelles et objets</h2>
+      <p>
+        Très souvent, les applications conservent leurs données dans une base de données relationnelle (BDR). Les
+        systèmes de saisie de commandes y stockent leurs commandes, les articles commandés et les détails à propos des
+        clients dans les tables de la base de données. Les applications qui utilisent normalement du texte non
+        structuré, telles que les blogs et les sites d'annonces, utilisent souvent des bases de données comme entrepôt
+        de données.
+      </p>
+      <p>
+        Les BDR sont construites sur la théorie mathématique des ensembles : une bonne chose du point de vue conceptuel,
+        mais cela complique le mariage avec la POO.
+      </p>
+      <ul>
+        <li>Les objets ne sont que données et opérations, alors que les BDR ne gèrent que des ensembles de valeurs.</li>
+        <li>
+          Des choses simples à exprimer en termes relationnels sont parfois difficiles à coder dans des systèmes
+          orientés objet, et réciproquement.
+        </li>
+      </ul>
+      <p>
+        Pour réconcilier les vues relationnelles et orientées objet des données, il existe au moins deux approches
+        différentes : l'une organise les programmes autour de la BD ; l'autre organise la BD autour du programme.
+      </p>
+      <h3 class="titre">La programmation centrée BD</h3>
+      <p>Pour coder sur une BD relationnelle, on utilise des langages comme C ou COBOL :</p>
+      <ul>
+        <li>
+          on imbrique le SQL directement dans le code, soit sous forme de chaînes de caractères, soit en utilisant un
+          préprocesseur qui convertit le SQL présent dans le source en appels de plus bas niveau vers le moteur de BD ;
+        </li>
+        <li>
+          on entremêle la logique de la BD avec la logique d'ensemble de l'application. Mélanger ainsi la logique métier
+          avec les accès à la BD rend la maintenance et l'extension du code difficiles. De plus, il faut connaître SQL.
+        </li>
+      </ul>
+      <h2 class="sous-section"><span class="num">8.2</span>Autre solution : l'objet-relationnel (ORM)</h2>
+      <div class="encadre definition">
+        <p class="etiquette">Définition — ORM (<em>Object-Relational Mapping</em>)</p>
+        <p>
+          Une couche ORM fait correspondre les <strong>tables</strong> à des <strong>classes</strong>, les
+          <strong>lignes</strong> de la table aux <strong>objets</strong> et les <strong>colonnes</strong> de la table
+          aux <strong>attributs</strong> de ces objets. Les méthodes de classe sont utilisées pour exécuter des
+          opérations au niveau de la table ; les méthodes d'instance opèrent au niveau d'une ligne en particulier.
+        </p>
+      </div>
+      <p>
+        Dans une bibliothèque ORM typique, il faut fournir des paramètres de configuration pour spécifier la
+        correspondance entre les entités de la base et celles manipulées par le programme.
+      </p>
+      <p>
+        <strong>Exemple.</strong> Une <em>table</em> de la BD appelée <code>commandes</code> sera reliée à la
+        <em>classe</em> nommée <code>Commande</code>. Les lignes de cette table correspondent aux objets de la classe :
+        une commande particulière est représentée par un objet de type <code>Commande</code>. Dans cet objet, des
+        attributs sont utilisés pour lire ou écrire la valeur de chaque colonne : notre objet <code>Commande</code>
+        possède des méthodes pour lire et écrire la valeur du montant, de la TVA, etc.
+      </p>
+      <h2 class="sous-section"><span class="num">8.3</span>ActiveRecord</h2>
+      <p>
+        <code>ActiveRecord</code> est une couche ORM de Ruby (comme <code>Sequel</code>). Il suit de près le modèle ORM
+        standard : les tables correspondent aux classes, les lignes aux objets et les colonnes aux attributs de l'objet.
+        Il diffère des autres bibliothèques ORM sur la façon dont il se configure : en s'appuyant sur des
+        <strong>conventions</strong> et en ajoutant des comportements par défaut sensés,
+        <code>ActiveRecord</code> réduit le temps nécessaire à la configuration. <code>ActiveRecord</code> est la base
+        de l'architecture MVC de <strong>Rails</strong> pour ce qui concerne la gestion de tous les modèles.
+      </p>
+      <p>
+        Une table appelée <code>contacts</code> sera reliée à la classe nommée <code>Contact</code> (par convention : le
+        nom de la classe au singulier, celui de la table au pluriel). Les lignes de cette table correspondent aux objets
+        de la classe ; au sein de cet objet, des attributs sont utilisés pour lire ou écrire la valeur de chaque colonne
+        : notre objet <code>Contact</code> possède des méthodes pour lire et écrire la valeur du nom, de l'adresse, etc.
+        Les classes qui enveloppent les tables fournissent un ensemble de <em>méthodes de classe</em>
+        qui exécutent des opérations au niveau des tables (recherche, etc.).
+      </p>
+      <h3 class="titre">Avec SQLite</h3>
+      <p>
+        La base de données <code>maBase.sqlite3</code> contient une table <code>contacts</code> de 5 champs :
+        <code>id</code>, <code>adresse</code>, <code>mail</code>, <code>nom</code>, <code>responsable</code> (<code
+          >id INTEGER PRIMARY KEY</code
+        >, les autres <code>TEXT</code>, et un index unique sur <code>nom</code>). Trois fichiers suffisent : la
+        connexion, le modèle, et le programme.
+      </p>
+      <div class="colonnes">
+        <div>
+          <div class="code">
+            <div class="entete"><span>connectSqlite3.rb</span><span class="langue">Ruby</span></div>
+            <pre><span class="t">ActiveRecord</span>::<span class="t">Base</span>.establish_connection(
+  <span class="y">:adapter</span>  =&gt; <span class="s">"sqlite3"</span>,
+  <span class="y">:database</span> =&gt; <span class="s">"maBase.sqlite3"</span>,
+  <span class="y">:timeout</span>  =&gt; <span class="n">5000</span>
+)</pre>
+          </div>
+        </div>
+        <div>
+          <div class="code">
+            <div class="entete"><span>Contact.rb</span><span class="langue">Ruby</span></div>
+            <pre><span class="k">class</span> <span class="t">Contact</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+<span class="k">end</span></pre>
+          </div>
+          <p>
+            La classe est vide : <code>ActiveRecord</code> lit les colonnes de la table et crée lui-même les accesseurs.
+          </p>
+        </div>
+      </div>
+      <div class="code longue">
+        <div class="entete"><span>remplirBase.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">require</span> <span class="s">"rubygems"</span>
+<span class="k">require</span> <span class="s">"active_record"</span>
+<span class="k">require</span> <span class="s">"connectSqlite3"</span>
+<span class="k">require</span> <span class="s">"Contact.rb"</span>
+
+unContact = <span class="t">Contact</span>.new
+unContact.nom = <span class="s">"Pierre Jacoboni"</span>
+unContact.mail = <span class="s">"Pierre.Jacoboni@univ-lemans.fr"</span>
+unContact.adresse = <span class="s">"12 rue de la Paix"</span>
+unContact.responsable = <span class="s">"Département Informatique"</span>
+unContact.save
+
+<span class="t">Contact</span>.new <span class="k">do</span> |o|
+  o.nom = <span class="s">"Phiphi Teutsch"</span>
+  o.save
+<span class="k">end</span>
+
+unContact = <span class="t">Contact</span>.new(
+  <span class="y">:nom</span> =&gt; <span class="s">"Titi Lemeunier"</span>,
+  <span class="y">:mail</span> =&gt; <span class="s">"Thierry.Lemeunier@univ-lemans.fr"</span>,
+  <span class="y">:adresse</span> =&gt; <span class="s">"13 rue des Glands"</span>,
+  <span class="y">:responsable</span> =&gt; <span class="s">"Stages"</span>)
+unContact.save
+
+unContact = <span class="t">Contact</span>.new
+unContact.nom = <span class="s">"Brubru Jacob"</span>
+unContact.responsable = <span class="s">"M1 Info"</span>
+unContact.save
+puts <span class="s">"L'ID de ce Contact est #{unContact.id}"</span>
+
+unContact = <span class="t">Contact</span>.create(
+  <span class="y">:nom</span> =&gt; <span class="s">"Cricri Després"</span>,
+  <span class="y">:mail</span> =&gt; <span class="s">"Chistophe.Despres@univ-lemans.fr"</span>,
+  <span class="y">:adresse</span> =&gt; <span class="s">"14 rue des Saints Pères"</span>,
+  <span class="y">:responsable</span> =&gt; <span class="s">"L3 Info"</span>)
+
+contacts = <span class="t">Contact</span>.create([
+  { <span class="y">:nom</span> =&gt; <span class="s">"Jéjé Lehuen"</span>, <span class="y">:mail</span> =&gt; <span class="s">"Jérrome.Lehuen@univ-lemans.fr"</span>,
+    <span class="y">:adresse</span> =&gt; <span class="s">"15 rue de la soif"</span>, <span class="y">:responsable</span> =&gt; <span class="s">"M2 Info"</span> },
+  { <span class="y">:nom</span> =&gt; <span class="s">"Yaya Estève"</span>, <span class="y">:mail</span> =&gt; <span class="s">"Yannick.Esteve@univ-lemans.fr"</span>,
+    <span class="y">:adresse</span> =&gt; <span class="s">"16 rue des Guitars Heros"</span>, <span class="y">:responsable</span> =&gt; <span class="s">"Deust"</span> }])</pre>
+      </div>
+      <p>
+        Quatre façons de créer une ligne : <code>new</code> puis les attributs et <code>save</code> ;
+        <code>new</code> avec un bloc ; <code>new</code> avec un hachage d'attributs ; <code>create</code>, qui crée et
+        sauvegarde en une fois (et accepte un tableau de hachages). La table contient ensuite 7 lignes. Aucune ligne de
+        SQL n'a été écrite.
+      </p>
+      <h3 class="titre">Rechercher et modifier</h3>
+      <p>
+        Trouver un contact avec un identifiant (<code>id</code>) particulier et afficher ensuite ses informations ou les
+        modifier est implémenté comme une méthode de classe (<code>find</code>) qui retourne l'objet
+        <code>contact</code> de la classe <code>Contact</code> correspondant.
+      </p>
+      <div class="code">
+        <div class="entete"><span>rechercheBase.rb</span><span class="langue">Ruby</span></div>
+        <pre>contact = <span class="t">Contact</span>.find(<span class="n">5</span>)
+puts <span class="s">"Contact #{contact.id}, mail=#{contact.mail}"</span>
+
+contacts = <span class="t">Contact</span>.where(nom: <span class="s">'Brubru Jacob'</span>)
+p contacts
+
+<span class="t">Contact</span>.where(nom: <span class="s">'Cricri Després'</span>).each { |contact|
+  contact.responsable = <span class="s">"Non, Viré"</span>
+  contact.save
+}
+
+print <span class="t">Contact</span>.column_names()
+<span class="c"># ==&gt; ["id", "nom", "mail", "adresse", "responsable"]</span></pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Écart — deux versions d'ActiveRecord dans le support</p>
+        <p>
+          Les captures de la démonstration (Ruby 1.8.6) utilisent l'ancienne syntaxe
+          <code>Contact.find(:all, :conditions =&gt; "nom='Brubru Jacob'")</code>, supprimée depuis ActiveRecord 4.1 :
+          on écrit <code>Contact.where(nom: 'Brubru Jacob')</code>, comme la diapo 128. Pour enregistrer la
+          modification, le support appelle <code>contact.update</code> sans argument ; on écrit
+          <code>contact.save</code>, ou directement <code>contact.update(responsable: "Non, Viré")</code>. De même,
+          <code>require "connectSqlite3"</code> s'écrit aujourd'hui <code>require_relative "connectSqlite3"</code>, et
+          <code>require "rubygems"</code> est inutile depuis Ruby 1.9.
+        </p>
+      </div>
+      <h3 class="titre">Avec MySQL : seule la connexion change</h3>
+      <p>
+        Avec un serveur MySQL et une base <code>maBase</code> contenant la même table <code>contacts</code> (<code
+          >id int(11)</code
+        >
+        clé primaire <code>auto_increment</code>, <code>nom</code>, <code>mail</code>, <code>adresse</code>,
+        <code>responsable</code> en <code>varchar</code>), on remplace dans les programmes
+        <code>require "connectSqlite3"</code> par <code>require "connectMySql"</code>. « Là ça change » : le fichier de
+        connexion. « Là ça change pas » : la classe <code>Contact</code> et tout le code qui l'utilise.
+      </p>
+      <div class="code">
+        <div class="entete"><span>connectMySql.rb</span><span class="langue">Ruby</span></div>
+        <pre><span class="t">ActiveRecord</span>::<span class="t">Base</span>.establish_connection(
+  <span class="y">:adapter</span>  =&gt; <span class="s">"mysql"</span>,
+  <span class="y">:database</span> =&gt; <span class="s">"maBase"</span>,
+  <span class="y">:username</span> =&gt; <span class="s">"root"</span>,
+  <span class="y">:password</span> =&gt; <span class="s">""</span>,
+  <span class="y">:host</span>     =&gt; <span class="s">"localhost"</span>
+)</pre>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarque — l'adaptateur MySQL (complément)</p>
+        <p>
+          L'adaptateur actuel s'appelle <code>"mysql2"</code> (gem <code>mysql2</code>, citée diapo 149) ; et un mot de
+          passe vide pour <code>root</code> ne convient qu'à une démonstration sur sa propre machine.
+        </p>
+      </div>
+      <h3 class="titre">Des méthodes « venues de nulle part »</h3>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># une méthode venue de nulle part ?</span>
+<span class="c"># en tout cas pas héritée de Base !!!</span>
+contact = <span class="t">Contact</span>.find_by_nom(<span class="s">"Brubru Jacob"</span>)
+p contact
+<span class="c"># #&lt;Contact adresse: nil, id: 4, mail: nil, nom: "Brubru Jacob", responsable: "M1 Info"&gt;</span>
+
+<span class="c"># une autre</span>
+contact = <span class="t">Contact</span>.find_by_adresse(<span class="s">"16 rue des Guitars Heros"</span>)
+p contact
+<span class="c"># #&lt;Contact adresse: "16 rue des Guitars Heros", id: 7, mail: "Yannick.Esteve@univ-lemans.fr",</span>
+<span class="c">#   nom: "Yaya Estève", responsable: "Deust"&gt;</span></pre>
+      </div>
+      <p>
+        <code>ActiveRecord</code> « ajoute des méthodes » : <code>contact.methods</code> contient <code>nom</code>,
+        <code>nom=</code>, <code>adresse</code>, <code>responsable=</code>… et <code>Contact</code> répond à
+        <code>find_by_nom</code>, <code>find_by_adresse</code>… alors que personne ne les a écrites. C'est la réflexion
+        de la section 6 : <code>ActiveRecord</code> interroge la base pour connaître les colonnes (introspection), puis
+        définit les accesseurs (intercession) ; les <code>find_by_…</code> sont traités à la volée par
+        <code>method_missing</code>. On peut aussi écrire <code>Contact.find_by(nom: "Brubru Jacob")</code>.
+        <code>ActiveRecord</code> fournit bien d'autres méthodes pour manipuler les objets métiers : <code>all</code>,
+        <code>count</code>, <code>create</code>, <code>delete</code>, <code>destroy</code>, <code>find</code>,
+        <code>find_by_sql</code>, <code>last</code>, <code>new</code>, <code>save</code>, <code>table_name</code>,
+        <code>column_names</code>…
+      </p>
+      <h2 class="sous-section"><span class="num">8.4</span>Modèle : la validation</h2>
+      <p>
+        <code>ActiveRecord</code> peut valider un objet du modèle avant sa sauvegarde dans la BD. La validation
+        s'exprime par des règles placées dans le modèle, qui aident à préserver l'intégrité des données. La validation
+        se produit au moment de la sauvegarde, et l'appel de la méthode <code>save</code> retourne <code>true</code> si
+        la validation est correcte, et faux sinon. En cas de problème (non validation), l'objet n'est pas sauvegardé.
+      </p>
+      <p>Des assistants prédéfinis expriment les règles courantes :</p>
+      <div class="code">
+        <div class="entete"><span>Assistants prédéfinis (règles)</span></div>
+        <pre>
+validates_acceptance_of       validates_format_of           validates_numericality_of
+validates_associated          validates_inclusion_of        validates_presence_of
+validates_confirmation_of     validates_length_of           validates_size_of
+validates_each                validates_exclusion_of        validates_uniqueness_of</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>Modèle Validation : exemple</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Product</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+  validates_presence_of <span class="y">:isbn</span>
+  validates_length_of <span class="y">:isbn</span>, <span class="y">:maximum</span> =&gt; <span class="n">10</span>,
+                             <span class="y">:message</span> =&gt; <span class="s">'max 10 char'</span>
+  validates_numericality_of <span class="y">:prix</span>
+  validates_uniqueness_of <span class="y">:titre</span>
+  validates_format_of <span class="y">:image_url</span>,
+                      <span class="y">:with</span> =&gt; <span class="s">%r{^http:.+\.(gif|jpg|png)$}i</span>,
+                      <span class="y">:message</span> =&gt; <span class="s">'doit être un URL ou une image GIF, JPG ou PNG'</span>
+
+  <span class="k">protected</span>
+  <span class="k">def</span> validate <span class="c"># Si les assistants ne suffisent pas</span>
+    errors.add(<span class="y">:prix</span>, <span class="s">'doit être positif'</span>) <span class="k">unless</span> prix.nil? || prix &gt; <span class="n">0.0</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <div class="encadre attention">
+        <p class="etiquette">Écart — la validation dans ActiveRecord actuel</p>
+        <p>
+          Cette syntaxe date de Rails 2. Aujourd'hui, on regroupe les règles avec <code>validates</code> (<code
+            >validates :isbn, presence: true, length: { maximum: 10 }</code
+          >), une méthode nommée <code>validate</code> n'est plus appelée automatiquement (on déclare
+          <code>validate :prix_positif</code> et l'on écrit la méthode <code>prix_positif</code>), et une expression
+          régulière de validation doit utiliser <code>\A</code> et <code>\z</code> au lieu de <code>^</code> et
+          <code>$</code>, qui ne vérifient qu'une ligne (ActiveRecord refuse sinon le format). Après un
+          <code>save</code> qui renvoie <code>false</code>, <code>objet.errors.full_messages</code> donne les messages.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">8.5</span>Modèle : les relations</h2>
+      <p>
+        Le modèle relationnel est utilisé dans la conception des schémas de BD. Sa force est basée sur les relations
+        qu'il permet d'établir entre les tables et les données qu'elles contiennent. L'affichage des données est donc
+        souvent le fruit de jointures, imposant, lors de l'écriture de la requête SQL, de préciser quelles tables seront
+        sollicitées et quels champs feront charnières : nous parlerons alors de « clés étrangères ».
+      </p>
+      <p>
+        <code>ActiveRecord</code> simplifie l'usage de ces interactions : il suffit d'indiquer dans les classes du
+        modèle comment sont associées les tables. Quatre associations de base sont disponibles :
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Association</th>
+            <th>Sens</th>
+            <th>Exemple</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete"><code>has_one</code></td>
+            <td>a un</td>
+            <td>un auteur a une fiche de biographie (complément)</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>has_many</code></td>
+            <td>a plusieurs</td>
+            <td>un article a plusieurs commentaires</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>belongs_to</code></td>
+            <td>appartient à</td>
+            <td>un article appartient à un auteur</td>
+          </tr>
+          <tr>
+            <td class="tete"><code>has_and_belongs_to_many</code></td>
+            <td>a et appartient à plusieurs</td>
+            <td>un article a plusieurs catégories, une catégorie regroupe plusieurs articles</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="code">
+        <div class="entete"><span>Les tables de l'exemple</span></div>
+        <pre>
+auteurs            articles               commentaires
+-------            --------               ------------
+id      ◄────┐     id         ◄────┐      id
+nom          │     titre           │      contenu
+prenom       └──── auteur_id       └───── article_id
+                   contenu
+
+articles           articles_categories    categories
+--------           -------------------    ----------
+id      ◄───────── article_id
+                   categorie_id ────────► id
+                                          nom</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Article</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+  belongs_to <span class="y">:auteur</span>
+  has_many   <span class="y">:commentaires</span>
+<span class="k">end</span>
+<span class="c"># Un article appartient à un auteur (singulier)</span>
+<span class="c"># et possède plusieurs commentaires (pluriel)</span>
+<span class="c"># 3 tables sont associées dans la base :</span>
+<span class="c"># les tables articles, auteurs et commentaires.</span></pre>
+      </div>
+      <ul>
+        <li>Le nom de l'auteur : <code>article.auteur.nom</code>.</li>
+        <li>Les commentaires de l'article : <code>article.commentaires</code>.</li>
+        <li>
+          On peut parcourir cette collection avec une boucle <code>for</code>, un itérateur (<code>each</code>…) :
+        </li>
+      </ul>
+      <div class="code">
+        <div class="entete"><span></span><span class="langue">Ruby</span></div>
+        <pre><span class="k">for</span> le_commentaire <span class="k">in</span> article.commentaires
+  puts le_commentaire.contenu
+<span class="k">end</span></pre>
+      </div>
+      <div class="encadre retenir">
+        <p class="etiquette">À retenir — les conventions</p>
+        <p>
+          Dans tous les cas, il est inutile de préciser quels champs serviront de clés primaires ou de clés étrangères
+          puisque, <strong>par convention</strong>, ce sont les champs <code>"id"</code> et
+          <code>"autretable_id"</code> des différentes tables. La table de liaison d'un
+          <code>has_and_belongs_to_many</code> porte les deux noms de tables, dans l'ordre alphabétique
+          (<code>articles_categories</code>).
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">8.6</span>La démonstration : articles, auteurs, commentaires</h2>
+      <p>
+        On s'intéresse à une application manipulant des articles écrits par des auteurs et ayant fait l'objet de
+        commentaires (dans les journaux, sur un blog, etc.). Donc trois classes : <code>Article</code>,
+        <code>Auteur</code>, <code>Commentaire</code>. On souhaite conserver ces informations dans une base de données,
+        créée par le script <code>Structure BD demo.sql</code> :
+      </p>
+      <div class="code">
+        <div class="entete"><span>Structure BD demo.sql (extrait)</span><span class="langue">SQL</span></div>
+        <pre>
+CREATE TABLE articles (auteur_id NUMERIC, contenu TEXT, id INTEGER PRIMARY KEY, titre TEXT);
+CREATE TABLE auteurs (id INTEGER PRIMARY KEY, nom TEXT, prenom TEXT);
+CREATE TABLE commentaires (article_id NUMERIC, contenu TEXT, id INTEGER PRIMARY KEY);</pre>
+      </div>
+      <div class="code">
+        <div class="entete"><span>Les trois classes</span><span class="langue">Ruby</span></div>
+        <pre><span class="k">class</span> <span class="t">Article</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+  <span class="k">def</span> to_s
+    <span class="s">"&lt;Article&gt; '#{titre}', contenu : '#{contenu}', identifiant : '#{id}',"</span> +
+    <span class="s">" identifiant de l'auteur : '#{auteur_id}'"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="t">Commentaire</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+  <span class="k">def</span> to_s
+    <span class="s">"&lt;Commentaire&gt; contenu : '#{contenu}', identifiant : '#{id}' "</span> +
+    <span class="s">"concerne l'article N'#{article_id}'"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="t">Auteur</span> &lt; <span class="t">ActiveRecord</span>::<span class="t">Base</span>
+  <span class="k">def</span> to_s
+    <span class="s">"&lt;Auteur&gt; '#{prenom} #{nom}', son identifiant : '#{id}'"</span>
+  <span class="k">end</span>
+<span class="k">end</span></pre>
+      </div>
+      <p>Le programme de démonstration se déroule en cinq temps.</p>
+      <div class="code longue">
+        <div class="entete"><span>Test.rb (déroulé)</span><span class="langue">Ruby</span></div>
+        <pre><span class="c"># 1. "Je crée un auteur et des articles"</span>
+aut = <span class="t">Auteur</span>.new(<span class="y">:nom</span> =&gt; <span class="s">"Jacoboni"</span>, <span class="y">:prenom</span> =&gt; <span class="s">"Pierre"</span>)
+art = <span class="t">Article</span>.new(<span class="y">:titre</span> =&gt; <span class="s">"La Vie caché de C. D."</span>, <span class="y">:contenu</span> =&gt; <span class="s">"Bla Bla Bla"</span>)
+art1 = <span class="t">Article</span>.new(<span class="y">:titre</span> =&gt; <span class="s">"La Vie caché de Y. E."</span>, <span class="y">:contenu</span> =&gt; <span class="s">"Ouh la la"</span>)
+<span class="c"># Est ce que article répond au message auteur ?</span>
+print art.respond_to? <span class="y">:auteur</span>     <span class="c"># false</span>
+print art.respond_to? <span class="y">:auteur=</span>    <span class="c"># false</span>
+<span class="c"># non bien sûr : il faut créer la relation entre les tables</span>
+
+<span class="c"># 2. "Un article est lié à un auteur et a plusieurs commentaires"</span>
+<span class="t">Article</span>.belongs_to <span class="y">:auteur</span>        <span class="c"># singulier</span>
+<span class="t">Article</span>.has_many <span class="y">:commentaires</span>    <span class="c"># pluriel</span>
+<span class="c"># Maintenant c'est Ok</span>
+print art.respond_to? <span class="y">:auteur</span>     <span class="c"># true</span>
+print art.respond_to? <span class="y">:auteur=</span>    <span class="c"># true</span>
+<span class="c"># de même il faut créer le lien des auteurs vers les articles</span>
+<span class="t">Auteur</span>.has_many <span class="y">:articles</span>
+
+<span class="c"># 3. C'est aut qui a écrit ces articles</span>
+art.auteur = aut
+art1.auteur = aut
+print art
+<span class="c"># &lt;Article&gt; 'La Vie caché de C. D.', contenu : 'Bla Bla Bla', identifiant : '',</span>
+<span class="c">#   identifiant de l'auteur : ''</span>
+<span class="c"># Bon sang de bois ça marche pas, pourtant :</span>
+print art.auteur        <span class="c"># &lt;Auteur&gt; 'Pierre Jacoboni', son identifiant : ''</span>
+print art.auteur.nom    <span class="c"># Jacoboni</span>
+<span class="c"># Les Id ne sont pas renseignés, c'est nul !! Normal, on n'a pas sauvé. REGARDONS LA BD.</span>
+
+<span class="c"># 4. Maintenant on sauve</span>
+art.save
+art1.save
+aut.save
+print aut               <span class="c"># &lt;Auteur&gt; 'Pierre Jacoboni', son identifiant : '2'</span>
+aut.articles.each { |a| print <span class="s">"# \t\t#{a}\n"</span> }
+<span class="c"># &lt;Article&gt; 'La Vie caché de C. D.', contenu : 'Bla Bla Bla', identifiant : '1',</span>
+<span class="c">#   identifiant de l'auteur : '2.0'</span>
+<span class="c"># &lt;Article&gt; 'La Vie caché de Y. E.', contenu : 'Ouh la la', identifiant : '2',</span>
+<span class="c">#   identifiant de l'auteur : '2.0'</span>
+
+<span class="c"># 5. Pour les commentaires c'est presque pareil : les commentaires sont liés à 1 article</span>
+<span class="t">Commentaire</span>.belongs_to <span class="y">:article</span>
+c1 = <span class="t">Commentaire</span>.new(<span class="y">:article</span> =&gt; art, <span class="y">:contenu</span> =&gt; <span class="s">"Pas mal"</span>)
+c2 = <span class="t">Commentaire</span>.new(<span class="y">:article</span> =&gt; art1, <span class="y">:contenu</span> =&gt; <span class="s">"Bof"</span>)
+c3 = <span class="t">Commentaire</span>.new(<span class="y">:article</span> =&gt; art, <span class="y">:contenu</span> =&gt; <span class="s">"Super"</span>)
+c1.save
+c2.save
+c3.save
+<span class="c"># Tout est bien qui finit bien</span>
+art.commentaires.each { |c| print <span class="s">"#\t\t #{c}\n"</span> }
+art1.commentaires.each { |c| print <span class="s">"#\t\t #{c}\n"</span> }</pre>
+      </div>
+      <div class="encadre retenir">
+        <p class="etiquette">À retenir — « Ben oui ! »</p>
+        <p>
+          Si on ne sauve pas, les <code>id</code> ne sont pas mis à jour dans la BD : un objet n'a d'identifiant (et ses
+          clés étrangères ne sont remplies) qu'une fois enregistré par <code>save</code>. Avant, les liens existent
+          seulement en mémoire. Après sauvegarde, tout est OK.
+        </p>
+      </div>
+      <div class="encadre">
+        <p class="etiquette">Remarques sur les sorties de la démonstration</p>
+        <ul>
+          <li>
+            L'identifiant de l'auteur s'affiche <code>'2.0'</code> parce que la colonne <code>auteur_id</code> est
+            déclarée <code>NUMERIC</code> dans le script SQL ; avec <code>INTEGER</code>, on lirait <code>'2'</code>.
+          </li>
+          <li>
+            La capture montre quatre commentaires pour le premier article (identifiants 1, 3, 4 et 6) et deux pour le
+            second (2 et 5) : la démonstration a été lancée deux fois sur la même base. C'est aussi pourquoi l'auteur a
+            l'identifiant 2. L'état final de la base compte 2 articles, 1 auteur et 6 commentaires.
+          </li>
+          <li>
+            Les associations sont déclarées ici en cours de programme (<code>Article.belongs_to :auteur</code>) pour
+            montrer qu'elles ajoutent des méthodes ; dans une vraie application, elles s'écrivent dans la classe, comme
+            en section 8.5.
+          </li>
+        </ul>
+      </div>
+      <h3 class="titre">Les fichiers de la démonstration</h3>
+      <p>Le dossier <code>DemoBdRelationnelle</code> déposé sur UMTICE contient la démonstration en deux versions :</p>
+      <ul>
+        <li>
+          <code>ActiveRecord/</code> : <code>connectSqlite3.rb</code>, <code>Auteur.rb</code>, <code>Article.rb</code>,
+          <code>Commentaire.rb</code>, <code>Test.rb</code> (le déroulé ci-dessus, qui s'arrête sur des
+          <code>gets</code> pour laisser regarder la base), <code>Structure BD demo.sql</code> et la base vide
+          <code>demoL3.Vide</code> ;
+        </li>
+        <li>
+          <code>Sequel/</code> : la même démonstration avec la gem <code>sequel</code>, et un <code>README.md</code> qui
+          explique comment préparer la base (<code>cp demoL3.Vide demoL3.db</code>, ou
+          <code>sqlite3 demoL3.db &lt; "Structure BD demo.sql"</code>) puis lancer <code>ruby Test.rb</code>.
+        </li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>ActiveRecord</th>
+            <th>Sequel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tete">Connexion</td>
+            <td><code>ActiveRecord::Base.establish_connection(…)</code></td>
+            <td><code>DB = Sequel.sqlite(…)</code> ou <code>Sequel.connect(…)</code></td>
+          </tr>
+          <tr>
+            <td class="tete">Classe de base</td>
+            <td><code>class Model &lt; ActiveRecord::Base</code></td>
+            <td><code>class Model &lt; Sequel::Model</code></td>
+          </tr>
+          <tr>
+            <td class="tete">Relation 1-N (côté N)</td>
+            <td><code>belongs_to :auteur</code></td>
+            <td><code>many_to_one :auteur</code></td>
+          </tr>
+          <tr>
+            <td class="tete">Relation 1-N (côté 1)</td>
+            <td><code>has_many :articles</code></td>
+            <td><code>one_to_many :articles</code></td>
+          </tr>
+          <tr>
+            <td class="tete">Nom de la table</td>
+            <td>Déduit du nom de classe</td>
+            <td>Déduit du nom de classe, ou <code>Sequel::Model(:nom_table)</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 class="sous-section"><span class="num">8.7</span>Refaire la démonstration chez soi</h2>
+      <ol class="liste">
+        <li>
+          Installer un outil pour ouvrir et créer les bases de données. Sous macOS par exemple : pour SQLite,
+          <em>DB Browser for SQLite</em> ; pour MySQL, <em>Sequel Pro</em>.
+        </li>
+        <li>
+          Pour travailler avec MySQL, installer un serveur (<code>http://www.mysql.fr/</code>, puis zone développeur,
+          download).
+        </li>
+        <li>
+          Installer les gems qu'il faut dans Ruby : <code>activerecord</code>, <code>sequel</code>,
+          <code>activerecord-mysql2-adapter</code>, <code>mysql2</code>, <code>sqlite3</code> (ou mieux, les lister dans
+          un <code>Gemfile</code>, section 7.3).
+        </li>
+      </ol>
+      <div class="encadre methode">
+        <p class="etiquette">Quoi faire maintenant</p>
+        <ul>
+          <li>Relire ce cours et les précédents, parce qu'il n'est jamais trop tard.</li>
+          <li>Faire tous les exos.</li>
+          <li>
+            Installer ce qu'il faut sur sa machine. Si ça ne marche pas du premier coup, démarche de résolution de
+            problème : lire les messages ; les comprendre, ou demander à un moteur de recherche ; résoudre (la plupart
+            du temps, il s'agit de librairies pas placées à l'endroit où on les attend ; la solution est un simple lien
+            dynamique).
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section>
+      <h1 class="section"><span class="num">9</span>Synthèse</h1>
+      <h2 class="sous-section"><span class="num">9.1</span>À retenir</h2>
+      <div class="encadre retenir">
+        <p class="etiquette">Les notions à retenir</p>
+        <ul>
+          <li>
+            <code>IO</code> (et sa fille <code>File</code>), <code>Dir</code> et <code>FileTest</code> manipulent
+            fichiers et répertoires ; <code>Kernel</code> donne <code>puts</code>, <code>gets</code>… à tous les objets.
+            <code>File.open(nom, mode) { |f| … }</code> ferme le fichier à la fin du bloc ; <code>"w"</code> écrase,
+            <code>"a"</code> ajoute, <code>"r"</code> exige un fichier existant.
+          </li>
+          <li>
+            Sérialiser, c'est transformer un objet en suite d'octets pour le sauvegarder ou le transporter. YAML est
+            lisible et portable, Marshal binaire et plus rapide ; tous deux exigent que la classe existe au
+            rechargement. On ne désérialise jamais avec Marshal des données venues de l'extérieur.
+          </li>
+          <li>
+            Une exception interrompt le flot normal : <code>begin</code> … <code>rescue Classe =&gt; e</code> l'attrape,
+            <code>retry</code> recommence, <code>else</code> s'exécute s'il n'y a pas eu d'erreur,
+            <code>ensure</code> toujours. Les exceptions sont des objets d'une hiérarchie de racine
+            <code>Exception</code> ; un <code>rescue</code> sans classe attrape <code>StandardError</code> et ses
+            filles.
+          </li>
+          <li>
+            <code>raise</code> déclenche une exception (<code>RuntimeError</code> par défaut, ou la classe indiquée) ;
+            <code>raise</code> seul, dans un <code>rescue</code>, la relance ; ses propres exceptions héritent de
+            <code>StandardError</code>.
+          </li>
+          <li>
+            Un hook est une méthode vide que la classe appelle à un moment clé ; des modules préfixés
+            (<code>prepend</code>) la redéfinissent et appellent <code>super</code> : le métier reste dans la classe, le
+            transverse dans les modules. Le dernier module préfixé est appelé en premier.
+          </li>
+          <li>
+            La réflexion : l'introspection observe (<code>class</code>, <code>respond_to?</code>,
+            <code>instance_methods</code>, <code>instance_variables</code>, <code>ObjectSpace</code>), l'intercession
+            modifie (<code>class_eval</code>, <code>define_method</code>, <code>instance_variable_set</code>).
+          </li>
+          <li>
+            Les gems s'installent avec <code>gem install</code> et s'utilisent avec <code>require</code> ; Bundler fixe
+            les gems d'un projet dans un <code>Gemfile</code> (<code>bundle install</code>,
+            <code>require 'bundler/setup'</code>).
+          </li>
+          <li>
+            Un ORM fait correspondre table et classe, ligne et objet, colonne et attribut. ActiveRecord repose sur des
+            conventions (table au pluriel, clés <code>id</code> et <code>autretable_id</code>), valide les objets avant
+            <code>save</code> et déclare les relations par <code>has_one</code>, <code>has_many</code>,
+            <code>belongs_to</code>, <code>has_and_belongs_to_many</code>. Un objet n'a d'<code>id</code> qu'après
+            <code>save</code>.
+          </li>
+        </ul>
+      </div>
+      <h2 class="sous-section"><span class="num">9.2</span>Questions de révision</h2>
+      <div class="question">
+        <p class="q">
+          Quelle différence entre <code>File.new("a.txt", "w")</code> et
+          <code>File.open("a.txt", "w") { |f| … }</code> ?
+        </p>
+        <p>
+          Les deux ouvrent (et créent ou écrasent) le fichier. Avec le bloc, <code>File.open</code> passe le fichier au
+          bloc et le ferme automatiquement à la fin, même en cas d'exception ; avec <code>File.new</code>, il faut
+          appeler <code>close</code> soi-même.
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">
+          Pourquoi un programme qui recharge un fichier YAML doit-il faire <code>require</code> de la classe sérialisée
+          ?
+        </p>
+        <p>
+          Le fichier ne contient que le nom de la classe et les valeurs des variables d'instance, pas le code. Pour
+          recréer l'objet, il faut que la classe existe dans le programme ; sinon, YAML ou Marshal échouent (objet non
+          résolu ou <code>ArgumentError</code>).
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">Dans quel ordre s'exécutent <code>rescue</code>, <code>else</code> et <code>ensure</code> ?</p>
+        <p>
+          S'il y a une exception : le <code>rescue</code> correspondant, puis <code>ensure</code>. Sinon :
+          <code>else</code>, puis <code>ensure</code>. <code>ensure</code> s'exécute dans tous les cas.
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">Pourquoi un <code>rescue</code> sans classe n'attrape-t-il pas un Ctrl-C ?</p>
+        <p>
+          Il n'attrape que <code>StandardError</code> et ses filles. Ctrl-C lève <code>Interrupt</code>, qui descend de
+          <code>SignalException</code>, sur une autre branche de la hiérarchie : le programme peut toujours être
+          interrompu.
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">
+          Avec <code>prepend EcritureFichier</code> puis <code>prepend LogConsole</code>, que vaut
+          <code>Panier.ancestors</code>, et qu'est-ce qui s'affiche en premier ?
+        </p>
+        <p>
+          <code>[LogConsole, EcritureFichier, Panier, Object, …]</code>. <code>LogConsole</code> reçoit l'appel en
+          premier, mais commence par <code>super</code> : <code>EcritureFichier</code> écrit d'abord dans le fichier,
+          puis <code>LogConsole</code> affiche.
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">
+          Dans <code>JsonSerializable</code>, quelle partie fait de l'introspection, laquelle de l'intercession ?
+        </p>
+        <p>
+          <code>to_json</code> fait de l'introspection : il lit les variables d'instance
+          (<code>instance_variables</code>, <code>instance_variable_get</code>). <code>from_json</code> fait de
+          l'intercession : il écrit des variables d'instance dans un objet neuf (<code>instance_variable_set</code>).
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">Que fait <code>self.included(base)</code> dans le module <code>JsonSerializable</code> ?</p>
+        <p>
+          C'est un hook de Ruby, appelé quand le module est inclus dans une classe <code>base</code>. Il étend la classe
+          avec <code>ClassMethods</code> (<code>base.extend</code>), si bien que <code>from_json</code> devient une
+          méthode de classe : <code>Utilisateur.from_json(…)</code>.
+        </p>
+      </div>
+      <div class="question">
+        <p class="q">
+          Avec ActiveRecord, quelle table et quelles colonnes suppose
+          <code>class Commentaire &lt; ActiveRecord::Base; belongs_to :article; end</code> ?
+        </p>
+        <p>
+          La table <code>commentaires</code> (pluriel), une clé primaire <code>id</code> et une clé étrangère
+          <code>article_id</code> vers la table <code>articles</code> ; <code>commentaire.article</code> renvoie alors
+          l'article.
+        </p>
+      </div>
+      <h2 class="sous-section"><span class="num">9.3</span>Pour aller plus loin</h2>
+      <p class="note-source">
+        Document de synthèse établi d'après le cours « Chapitre 5 : Ruby/Poo Toolbox » de Pierre Jacoboni (LIUM, Le Mans
+        Université), 149 diapos, et la démonstration <code>DemoBdRelationnelle</code>. Les compléments (remarques,
+        tableaux des modes d'ouverture, questions) et les écarts avec Ruby 3.3 sont signalés comme tels.
+      </p>
+      <ul class="references">
+        <li>
+          Documentation de Ruby 3.3 — classes File, Dir et IO :
+          <a href="https://docs.ruby-lang.org/en/3.3/File.html">docs.ruby-lang.org/en/3.3/File.html</a> (même adresse,
+          <code>Dir.html</code>, <code>IO.html</code>) ; les exceptions :
+          <a href="https://docs.ruby-lang.org/en/3.3/Exception.html">Exception.html</a>.
+        </li>
+        <li>
+          Bundler et le Gemfile (cité diapo 94) : <a href="https://bundler.io/gemfile.html">bundler.io/gemfile.html</a>.
+          Les gems : <a href="https://rubygems.org/">rubygems.org</a>.
+        </li>
+        <li>
+          Sequel : <a href="https://sequel.jeremyevans.net/">sequel.jeremyevans.net</a> ; ActiveRecord (guides Rails) :
+          <a href="https://guides.rubyonrails.org/active_record_basics.html"
+            >guides.rubyonrails.org/active_record_basics.html</a
+          >.
+        </li>
+        <li>
+          Le fichier « Installation de sequel et sqlite3 » du TP 4 reprend le dispositif <code>Setup.rb</code> de la
+          section 7.3.
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>

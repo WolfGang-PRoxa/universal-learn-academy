@@ -6,6 +6,10 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+### Corrections
+
+- Atelier, éditeur de code Ruby : un mutateur (`def valeur=(v)`) compte comme un bloc ouvert, et non plus comme une méthode sans `end` ; un modificateur placé après une chaîne (`@a += '.' unless …`) n'ouvre plus de bloc. « Vérifier » ne signale donc plus de `end` en trop ou manquant dans ces deux cas.
+
 ## [2.11.0] - 2026-11-27
 
 ### Ajouts

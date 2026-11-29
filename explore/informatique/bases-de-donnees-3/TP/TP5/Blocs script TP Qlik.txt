@@ -1,0 +1,56 @@
+// ===== Section Main : variables de format (I.3) =====
+SET ThousandSep=' ';
+SET DecimalSep=',';
+SET MoneyThousandSep=' ';
+SET MoneyDecimalSep=',';
+SET MoneyFormat='# ##0,00 €;-# ##0,00 €';
+SET TimeFormat='hh:mm:ss';
+SET DateFormat='DD/MM/YYYY';   // Crucial : format de date français
+SET TimestampFormat='DD/MM/YYYY hh:mm:ss[.fff]';
+SET FirstWeekDay=0;
+SET BrokenWeeks=1;
+SET ReferenceDay=0;
+SET FirstMonthOfYear=1;
+SET CollationLocale='fr-FR';
+SET MonthNames='janv.;févr.;mars;avr.;mai;juin;juil.;août;sept.;oct.;nov.;déc.';
+SET LongMonthNames='janvier;février;mars;avril;mai;juin;juillet;août;septembre;octobre;novembre;décembre';
+SET DayNames='lun.;mar.;mer.;jeu.;ven.;sam.;dim.';
+SET LongDayNames='lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
+
+
+// ===== Onglet TDI_CALENDRIER : modèle à compléter (VI) =====
+// 1. Bornes Min/Max (ne pas modifier)
+TMP_BORNES:
+LOAD
+    Min(INT_DATE_INTERVENTION) AS MinDateNumIntern,
+    Max(INT_DATE_INTERVENTION) AS MaxDateNumIntern
+RESIDENT TFA_INTERVENTIONS;
+
+// Stockage dans des variables des valeurs numériques internes des dates
+LET vMinDateIntern = Peek('MinDateNumIntern', 0, 'TMP_BORNES');
+LET vMaxDateIntern = Peek('MaxDateNumIntern', 0, 'TMP_BORNES');
+DROP TABLE TMP_BORNES;
+
+// 2. Génération de toutes les dates intermédiaires
+TMP_CAL_BRUT:
+LOAD
+    $(vMinDateIntern) + IterNo() - 1 AS Date_Reelle
+AUTOGENERATE 1
+WHILE $(vMinDateIntern) + IterNo() - 1 <= $(vMaxDateIntern);
+
+// 3. Table calendrier finale (À COMPLÉTER)
+TDI_CALENDRIER:
+LOAD
+    // Clé numérique AAAAMMJJ (lisible)
+    Year(Date_Reelle)*10000 + Month(Date_Reelle)*100 + Day(Date_Reelle) AS CAL_DATE_NUM_CLE,
+    AutoNumberHash128(…(Date_Reelle)*10000 + …(Date_Reelle)*100 + …(Date_Reelle), 'DateKey') AS [@ID.CAL],
+    …(Date_Reelle)                              AS CAL_DATE,
+    …(Date_Reelle)                              AS CAL_ANNEE,
+    …(Date_Reelle)                              AS CAL_MOIS_TEXTE,
+    Date(MonthStart(Date_Reelle), 'MMM-YYYY')          AS CAL_MOIS_ANNEE,
+    'T' & Ceil(…(Date_Reelle) / 3)              AS CAL_TRIMESTRE,
+    WeekDay(Date_Reelle)                            AS CAL_JOUR_SEMAINE,
+    …(Date_Reelle)                              AS CAL_JOUR_MOIS
+RESIDENT TMP_CAL_BRUT;
+
+DROP TABLE TMP_CAL_BRUT;
