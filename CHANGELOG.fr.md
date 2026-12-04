@@ -6,6 +6,12 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-01
+
+### Ajouts
+
+- Mises à jour des cours sans nouvelle version de l'application : quelques secondes après le démarrage, puis toutes les 6 heures, les cours installés dont la version du catalogue a changé sont retéléchargés en arrière-plan (bandeau « Mise à jour des cours » dans l'accueil). La progression rangée dans l'espace du profil n'est jamais touchée. L'onglet « Installés sur ce poste » nomme les cours mis à jour depuis l'ouverture de l'application et propose « Rechercher des mises à jour ».
+
 ### Corrections
 
 - Atelier, éditeur de code Ruby : un mutateur (`def valeur=(v)`) compte comme un bloc ouvert, et non plus comme une méthode sans `end` ; un modificateur placé après une chaîne (`@a += '.' unless …`) n'ouvre plus de bloc. « Vérifier » ne signale donc plus de `end` en trop ou manquant dans ces deux cas.
@@ -252,7 +258,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 - Première application installable, nommée Studies (Electron, electron-builder, electron-updater) : mise à jour automatique au démarrage, fenêtre au lancement réglable, raccourcis Bureau, menu Démarrer ou dossier choisi, connexion à Claude par Claude Code ou par une clé d'API chiffrée. Installeur NSIS et AppImage avec leurs fichiers `.blockmap`, publiés par la GitHub CLI.
 - Données personnelles exclues des exécutables, avec un contrôle qui fait échouer la construction.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
 [2.11.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.11.0
 [2.10.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.10.0
 [2.9.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.9.0

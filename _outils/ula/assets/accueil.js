@@ -256,11 +256,7 @@
             )
               montrerCadre();
           });
-        api('GET', 'ula/catalogue/travail')
-          .then(function (t) {
-            if (t.actif) suivreTravail();
-          })
-          .catch(function () {});
+        guetterMisesAJour();
       })
       .catch(function (e) {
         main.querySelectorAll('section, #attente').forEach(function (x) {
@@ -513,7 +509,61 @@
     return demander({ titre: T('cursus.pretTitre'), texte: texte, seulementOk: true });
   }
 
-  // Bandeau des téléchargements en arrière-plan (cursus exemple, « Tout télécharger »)
+  /* Mises à jour des cours installés : le serveur les cherche de lui-même (au démarrage,
+     puis toutes les 6 heures) et les télécharge en arrière-plan ; l'accueil regarde de
+     temps en temps s'il y a un travail en cours pour en montrer l'avancement. */
+  var infosMaj = null; // dernier état connu (verification, misAJour)
+  var guet = null;
+  function nombreMisAJour(t) {
+    return t && t.misAJour ? t.misAJour.length : 0;
+  }
+  function lireTravail() {
+    return api('GET', 'ula/catalogue/travail').then(function (t) {
+      var avant = nombreMisAJour(infosMaj);
+      infosMaj = t;
+      if (t.actif) suivreTravail();
+      else if (nombreMisAJour(t) > avant) {
+        // Mise à jour finie entre deux coups d'œil : cours et note à relire
+        catalogue = null;
+        charger();
+      }
+      return t;
+    });
+  }
+  function guetterMisesAJour() {
+    lireTravail().catch(function () {});
+    if (guet || !etat || etat.source) return;
+    guet = setInterval(function () {
+      if (!suivi) lireTravail().catch(function () {});
+    }, 15000);
+  }
+  function chercherMisesAJour() {
+    return api('POST', 'ula/catalogue/verifier').then(function (t) {
+      infosMaj = t;
+      if (t.actif) return suivreTravail();
+      var v = t.verification;
+      if (v && v.erreur) throw new Error(T('maj.erreur', { message: v.erreur }));
+      return demander({ titre: T('maj.titre'), texte: T('maj.aJour'), seulementOk: true });
+    });
+  }
+  function noteMisesAJour() {
+    var faits = (infosMaj && infosMaj.misAJour) || [];
+    if (!faits.length) return null;
+    return el(
+      'p',
+      'ula-note',
+      Tn('maj.faits', faits.length, {
+        liste: faits
+          .map(function (c) {
+            return c.titre || c.id;
+          })
+          .join(', '),
+      }),
+    );
+  }
+
+  // Bandeau des téléchargements en arrière-plan (cursus exemple, « Tout télécharger »,
+  // mises à jour des cours)
   var suivi = null;
   function suivreTravail() {
     if (suivi) return;
@@ -525,15 +575,17 @@
         .then(function (t) {
           var b = document.getElementById('ula-travail') || bandeau;
           if (!b.isConnected) main.insertBefore(b, main.querySelector('section'));
+          infosMaj = t;
           if (t.actif) {
             b.textContent =
-              T('travail.progression', { fait: t.faits + t.deja, total: t.total }) +
+              T(t.motif === 'maj' ? 'travail.maj' : 'travail.progression', { fait: t.faits + t.deja, total: t.total }) +
               (t.enCours ? ' · ' + t.enCours + '…' : '');
             return;
           }
           clearInterval(suivi);
           suivi = null;
           b.remove();
+          catalogue = null; // états « installé » ou « mise à jour disponible » à relire
           charger().then(function () {
             if (t.erreurs && t.erreurs.length)
               demander({
@@ -1804,7 +1856,14 @@
     s.appendChild(onglets);
     s.appendChild(contenu);
     if (vueCatalogue === 'installes') {
+      var note = noteMisesAJour();
+      if (note) contenu.appendChild(note);
       remplirCours(contenu, null);
+      if (!etat.source && etat.cours.length) {
+        var actMaj = el('div', 'ula-actions');
+        actMaj.appendChild(bouton(T('maj.chercher'), 'discret', chercherMisesAJour));
+        contenu.appendChild(actMaj);
+      }
       return s;
     }
     if (vueCatalogue === 'mes') {

@@ -430,22 +430,7 @@ async function api(req, res, url) {
   if (t && m === 'POST') return envoyerJson(res, 200, taches.annuler(t[1]) || {});
 
   // Routes des autres outils (_outils/atelier/serveur/extension.js…)
-  const outils = {
-    envoyerJson,
-    erreur,
-    lireCorps,
-    relayer,
-    chemins: require('./lib/chemins'),
-    reglages,
-    claude,
-    catalogue,
-    archives,
-    assistant,
-    quota: (q) => {
-      dernierQuota = Object.assign({ date: Date.now() }, q);
-    },
-  };
-  if (await extensions.traiter(route, req, res, outils)) return;
+  if (await extensions.traiter(route, req, res, outilsExtensions())) return;
 
   return erreur(res, 404, tr('Route inconnue : ', 'Unknown route: ') + m + ' /api/' + route);
 }
@@ -504,6 +489,25 @@ async function dejaLance(p) {
   }
 }
 
+// Ce que le serveur prête aux extensions (lib/extensions.js)
+function outilsExtensions() {
+  return {
+    envoyerJson,
+    erreur,
+    lireCorps,
+    relayer,
+    chemins: require('./lib/chemins'),
+    reglages,
+    claude,
+    catalogue,
+    archives,
+    assistant,
+    quota: (q) => {
+      dernierQuota = Object.assign({ date: Date.now() }, q);
+    },
+  };
+}
+
 async function demarrer() {
   const args = process.argv.slice(2);
   const i = args.indexOf('--port');
@@ -547,6 +551,7 @@ async function demarrer() {
 
   serveur.listen(port, '127.0.0.1', () => {
     console.log('\nPrêt : ' + adresse + '\n(Fermer cette fenêtre, ou Ctrl+C, pour arrêter le serveur.)');
+    extensions.demarrer(outilsExtensions(), (m) => console.log(m));
     if (ouvrir) ouvrirNavigateur(adresse);
   });
   serveur.on('error', (e) => {

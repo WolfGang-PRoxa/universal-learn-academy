@@ -7,6 +7,8 @@
      POST profils { nom, cursus, telecharger }  crée un profil (et le choisit), avec un cursus exemple
      POST cursus/appliquer { id, telecharger }  range un cursus exemple dans l'espace du profil actif
      POST catalogue/installer-tout { ids }       téléchargements en arrière-plan ; GET catalogue/travail : leur état
+     POST catalogue/verifier           cherche tout de suite les mises à jour des cours installés
+                                       (faites aussi d'elles-mêmes : voir verifierMisesAJour)
      POST profils/renommer { ancien, nouveau }
      POST profils/supprimer { nom, confirmation }  supprime un profil et son espace (confirmation : le nom retapé)
      GET  cursus                       arbre du cursus du profil actif, avec les cours
@@ -109,12 +111,21 @@ let installations = new Map(); // id -> { etat, journal, erreur }
    à la fois ; des cours demandés pendant qu'elle tourne s'y ajoutent ; un cours déjà
    installé à la bonne version n'est pas retéléchargé ; un échec n'arrête pas les autres. */
 let travail = null;
-function lancerTravail(RACINE, ids) {
+function lancerTravail(RACINE, ids, motif = 'telechargement') {
   if (travail && !travail.fin) {
     for (const id of ids) if (!travail.ids.includes(id)) travail.ids.push(id);
     return travail;
   }
-  travail = { ids: [...new Set(ids)], faits: [], deja: [], erreurs: [], enCours: null, debut: Date.now(), fin: null };
+  travail = {
+    ids: [...new Set(ids)],
+    motif,
+    faits: [],
+    deja: [],
+    erreurs: [],
+    enCours: null,
+    debut: Date.now(),
+    fin: null,
+  };
   const t = travail;
   (async () => {
     for (let i = 0; i < t.ids.length; i++) {
@@ -133,6 +144,7 @@ function lancerTravail(RACINE, ids) {
         }
         await catalogue.installer(RACINE, id);
         t.faits.push(id);
+        if (c.etat === 'maj') misAJour.set(id, { id, titre: c.titre, date: Date.now() });
       } catch (e) {
         t.erreurs.push({ id, erreur: e.message });
       }
@@ -146,6 +158,7 @@ function etatTravail() {
   if (!travail) return { actif: false };
   return {
     actif: !travail.fin,
+    motif: travail.motif,
     total: travail.ids.length,
     faits: travail.faits.length,
     deja: travail.deja.length,
@@ -153,6 +166,52 @@ function etatTravail() {
     enCours: travail.enCours,
     fin: travail.fin,
   };
+}
+
+/* Mises à jour des cours installés, sans nouvelle version de l'application : au
+   démarrage du serveur puis toutes les 6 heures, le catalogue en ligne est relu et
+   les cours dont la version a changé sont retéléchargés dans la file ci-dessus (le
+   travail des profils n'est jamais touché). Rien dans le dépôt source, où explore/
+   est versionné ; sans connexion, on réessaie à l'échéance suivante. */
+const PREMIERE_VERIFICATION = 5000;
+const PERIODE_VERIFICATION = 6 * 60 * 60 * 1000;
+let verification = null; // { date, maj: [ids], erreur }
+let verificationEnCours = null;
+const misAJour = new Map(); // cours mis à jour depuis le démarrage du serveur : id -> { id, titre, date }
+
+function verifierMisesAJour(RACINE) {
+  if (catalogue.estSource(RACINE)) return Promise.resolve(null);
+  if (verificationEnCours) return verificationEnCours;
+  verificationEnCours = (async () => {
+    try {
+      const { cours } = await catalogue.lister(RACINE);
+      const ids = cours.filter((c) => c.etat === 'maj').map((c) => c.id);
+      verification = { date: Date.now(), maj: ids, erreur: null };
+      if (ids.length) lancerTravail(RACINE, ids, 'maj');
+    } catch (e) {
+      verification = { date: Date.now(), maj: [], erreur: e.message };
+    } finally {
+      verificationEnCours = null;
+    }
+    return verification;
+  })();
+  return verificationEnCours;
+}
+
+function etatMisesAJour() {
+  return {
+    verification,
+    recherche: Boolean(verificationEnCours),
+    misAJour: [...misAJour.values()],
+  };
+}
+
+// Appelé par le serveur une fois qu'il écoute (lib/extensions.js)
+function demarrer(o) {
+  const { RACINE } = o.chemins;
+  if (catalogue.estSource(RACINE)) return;
+  setTimeout(() => verifierMisesAJour(RACINE), PREMIERE_VERIFICATION).unref();
+  setInterval(() => verifierMisesAJour(RACINE), PERIODE_VERIFICATION).unref();
 }
 
 /** Range un cursus exemple dans l'espace d'un profil (dossiers et liens), et lance au besoin
@@ -326,7 +385,11 @@ async function api(route, req, res, o) {
       lancerTravail(RACINE, (Array.isArray(b.ids) ? b.ids : []).map(String));
       return ok(etatTravail());
     }
-    if (route === 'catalogue/travail' && m === 'GET') return ok(etatTravail());
+    if (route === 'catalogue/travail' && m === 'GET') return ok(Object.assign(etatTravail(), etatMisesAJour()));
+    if (route === 'catalogue/verifier' && m === 'POST') {
+      await verifierMisesAJour(RACINE);
+      return ok(Object.assign(etatTravail(), etatMisesAJour()));
+    }
     if (route === 'profils/renommer' && m === 'POST') {
       const b = await corps();
       espace.renommerProfil(RACINE, String(b.ancien), b.nouveau);
@@ -426,4 +489,4 @@ async function api(route, req, res, o) {
   return false;
 }
 
-module.exports = { nom: 'ula', api };
+module.exports = { nom: 'ula', api, demarrer };

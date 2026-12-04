@@ -6,6 +6,12 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-01
+
+### Added
+
+- Course updates without a new version of the application: a few seconds after start-up, then every 6 hours, the installed courses whose catalogue version has changed are downloaded again in the background (“Updating courses” banner on the home page). The progress kept in the profile’s space is never touched. The “Installed on this computer” tab names the courses updated since the application was opened and offers “Check for updates”.
+
 ### Fixed
 
 - Workshop, Ruby code editor: a setter (`def value=(v)`) now counts as an open block, not as an endless method; a modifier after a string (`@a += '.' unless …`) no longer opens a block. “Check” no longer reports an extra or missing `end` in these two cases.
@@ -252,7 +258,8 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 - First installable app, named Studies (Electron, electron-builder, electron-updater): automatic update at startup, configurable window at launch, Desktop, Start menu or chosen-folder shortcuts, connection to Claude through Claude Code or an encrypted API key. NSIS installer and AppImage with their `.blockmap` files, published with the GitHub CLI.
 - Personal data excluded from the executables, with a check that makes the build fail.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
 [2.11.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.11.0
 [2.10.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.10.0
 [2.9.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.9.0

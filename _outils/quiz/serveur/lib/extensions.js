@@ -7,6 +7,7 @@
        nom: "atelier",                 // les routes /api/atelier/… lui sont confiées
        api: async (route, req, res, outils) => { … }   // route sans le préfixe ;
                                         // renvoie false si elle n'est pas traitée
+       demarrer: (outils) => { … }      // facultatif : appelé une fois que le serveur écoute
      };
 
    outils donne accès à ce que le serveur sait faire : envoyerJson, erreur,
@@ -57,4 +58,16 @@ async function traiter(route, req, res, outils) {
   return r !== false;
 }
 
-module.exports = { charger, lister, traiter };
+// Lance le travail de fond des extensions qui en ont un (une erreur n'arrête pas les autres)
+function demarrer(outils, journal) {
+  for (const x of lister()) {
+    if (typeof x.demarrer !== 'function') continue;
+    try {
+      x.demarrer(outils);
+    } catch (e) {
+      if (journal) journal('Extension ' + x.nom + ' : démarrage impossible (' + e.message + ')');
+    }
+  }
+}
+
+module.exports = { charger, lister, traiter, demarrer };

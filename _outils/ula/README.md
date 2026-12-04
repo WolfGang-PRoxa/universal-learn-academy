@@ -38,11 +38,13 @@ Règle d'or : **rien de ce que l'utilisateur produit n'est écrit dans `explore/
 - `/index.html` est l'accueil dynamique (`accueil.html`) : volet des profils, cursus, catalogue (onglets « Installés sur ce poste » et « Tous les cours »), outils. Un accueil de domaine absent (cours téléchargés) l'est aussi, filtré sur le domaine.
 - Une page d'un cours non installé renvoie au catalogue.
 
-Routes de l'extension (`serveur/extension.js`) : `POST profils` (avec `cursus`, `telecharger`), `POST cursus/appliquer`, `POST catalogue/installer-tout`, `GET catalogue/travail`, `POST catalogue/installer-pack`, `POST cursus/ajouter-pack`, `GET etat`, `PUT profil`, `POST profils`, `POST profils/renommer`, `POST profils/supprimer` (`{ nom, confirmation }`, le nom retapé), `GET cursus`, `POST cursus/dossier|renommer|deplacer|retirer|ajouter`, `GET catalogue`, `POST catalogue/installer|supprimer`, `POST proposer`, `POST ouvrir`.
+Routes de l'extension (`serveur/extension.js`) : `POST profils` (avec `cursus`, `telecharger`), `POST cursus/appliquer`, `POST catalogue/installer-tout`, `GET catalogue/travail`, `POST catalogue/verifier`, `POST catalogue/installer-pack`, `POST cursus/ajouter-pack`, `GET etat`, `PUT profil`, `POST profils`, `POST profils/renommer`, `POST profils/supprimer` (`{ nom, confirmation }`, le nom retapé), `GET cursus`, `POST cursus/dossier|renommer|deplacer|retirer|ajouter`, `GET catalogue`, `POST catalogue/installer|supprimer`, `POST proposer`, `POST ouvrir`.
 
 ## Catalogue à la demande
 
 Publié dans la release `catalogue` du dépôt public (en préversion, jamais « Latest » : les mises à jour de l'application ne la voient pas) : `catalogue.json` et une archive `<cours>.zip` par cours. L'accueil liste le catalogue, télécharge, met à jour ou supprime un cours ; l'empreinte SHA-256 de l'archive est vérifiée avant l'extraction, et la version installée notée dans `explore/<d>/<cours>/.ula-version.json`. Supprimer un cours ne touche pas au travail.
+
+**Mises à jour sans nouvelle version de l'application** : publier le catalogue suffit. Le serveur relit `catalogue.json` quelques secondes après son démarrage puis toutes les 6 heures, et retélécharge en arrière-plan les cours installés dont la version a changé (même file que « Tout télécharger », bandeau « Mise à jour des cours » dans l'accueil). L'onglet « Installés sur ce poste » nomme les cours mis à jour depuis l'ouverture et propose « Rechercher des mises à jour ». Rien de tout cela en mode source.
 
 Accès : l'adresse publique de la release ; tant que le dépôt est privé, le jeton de la GitHub CLI du poste (`gh auth token`), gardé en mémoire le temps des requêtes. `ULA_CATALOGUE=<dossier>` lit un catalogue local (essais).
 
