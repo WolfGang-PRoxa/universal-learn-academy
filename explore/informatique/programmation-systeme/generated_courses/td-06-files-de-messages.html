@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 6 · Files de messages : des RPC · Programmation système L3</title>
+<meta name="description" content="TD 6 interactif de programmation système : appels de procédures d'une bibliothèque partagée par une file de messages, format des messages, fonction appeler, démon serveur, erreurs, pertes et arrêt ; code C exécuté, solutions proposées cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<link rel="quiz" href="../generated_quizzes/quiz-cours-06-files-de-messages.html" title="Quiz · Les files de messages">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TD 6 · Files de messages : des RPC</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TD 6 · L3 S5 · interactif</p>
+    <h1>Files de messages : des RPC</h1>
+    <p class="chapeau">On construit un petit mécanisme d'appel de procédures à distance : un démon offre une bibliothèque de fonctions, et une file de messages, dont les types servent d'adresses, transporte les appels des clients et les réponses. Le programme s'écrit et s'exécute dans la page ; les questions de conception se rédigent.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/td_rpc_file_messages.pdf">td_rpc_file_messages.pdf</a> · 2 pages, 6 questions</dd></div>
+      <div><dt>Part de Claude</dt><dd>Les énoncés sont ceux de l'enseignant. Les jeux d'essai, les indices, les compléments et les solutions proposées sont de Claude : il n'y a pas de corrigé de l'enseignant. Chaque programme proposé a été compilé et exécuté sous Linux.</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-06-files-de-messages.html">Cours 6 · Les files de messages</a></dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Définir des messages typés pour que chaque client ne reçoive que ses réponses.</li>
+        <li>Écrire un client et un serveur qui échangent par une seule file.</li>
+        <li>Appeler une fonction par un tableau de pointeurs sur fonction.</li>
+        <li>Prévoir les erreurs, les pertes de messages et l'arrêt du serveur.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-06-files-de-messages.html#le-principe-de-la-boite-aux-lettres">Le principe de la boîte aux lettres</a></li>
+        <li><a href="cours-06-files-de-messages.html"><code>msgget</code>, <code>msgsnd</code>, <code>msgrcv</code>, <code>msgctl</code></a></li>
+        <li><a href="cours-06-files-de-messages.html#exemple-un-client-et-deux-serveurs">Exemple : un client et deux serveurs</a></li>
+        <li><a href="cours-03-signaux.html">Les signaux</a> (questions 5 et 6)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Chaque programme s'écrit dans un éditeur de C, qui contient déjà les <code>#include</code> et, quand l'énoncé demande une fonction, un <code>main</code> de jeu d'essai ajouté pour l'exécuter. <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> ou « Exécuter » le compile et le lance.</li>
+      <li>Le code s'exécute avec le serveur local (<code>lancer.bat</code>) ou dans l'application : dans WSL sous Windows (gcc doit y être installé), directement sous Linux. Chaque exécution dure au plus 7 secondes.</li>
+      <li>Les questions à rédiger ont un éditeur de texte. « Claude » répond aux questions et corrige. La solution proposée reste cachée tant qu'on ne la demande pas : fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul, dans <code>td_results/</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Le sujet <span class="ref">TD, p. 1</span></h2>
+    <p>Un processus serveur offre une bibliothèque de fonctions ; les clients l'appellent comme une fonction ordinaire, et une file de messages transporte les appels et les réponses.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Sujet <span>Des RPC par une file de messages</span></p>
+      <p>On se propose de réaliser un mécanisme de partage de bibliothèques de procédures inspiré de celle des RPC (<em>Remote Procedure Control</em> <span class="badge a-verifier">À vérifier</span>) en utilisant une file de messages.</p>
+      <p>Une bibiliothèque partagée est identifiée par une clé (celle de la file de messages utilisée) et une fonction de la bibliothèque est identifiée par un numéro (compris entre 0 et un nombre <code>NUMMAX</code>). A la bibliothèque partagée est associé un processus exécutant un programme possédant les caractéristiques suivantes :</p>
+      <ul>
+        <li>le code des différentes fonctions y est défini ;</li>
+        <li>les fonctions sont regroupées dans un tableau de pointeurs sur fonction de déclaration <code>int (*tab[])(char *,char *)</code> ; la position d'une fonction dans le tableau correspond à son numéro d'identification ;</li>
+        <li>le programme principal est un démon (boucle infinie dont les sorties standards sont redirigées dans un fichier) qui
+          <ul>
+            <li>lit un message dans la file,</li>
+            <li>appelle la fonction désirée,</li>
+            <li>renvoie les résultats dans la file de messages.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Les paramètres des différentes fonctions sont regroupés dans une chaîne de caractères de même que les résultats. L'en-tête des différentes fonctions d'une bibliothèque est donc</p>
+      <pre><code class="language-c">int f( char * p_donnees ,
+       char * p_resultats ) ;</code></pre>
+      <p>Le retour de ces fonctions est ≠ 0 s'il y a une erreur et 0 sinon.</p>
+      <p>Du point de vue de l'appel d'une fonction, il se traduit simplement par un appel à une fonction unique (identique pour toutes les fonctions de toutes les bibliothèques) avec le numéro de la bibliothèque, le numéro de la fonction, un pointeur sur les données et un pointeur sur une zone prévue pour stocker les résultats. La définition de la fonction qui appelle une fonction d'une bibliothèque est donc la suivante :</p>
+      <pre><code class="language-c">void appeler( key_t num_bibliotheque , /* numero de la bibliotheue */
+              unsigned num_fonction ,   /* numero de la fonction */
+              char * p_donnees ,        /* les donnees */
+              char * p_resultats ) ;    /* les resultats */</code></pre>
+    </div>
+
+    <div class="bloc note">
+      <p class="bloc-titre">Remarque <span>RPC</span></p>
+      <p>RPC signifie d'ordinaire <em lang="en">Remote Procedure Call</em>, « appel de procédure à distance ». L'énoncé est repris tel quel, coquilles comprises (« bibiliothèque », « bibliotheue »).</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Questions 1 à 3 · Les messages, appeler et le serveur <span class="ref">TD, p. 2</span></h2>
+    <p>Les trois premières questions forment un seul programme : le format des messages, la fonction du client et la boucle du serveur ne s'exécutent qu'ensemble.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 1 <span>Le format des messages</span></p>
+      <p>Définir le format et les types de messages émis en appel et en réponse (en particulier un processus ne devra pas recevoir les réponses destinés à un autre processus).</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Le champ <code>mtype</code> d'un message permet de ne recevoir que les messages d'un type donné. Quel nombre distingue sûrement un client des autres ? Revoir <a href="cours-06-files-de-messages.html">le cours 6</a>, « Choisir le message à extraire ».</p>
+    </details>
+
+    <div class="atelier" id="td6-q1-format" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 1. Le format des messages",
+        "consigne": "<p>Décrire les deux structures (appel, réponse) et le choix des types <code>mtype</code>. Du C ou des phrases : on reprendra ce format dans le code de la question 2.</p>",
+        "options": {
+          "lignes": 10
+        },
+        "solution": "Appel (client vers serveur) :\nstruct appel { long mtype; pid_t client; unsigned num_fonction; char donnees[TAILLE]; };\nmtype vaut une constante TYPE_APPEL (1) pour tous les appels : le serveur lit les messages de ce type.\n\nRéponse (serveur vers client) :\nstruct reponse { long mtype; int code; char resultats[TAILLE]; };\nmtype vaut le pid du client, recopié depuis l'appel : chaque client ne lit que les messages de type getpid(), donc jamais la réponse destinée à un autre. code est le retour de la fonction (0 : réussite, autre : erreur ; -1 : numéro de fonction inconnu).\n\nUne seule file par bibliothèque suffit : les types séparent les appels et les réponses. Un pid n'est jamais 1 pour un client (1 est init), donc pas de confusion avec TYPE_APPEL.",
+        "explication": "<p>L'idée centrale du cours : le type d'un message sert d'adresse. Le serveur reçoit avec <code>msgtyp = TYPE_APPEL</code>, le client avec <code>msgtyp = getpid()</code>. Les tailles passées à <code>msgsnd</code> et <code>msgrcv</code> ne comptent pas le champ <code>mtype</code> : <code>sizeof(struct appel) - sizeof(long)</code>. Variante : deux files par bibliothèque, une pour les appels et une pour les réponses.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Questions 2 et 3 <span>Le client et le serveur</span></p>
+      <p>Question 2. Écrire le code de la fonction <code>appeler</code> (invoquée par le client).</p>
+      <p>Question 3. Écrire le code du programme principal du serveur.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Client : <code>msgget</code> sans <code>IPC_CREAT</code>, <code>msgsnd</code>, puis <code>msgrcv</code> sur son propre type. Serveur : <code>msgrcv</code> sur le type des appels, appel par <code>tab[num]</code>, <code>msgsnd</code> de la réponse. Revoir <a href="cours-06-files-de-messages.html#exemple-un-client-et-deux-serveurs">l'exemple du client et des deux serveurs</a>.</p>
+    </details>
+
+    <div class="atelier" id="td6-q2-q3-rpc" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Questions 1 à 3. Les messages, appeler et le serveur",
+        "consigne": "<p>Écrire les structures de la question 1, <code>appeler</code> et <code>serveur</code>. La bibliothèque (trois fonctions) et le jeu d'essai sont fournis : un serveur, un client qui fait quatre appels (dont une erreur et une fonction inconnue) et un second client en même temps. À la fin, le journal du démon est affiché.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 34
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/ipc.h>\n#include <sys/msg.h>\n#include <sys/wait.h>\n\n#define TAILLE 256\n#define NUMMAX 3\n\n/* ---- La bibliothèque partagée (fournie) ---- */\n/* 0 : somme de deux entiers « a b » */\nint somme(char *p_donnees, char *p_resultats)\n{\n    int a, b;\n    if (sscanf(p_donnees, \"%d %d\", &a, &b) != 2)\n        return 1;\n    sprintf(p_resultats, \"%d\", a + b);\n    return 0;\n}\n/* 1 : la chaîne en majuscules */\nint majuscules(char *p_donnees, char *p_resultats)\n{\n    int i;\n    for (i = 0; p_donnees[i] != '\\0' && i < TAILLE - 1; i++)\n        p_resultats[i] = (p_donnees[i] >= 'a' && p_donnees[i] <= 'z') ? p_donnees[i] - 32 : p_donnees[i];\n    p_resultats[i] = '\\0';\n    return 0;\n}\n/* 2 : division entière « a b » ; erreur si b vaut 0 */\nint division(char *p_donnees, char *p_resultats)\n{\n    int a, b;\n    if (sscanf(p_donnees, \"%d %d\", &a, &b) != 2 || b == 0)\n        return 1;\n    sprintf(p_resultats, \"%d\", a / b);\n    return 0;\n}\nint (*tab[])(char *, char *) = { somme, majuscules, division };\n\n/* ---- Question 1 : le format des messages (types d'appel et de réponse) ---- */\n/* À écrire */\n\n/* ---- Question 2 : la fonction appeler (côté client) ---- */\nvoid appeler(key_t num_bibliotheque,  /* numero de la bibliotheque */\n             unsigned num_fonction,    /* numero de la fonction */\n             char *p_donnees,          /* les donnees */\n             char *p_resultats)        /* les resultats */\n{\n    /* À écrire */\n    strcpy(p_resultats, \"(appeler n'est pas encore écrite)\");\n}\n\n/* ---- Question 3 : le programme principal du serveur (démon) ---- */\nvoid serveur(key_t num_bibliotheque)\n{\n    /* À écrire : boucle infinie, sorties dans un fichier */\n}\n\n/* ---- Jeu d'essai : un serveur et deux clients ---- */\nint main(void)\n{\n    key_t cle = 0x5E000000 | (getpid() & 0xFFFF);\n    int file = msgget(cle, IPC_CREAT | 0600);  /* créée avant les fils : pas de course */\n    pid_t srv, client2;\n    char res[TAILLE];\n\n    if (file == -1) {\n        perror(\"msgget\");\n        return 1;\n    }\n    if ((srv = fork()) == 0) {\n        serveur(cle);\n        _exit(0);\n    }\n    if ((client2 = fork()) == 0) {\n        appeler(cle, 1, \"un autre client\", res);\n        printf(\"[client 2] f1(\\\"un autre client\\\") = %s\\n\", res);\n        fflush(stdout);\n        _exit(0);\n    }\n    appeler(cle, 0, \"3 4\", res);\n    printf(\"[client 1] f0(\\\"3 4\\\") = %s\\n\", res);\n    appeler(cle, 2, \"17 5\", res);\n    printf(\"[client 1] f2(\\\"17 5\\\") = %s\\n\", res);\n    appeler(cle, 2, \"1 0\", res);\n    printf(\"[client 1] f2(\\\"1 0\\\") = %s\\n\", res);\n    appeler(cle, 7, \"\", res);\n    printf(\"[client 1] f7(\\\"\\\") = %s\\n\", res);\n    waitpid(client2, NULL, 0);\n\n    kill(srv, SIGTERM);\n    waitpid(srv, NULL, 0);\n    msgctl(file, IPC_RMID, NULL);\n    printf(\"\\nJournal du serveur (serveur.log) :\\n\");\n    fflush(stdout);\n    system(\"cat serveur.log\");\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/ipc.h>\n#include <sys/msg.h>\n#include <sys/wait.h>\n\n#define TAILLE 256\n#define NUMMAX 3\n\n/* ---- La bibliothèque partagée (fournie) ---- */\n/* 0 : somme de deux entiers « a b » */\nint somme(char *p_donnees, char *p_resultats)\n{\n    int a, b;\n    if (sscanf(p_donnees, \"%d %d\", &a, &b) != 2)\n        return 1;\n    sprintf(p_resultats, \"%d\", a + b);\n    return 0;\n}\n/* 1 : la chaîne en majuscules */\nint majuscules(char *p_donnees, char *p_resultats)\n{\n    int i;\n    for (i = 0; p_donnees[i] != '\\0' && i < TAILLE - 1; i++)\n        p_resultats[i] = (p_donnees[i] >= 'a' && p_donnees[i] <= 'z') ? p_donnees[i] - 32 : p_donnees[i];\n    p_resultats[i] = '\\0';\n    return 0;\n}\n/* 2 : division entière « a b » ; erreur si b vaut 0 */\nint division(char *p_donnees, char *p_resultats)\n{\n    int a, b;\n    if (sscanf(p_donnees, \"%d %d\", &a, &b) != 2 || b == 0)\n        return 1;\n    sprintf(p_resultats, \"%d\", a / b);\n    return 0;\n}\nint (*tab[])(char *, char *) = { somme, majuscules, division };\n\n/* ---- Question 1 : le format des messages ---- */\n#define TYPE_APPEL 1L    /* tous les appels portent ce type ; les réponses, le pid du client */\n\nstruct appel {\n    long mtype;                  /* TYPE_APPEL */\n    pid_t client;                /* à qui répondre : type de la réponse */\n    unsigned num_fonction;\n    char donnees[TAILLE];\n};\n\nstruct reponse {\n    long mtype;                  /* pid du client */\n    int code;                    /* retour de la fonction ; -1 : fonction inconnue */\n    char resultats[TAILLE];\n};\n\n/* ---- Question 2 : la fonction appeler (côté client) ---- */\nvoid appeler(key_t num_bibliotheque,  /* numero de la bibliotheque */\n             unsigned num_fonction,    /* numero de la fonction */\n             char *p_donnees,          /* les donnees */\n             char *p_resultats)        /* les resultats */\n{\n    struct appel a;\n    struct reponse r;\n    int file = msgget(num_bibliotheque, 0);\n\n    if (file == -1) {\n        strcpy(p_resultats, \"ERREUR bibliotheque inconnue\");\n        return;\n    }\n    a.mtype = TYPE_APPEL;\n    a.client = getpid();\n    a.num_fonction = num_fonction;\n    strncpy(a.donnees, p_donnees, TAILLE - 1);\n    a.donnees[TAILLE - 1] = '\\0';\n    msgsnd(file, &a, sizeof a - sizeof(long), 0);\n    /* ne recevoir que la réponse qui porte son propre pid */\n    msgrcv(file, &r, sizeof r - sizeof(long), (long)getpid(), 0);\n    if (r.code != 0)\n        sprintf(p_resultats, \"ERREUR %d\", r.code);\n    else\n        strcpy(p_resultats, r.resultats);\n}\n\n/* ---- Question 3 : le programme principal du serveur (démon) ---- */\nvoid serveur(key_t num_bibliotheque)\n{\n    struct appel a;\n    struct reponse r;\n    int file = msgget(num_bibliotheque, IPC_CREAT | 0600);\n\n    freopen(\"serveur.log\", \"w\", stdout);   /* sorties du démon dans un fichier */\n    setvbuf(stdout, NULL, _IOLBF, 0);\n    for (;;) {\n        if (msgrcv(file, &a, sizeof a - sizeof(long), TYPE_APPEL, 0) == -1)\n            continue;\n        r.mtype = a.client;\n        r.resultats[0] = '\\0';\n        if (a.num_fonction >= NUMMAX)\n            r.code = -1;\n        else\n            r.code = tab[a.num_fonction](a.donnees, r.resultats);\n        printf(\"appel de %d : f%u(\\\"%s\\\") -> %d \\\"%s\\\"\\n\",\n               (int)a.client, a.num_fonction, a.donnees, r.code, r.resultats);\n        msgsnd(file, &r, sizeof r - sizeof(long), 0);\n    }\n}\n\n/* ---- Jeu d'essai : un serveur et deux clients ---- */\nint main(void)\n{\n    key_t cle = 0x5E000000 | (getpid() & 0xFFFF);\n    int file = msgget(cle, IPC_CREAT | 0600);  /* créée avant les fils : pas de course */\n    pid_t srv, client2;\n    char res[TAILLE];\n\n    if (file == -1) {\n        perror(\"msgget\");\n        return 1;\n    }\n    if ((srv = fork()) == 0) {\n        serveur(cle);\n        _exit(0);\n    }\n    if ((client2 = fork()) == 0) {\n        appeler(cle, 1, \"un autre client\", res);\n        printf(\"[client 2] f1(\\\"un autre client\\\") = %s\\n\", res);\n        fflush(stdout);\n        _exit(0);\n    }\n    appeler(cle, 0, \"3 4\", res);\n    printf(\"[client 1] f0(\\\"3 4\\\") = %s\\n\", res);\n    appeler(cle, 2, \"17 5\", res);\n    printf(\"[client 1] f2(\\\"17 5\\\") = %s\\n\", res);\n    appeler(cle, 2, \"1 0\", res);\n    printf(\"[client 1] f2(\\\"1 0\\\") = %s\\n\", res);\n    appeler(cle, 7, \"\", res);\n    printf(\"[client 1] f7(\\\"\\\") = %s\\n\", res);\n    waitpid(client2, NULL, 0);\n\n    kill(srv, SIGTERM);\n    waitpid(srv, NULL, 0);\n    msgctl(file, IPC_RMID, NULL);\n    printf(\"\\nJournal du serveur (serveur.log) :\\n\");\n    fflush(stdout);\n    system(\"cat serveur.log\");\n    return 0;\n}\n",
+        "explication": "<p><b>appeler</b> retrouve la file par sa clé (<code>msgget(cle, 0)</code>), envoie un appel de type <code>TYPE_APPEL</code> qui porte son pid, puis attend avec <code>msgrcv(…, getpid(), 0)</code> la seule réponse qui lui est destinée. Elle recopie les résultats, ou un message d'erreur si le code n'est pas nul.</p><p><b>serveur</b> crée la file si besoin, redirige sa sortie standard dans un fichier (<code>freopen</code>), puis boucle sans fin : recevoir un appel, vérifier le numéro de fonction (inférieur à <code>NUMMAX</code>), appeler <code>tab[num_fonction](donnees, resultats)</code>, renvoyer une réponse de type <code>client</code>.</p><p>Dans le jeu d'essai, la file est créée par le père avant de lancer le serveur et les clients : sinon un client pourrait chercher la file avant que le serveur l'ait créée. La clé dépend du pid, pour ne pas croiser une autre exécution ; la file est supprimée à la fin (<code>msgctl(…, IPC_RMID, …)</code>). Un vrai démon se détache aussi du terminal (<code>fork</code>, <code>setsid</code>) : hors du sujet ici.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Questions 4 à 6 · Erreurs, pertes et arrêt <span class="ref">TD, p. 2</span></h2>
+    <p>Un appel à distance peut échouer de façons qu'un appel local ignore : la fonction échoue, le message se perd, le serveur s'arrête.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 4 <span>Réussite</span></p>
+      <p>Comment un client sait-il si la fonction s'est bien exécutée ?</p>
+    </div>
+    <div class="atelier" id="td6-q4-retour" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 4. Réussite de la fonction",
+        "consigne": "<p>Comment un client sait-il si la fonction s'est bien exécutée ?</p>",
+        "options": {
+          "lignes": 5
+        },
+        "solution": "Le serveur range le retour de la fonction (0 si tout va bien, autre chose sinon) dans un champ code de la réponse, et -1 si le numéro de fonction est inconnu. appeler le lit. Comme son prototype renvoie void, elle ne peut le transmettre que dans la zone des résultats (par exemple « ERREUR n », ou un code en tête de chaîne) ; le plus propre serait de lui faire renvoyer ce code (int appeler(...)).",
+        "explication": "<p>Le point à voir : l'erreur doit voyager dans la réponse, à côté des résultats, et le prototype imposé de <code>appeler</code> oblige à choisir une convention pour la rendre au client.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 5 <span>Pertes</span></p>
+      <p>Comment peut-on détecter la perte d'un appel dans le sens client → serveur (mauvais numéro de bibliothèque par exemple, ce qui induit une attente infinie d'une réponse) ? Dans le sens client ← serveur ?</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Que fait <code>msgget(cle, 0)</code> si la file n'existe pas ? Comment borner l'attente de <code>msgrcv</code> ? Que devient une réponse que personne ne vient lire ?</p>
+    </details>
+    <div class="atelier" id="td6-q5-perte" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 5. Détecter la perte d'un appel",
+        "consigne": "<p>Comment peut-on détecter la perte d'un appel dans le sens client → serveur (mauvais numéro de bibliothèque par exemple, ce qui induit une attente infinie d'une réponse) ? Dans le sens client ← serveur ?</p>",
+        "options": {
+          "lignes": 7
+        },
+        "solution": "Client → serveur : si aucune file n'a cette clé, msgget(cle, 0) échoue (ENOENT) et le client le sait tout de suite. Si la file existe mais que personne ne la sert, le client attend sa réponse indéfiniment : il faut une limite de temps. Soit alarm(délai) avant msgrcv (le SIGALRM capté interrompt msgrcv, qui renvoie -1 avec EINTR), soit msgrcv avec IPC_NOWAIT dans une boucle qui renonce au bout d'un délai.\nClient ← serveur : si le client est mort ou a renoncé, sa réponse reste dans la file (son type est un pid que plus personne n'attend). Le serveur peut vérifier que le client existe encore avant de répondre (kill(pid, 0) échoue avec ESRCH), et chaque appel peut porter un numéro de séquence recopié dans la réponse, pour qu'un client ne prenne pas une vieille réponse pour la sienne (un pid finit par être réutilisé). Le serveur peut aussi purger périodiquement les réponses trop anciennes.",
+        "explication": "<p>Deux idées : une attente bornée (<code>alarm</code> ou <code>IPC_NOWAIT</code>) côté client, et une identification de chaque échange (numéro de séquence) pour écarter les réponses orphelines.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 6 <span>Arrêt du serveur</span></p>
+      <p>Comment avertir un client de l'arrêt du serveur ?</p>
+    </div>
+    <div class="atelier" id="td6-q6-arret" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 6. L'arrêt du serveur",
+        "consigne": "<p>Comment avertir un client de l'arrêt du serveur ?</p>",
+        "options": {
+          "lignes": 5
+        },
+        "solution": "Le serveur capte le signal qui l'arrête (SIGTERM, SIGINT) et, dans son traitement, supprime la file avec msgctl(file, IPC_RMID, NULL) avant de se terminer. Tout client bloqué dans msgrcv ou msgsnd sur cette file se réveille avec une erreur (EIDRM), et tout appel suivant échoue (msgget ne trouve plus la clé) : le client sait que le serveur est parti.\nAutre solution : le serveur envoie un message spécial « arrêt » aux clients en attente, mais il ne les connaît pas tous ; la suppression de la file les prévient tous d'un coup.",
+        "explication": "<p>La suppression de la file est le seul moyen qui atteint tous les clients, même ceux que le serveur ne connaît pas encore. Pour qu'elle ait lieu même sur Ctrl+C ou <code>kill</code>, elle doit se faire dans un handler.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">À retenir <span>Les méthodes de ce TD</span></p>
+      <ul>
+        <li>Le type <code>mtype</code> d'un message sert d'adresse : <code>msgrcv(…, type, …)</code> ne retire que les messages de ce type.</li>
+        <li>Pour des réponses privées, leur type est le pid du client, recopié depuis l'appel.</li>
+        <li>Les tailles de <code>msgsnd</code> et <code>msgrcv</code> excluent le champ <code>mtype</code>.</li>
+        <li>La file existe hors des processus : il faut la supprimer (<code>msgctl(…, IPC_RMID, …)</code>), sinon elle survit à tous ; <code>ipcs -q</code> la montre.</li>
+        <li>Une attente de réponse se borne avec <code>alarm</code> (interruption, <code>EINTR</code>) ou avec <code>IPC_NOWAIT</code>.</li>
+        <li>Supprimer la file réveille tous les clients bloqués (<code>EIDRM</code>) : c'est un avis d'arrêt.</li>
+        <li>Un tableau de pointeurs sur fonction associe un numéro à une fonction : <code>tab[num](donnees, resultats)</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Pourquoi le type d'un appel ne peut-il pas être 0 ?</summary>
+        <div><p><code>msgsnd</code> exige un type strictement positif ; 0 sert, dans <code>msgrcv</code>, à dire « le premier message, quel que soit son type ».</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que reçoit <code>msgrcv(file, &amp;m, taille, -5, 0)</code> ?</summary>
+        <div><p>Le premier message dont le type est le plus petit parmi ceux qui ne dépassent pas 5.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que se passe-t-il si le message reçu est plus long que la taille demandée ?</summary>
+        <div><p><code>msgrcv</code> échoue avec <code>E2BIG</code> et le message reste dans la file, sauf avec <code>MSG_NOERROR</code>, qui le tronque.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Un client meurt avant de lire sa réponse. Que devient-elle ?</summary>
+        <div><p>Elle reste dans la file jusqu'à sa suppression, ou jusqu'à ce qu'un processus de même pid la lise par erreur.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi rediriger les sorties d'un démon dans un fichier ?</summary>
+        <div><p>Il n'a plus de terminal : ses messages seraient perdus, et ils servent de journal pour comprendre ce qu'il a fait.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="td-05-processus-tubes.html"><small>← TD 5</small>Processus et tubes</a>
+    <a class="suivant" href="index.html"><small>Accueil →</small>Programmation système</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>

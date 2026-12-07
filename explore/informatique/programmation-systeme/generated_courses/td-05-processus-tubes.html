@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 5 · Processus et tubes · Programmation système L3</title>
+<meta name="description" content="TD 5 interactif de programmation système : la commande who | wc -l en C, un père qui filtre son entrée pour deux fils et rassemble leurs résultats par des tubes ; code C exécuté, solutions proposées cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<link rel="quiz" href="../generated_quizzes/quiz-cours-05-tubes.html" title="Quiz · Les tubes">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TD 5 · Processus et tubes</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TD 5 · L3 S5 · interactif</p>
+    <h1>Processus et tubes</h1>
+    <p class="chapeau">On fait communiquer des processus par des tubes : d'abord pour composer deux commandes comme le shell, puis pour distribuer un travail à deux fils et récupérer leurs résultats. Chaque programme s'écrit et s'exécute dans la page.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/td_processus_tubes.pdf">td_processus_tubes.pdf</a> · 1 page, 2 questions</dd></div>
+      <div><dt>Part de Claude</dt><dd>Les énoncés sont ceux de l'enseignant. Les jeux d'essai, les indices, les compléments et les solutions proposées sont de Claude : il n'y a pas de corrigé de l'enseignant. Chaque programme proposé a été compilé et exécuté sous Linux.</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-05-tubes.html">Cours 5 · Les tubes</a> ; <a href="cours-04-processus.html">Cours 4 · Les processus</a></dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Créer un tube et le partager entre un père et ses fils.</li>
+        <li>Rediriger une entrée ou une sortie standard sur un tube avec <code>dup2</code>.</li>
+        <li>Fermer les bons descripteurs pour que la fin de fichier arrive.</li>
+        <li>Échanger des données dans les deux sens entre un père et ses fils.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-05-tubes.html#la-primitive-pipe">La primitive <code>pipe</code></a>, <a href="cours-05-tubes.html#un-tube-entre-un-pere-et-un-fils">un tube entre un père et un fils</a></li>
+        <li><a href="cours-05-tubes.html#detecter-la-fin-de-la-communication">Détecter la fin de la communication</a></li>
+        <li><a href="cours-04-processus.html#utilisation-fork-puis-exec"><code>fork</code>, puis <code>exec</code></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Chaque programme s'écrit dans un éditeur de C, qui contient déjà les <code>#include</code> et, quand l'énoncé demande une fonction, un <code>main</code> de jeu d'essai ajouté pour l'exécuter. <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> ou « Exécuter » le compile et le lance ; un programme qui lit son entrée standard reçoit le texte de la zone « Entrée standard », modifiable.</li>
+      <li>Le code s'exécute avec le serveur local (<code>lancer.bat</code>) ou dans l'application : dans WSL sous Windows (gcc doit y être installé), directement sous Linux. Chaque exécution dure au plus 7 secondes.</li>
+      <li>Les questions à rédiger ont un éditeur de texte. « Claude » répond aux questions et corrige. La solution proposée reste cachée tant qu'on ne la demande pas : fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul, dans <code>td_results/</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 1 · Une commande composée avec un tube <span class="ref">TD, p. 1</span></h2>
+    <p>Le shell réalise <code>|</code> avec un tube et deux processus : la sortie de l'un devient l'entrée de l'autre.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 1 <span>who | wc -l</span></p>
+      <p>Écrire un programme C correspondant à la commande shell</p>
+      <pre class="terminal"><code>$ who | wc -l</code></pre>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p><code>pipe</code>, deux <code>fork</code>, <code>dup2</code> pour rediriger, puis <code>execlp</code>. Qui doit fermer quels descripteurs pour que <code>wc</code> voie la fin de fichier ? Revoir <a href="cours-05-tubes.html#detecter-la-fin-de-la-communication">Détecter la fin de la communication</a>.</p>
+    </details>
+
+    <div class="atelier" id="td5-q1-who-wc" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 1. who | wc -l",
+        "consigne": "<p>Écrire le programme. Il affiche le nombre de sessions ouvertes : souvent 0 dans WSL et ici, où personne n'est connecté par un terminal ; comparer avec <code>who | wc -l</code> dans un terminal.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 26
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n/* who | wc -l */\nint main(void)\n{\n    /* À écrire */\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n/* who | wc -l */\nint main(void)\n{\n    int tube[2];\n\n    if (pipe(tube) == -1) {\n        perror(\"pipe\");\n        exit(1);\n    }\n    if (fork() == 0) {             /* premier fils : who écrit dans le tube */\n        dup2(tube[1], STDOUT_FILENO);\n        close(tube[0]);\n        close(tube[1]);\n        execlp(\"who\", \"who\", (char *)NULL);\n        perror(\"who\");\n        _exit(127);\n    }\n    if (fork() == 0) {             /* second fils : wc -l lit le tube */\n        dup2(tube[0], STDIN_FILENO);\n        close(tube[0]);\n        close(tube[1]);\n        execlp(\"wc\", \"wc\", \"-l\", (char *)NULL);\n        perror(\"wc\");\n        _exit(127);\n    }\n    /* le père ferme ses deux bouts, sinon wc n'aurait jamais la fin de fichier */\n    close(tube[0]);\n    close(tube[1]);\n    wait(NULL);\n    wait(NULL);\n    return 0;\n}\n",
+        "explication": "<p>Un tube, deux fils. Le premier branche sa sortie standard sur l'entrée du tube (<code>dup2(tube[1], 1)</code>) et se recouvre par <code>who</code> ; le second branche son entrée standard sur la sortie du tube et se recouvre par <code>wc -l</code>. Après <code>dup2</code>, chacun ferme les deux descripteurs d'origine.</p><p>Le piège classique : <code>wc</code> ne s'arrête qu'à la fin de fichier, qui n'arrive que lorsque <em>plus aucun</em> processus n'a le bout d'écriture ouvert. Si le père (ou le second fils) garde <code>tube[1]</code>, le programme ne se termine jamais. Le père ferme donc les deux bouts, puis attend ses deux fils. Une variante courante : le père se recouvre lui-même par <code>wc</code> au lieu de créer un second fils.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 2 · Un père qui répartit le travail <span class="ref">TD, p. 1</span></h2>
+    <p>Le père distribue les données à deux fils spécialisés, puis rassemble leurs résultats : les tubes servent dans les deux sens.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 2 <span>Lettres et chiffres</span></p>
+      <p>Faites un processus père qui lit des caractères sur son entrée standard et filtre pour l'un de ses fils les lettres minuscules et pour l'autre de ses fils les chiffres, il rejette les autres caractères. Le premier fils calcule le nombre d'occurrences de chacune des lettres minuscules dans un tableau pendant que le second calcule la somme des chiffres. Lorsque le processus père atteint la fin de fichier sur l'entrée standard, il en avise ses fils qui, lorsqu'ils ont terminé le traitement qui leur a été affecté, envoient leurs résultats au père qui se charge de la afficher sur sa sortie standard.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Combien de tubes, et dans quel sens ? Comment le père peut-il « aviser » ses fils sans leur envoyer de message particulier ? Revoir <a href="cours-05-tubes.html#tube-vide-tube-plein-tube-sans-lecteur">Tube vide, tube plein, tube sans lecteur</a>.</p>
+    </details>
+
+    <div class="atelier" id="td5-q2-filtre" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 2. Le père qui filtre pour ses deux fils",
+        "consigne": "<p>Écrire le programme. L'entrée standard, modifiable, contient le texte que le père lit jusqu'à la fin de fichier. Avec le texte proposé, la somme des chiffres vaut 13.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30,
+          "entree": "Bonjour 2026, il fait 3 degres !\n"
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(void)\n{\n    /* À écrire */\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(void)\n{\n    int vers_lettres[2], vers_chiffres[2];   /* père -> fils */\n    int de_lettres[2], de_chiffres[2];       /* fils -> père */\n    char c;\n\n    pipe(vers_lettres);\n    pipe(vers_chiffres);\n    pipe(de_lettres);\n    pipe(de_chiffres);\n\n    if (fork() == 0) {                 /* premier fils : occurrences des minuscules */\n        int occ[26] = { 0 };\n        close(vers_lettres[1]);\n        close(vers_chiffres[0]);\n        close(vers_chiffres[1]);\n        close(de_lettres[0]);\n        close(de_chiffres[0]);\n        close(de_chiffres[1]);\n        while (read(vers_lettres[0], &c, 1) == 1)\n            occ[c - 'a']++;\n        /* fin de fichier : le père a fermé le tube, il n'y a plus rien à compter */\n        write(de_lettres[1], occ, sizeof occ);\n        _exit(0);\n    }\n    if (fork() == 0) {                 /* second fils : somme des chiffres */\n        int somme = 0;\n        close(vers_chiffres[1]);\n        close(vers_lettres[0]);\n        close(vers_lettres[1]);\n        close(de_chiffres[0]);\n        close(de_lettres[0]);\n        close(de_lettres[1]);\n        while (read(vers_chiffres[0], &c, 1) == 1)\n            somme += c - '0';\n        write(de_chiffres[1], &somme, sizeof somme);\n        _exit(0);\n    }\n\n    /* le père garde les bouts d'écriture vers ses fils et de lecture depuis eux */\n    close(vers_lettres[0]);\n    close(vers_chiffres[0]);\n    close(de_lettres[1]);\n    close(de_chiffres[1]);\n    while (read(STDIN_FILENO, &c, 1) == 1) {\n        if (c >= 'a' && c <= 'z')\n            write(vers_lettres[1], &c, 1);\n        else if (c >= '0' && c <= '9')\n            write(vers_chiffres[1], &c, 1);\n        /* les autres caractères sont rejetés */\n    }\n    /* fin de fichier : il en avise ses fils en fermant ses bouts d'écriture */\n    close(vers_lettres[1]);\n    close(vers_chiffres[1]);\n\n    int occ[26], somme;\n    read(de_lettres[0], occ, sizeof occ);\n    read(de_chiffres[0], &somme, sizeof somme);\n    for (int i = 0; i < 26; i++)\n        if (occ[i] > 0)\n            printf(\"%c : %d\\n\", 'a' + i, occ[i]);\n    printf(\"Somme des chiffres : %d\\n\", somme);\n    wait(NULL);\n    wait(NULL);\n    return 0;\n}\n",
+        "explication": "<p>Quatre tubes : deux du père vers chaque fils, deux de chaque fils vers le père (un tube de retour commun marcherait aussi, mais il faudrait alors distinguer les deux réponses). Chaque processus ferme tout de suite les bouts dont il ne se sert pas.</p><p>Le père lit l'entrée caractère par caractère et envoie les minuscules au premier fils, les chiffres au second. À la fin de fichier, il « avise » ses fils en fermant ses bouts d'écriture : leur <code>read</code> renvoie alors 0. Chaque fils envoie son résultat (le tableau de 26 compteurs, la somme), et le père les lit puis les affiche.</p><p>Erreur fréquente : un fils qui garde ouvert le bout d'écriture de son propre tube (ou de celui de son frère, hérité au <code>fork</code>) n'aura jamais la fin de fichier.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">À retenir <span>Les méthodes de ce TD</span></p>
+      <ul>
+        <li><code>pipe(t)</code> : <code>t[0]</code> se lit, <code>t[1]</code> s'écrit ; on le crée <em>avant</em> le <code>fork</code> pour que le fils en hérite.</li>
+        <li><code>dup2(t[1], STDOUT_FILENO)</code> branche la sortie standard sur le tube ; on ferme ensuite <code>t[0]</code> et <code>t[1]</code>.</li>
+        <li><code>read</code> sur un tube renvoie 0 (fin de fichier) quand le tube est vide et que plus aucun processus n'a le bout d'écriture ouvert.</li>
+        <li>Chaque processus ferme tout de suite les bouts qu'il n'utilise pas : un bout d'écriture oublié bloque le lecteur pour toujours.</li>
+        <li>Fermer un tube est la façon la plus simple d'annoncer « c'est fini » à un fils.</li>
+        <li>Pour des échanges dans les deux sens, deux tubes : un tube n'a qu'un sens.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Pourquoi faut-il créer le tube avant <code>fork</code> ?</summary>
+        <div><p>Le fils hérite des descripteurs ouverts de son père. Un tube créé après le <code>fork</code> n'existe que dans le processus qui l'a créé.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que se passe-t-il si le père oublie <code>close(tube[1])</code> dans <code>who | wc -l</code> ?</summary>
+        <div><p><code>wc</code> attend indéfiniment : le père, qui garde un bout d'écriture ouvert, est un écrivain potentiel, donc la fin de fichier n'arrive jamais.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Et si un processus écrit dans un tube que plus personne ne lit ?</summary>
+        <div><p>Il reçoit le signal SIGPIPE, qui le termine par défaut ; s'il l'ignore, <code>write</code> échoue avec <code>EPIPE</code>.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi deux tubes, et non un seul, entre le père et un fils pour un aller-retour ?</summary>
+        <div><p>Un tube n'a qu'un sens : avec un seul, le père risquerait de relire ce qu'il vient d'écrire au lieu de la réponse du fils.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que fait <code>dup2(a, b)</code> si <code>b</code> est déjà ouvert ?</summary>
+        <div><p>Il ferme <code>b</code>, puis en fait une copie de <code>a</code> : les deux désignent alors le même fichier ouvert.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="td-04-processus.html"><small>← TD 4</small>Processus</a>
+    <a class="suivant" href="td-06-files-de-messages.html"><small>TD 6 →</small>Files de messages : des RPC</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>

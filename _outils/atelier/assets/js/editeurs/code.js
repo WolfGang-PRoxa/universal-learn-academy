@@ -31,6 +31,7 @@
   function nettoyer(code, langage) {
     var diese = langage === 'ruby' || langage === 'python' || langage === 'bash';
     var bloc = false; // commentaire Ruby =begin … =end
+    var etoile = false; // commentaire /* … */ (C, Java, JavaScript, SQL), sur plusieurs lignes
     return String(code || '')
       .split('\n')
       .map(function (l) {
@@ -48,6 +49,15 @@
           dans = null;
         for (var i = 0; i < l.length; i++) {
           var c = l[i];
+          if (etoile) {
+            if (c === '*' && l[i + 1] === '/') {
+              etoile = false;
+              i++;
+              res += ' ';
+            }
+            res += ' ';
+            continue;
+          }
           if (dans) {
             if (c === '\\') {
               i++;
@@ -56,6 +66,12 @@
             }
             if (c === dans) dans = null;
             res += ' ';
+            continue;
+          }
+          if (!diese && c === '/' && l[i + 1] === '*') {
+            etoile = true;
+            i++;
+            res += '  ';
             continue;
           }
           if (c === '"' || c === "'") {
@@ -206,6 +222,7 @@
     options: {
       langage: 'langage du code : ruby (défaut), c, c-posix, python, javascript, java, sql, bash',
       lignes: "hauteur de l'éditeur, en lignes",
+      entree: "entrée standard proposée (texte lu au clavier par le programme), modifiable sous l'éditeur",
     },
     libelle: 'Code',
     description: 'Programme écrit librement (Ruby, C, Python…), sans comparaison automatique.',

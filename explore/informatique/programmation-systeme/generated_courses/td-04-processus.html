@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 4 · Processus · Programmation système L3</title>
+<meta name="description" content="TD 4 interactif de programmation système : system par /bin/sh, N fils qui affichent dans l'ordre, N commandes en parallèle et arrêt du père ; code C exécuté, solutions proposées cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<link rel="quiz" href="../generated_quizzes/quiz-cours-04-processus.html" title="Quiz · Les processus">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TD 4 · Processus</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TD 4 · L3 S5 · interactif</p>
+    <h1>Processus</h1>
+    <p class="chapeau">On crée des processus et on les coordonne : <code>system</code> réécrite avec <code>fork</code>, <code>exec</code> et <code>waitpid</code>, des fils exécutés l'un après l'autre, puis tous en même temps. Chaque programme s'écrit et s'exécute dans la page.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/td_processus.pdf">td_processus.pdf</a> · 1 page, 3 questions</dd></div>
+      <div><dt>Part de Claude</dt><dd>Les énoncés sont ceux de l'enseignant. Les jeux d'essai, les indices, les compléments et les solutions proposées sont de Claude : il n'y a pas de corrigé de l'enseignant. Chaque programme proposé a été compilé et exécuté sous Linux.</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-04-processus.html">Cours 4 · Les processus</a></dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Créer un fils avec <code>fork</code> et le recouvrir avec <code>exec</code>.</li>
+        <li>Attendre un fils précis (<code>waitpid</code>) ou le premier qui se termine (<code>wait</code>), et lire son statut de fin.</li>
+        <li>Ordonner des fils, ou au contraire les faire tourner en parallèle.</li>
+        <li>Éviter les pièges du tampon de <code>printf</code> autour de <code>fork</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-04-processus.html#la-primitive-fork">La primitive <code>fork</code></a> et <a href="cours-04-processus.html#ce-que-le-fils-recoit-de-son-pere">ce que le fils reçoit</a></li>
+        <li><a href="cours-04-processus.html#attendre-la-fin-d-un-fils-wait"><code>wait</code></a> et <a href="cours-04-processus.html#le-statut-de-fin">le statut de fin</a></li>
+        <li><a href="cours-04-processus.html#la-famille-exec">La famille <code>exec</code></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Chaque programme s'écrit dans un éditeur de C, qui contient déjà les <code>#include</code> et, quand l'énoncé demande une fonction, un <code>main</code> de jeu d'essai ajouté pour l'exécuter. <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> ou « Exécuter » le compile et le lance ; les programmes qui lisent au clavier reçoivent le texte de la zone « Entrée standard », modifiable.</li>
+      <li>Le code s'exécute avec le serveur local (<code>lancer.bat</code>) ou dans l'application : dans WSL sous Windows (gcc doit y être installé), directement sous Linux. Chaque exécution dure au plus 7 secondes.</li>
+      <li>Les questions à rédiger ont un éditeur de texte. « Claude » répond aux questions et corrige. La solution proposée reste cachée tant qu'on ne la demande pas : fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul, dans <code>td_results/</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 1 · system par un shell <span class="ref">TD, p. 1</span></h2>
+    <p>La fonction <code>system</code> confie une commande au shell : un <code>fork</code>, un <code>exec</code> de <code>/bin/sh</code>, puis l'attente du fils.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 1 <span>La fonction system</span></p>
+      <p>Réécrivez le code de la fonction <code>system(char *commande)</code> en exécutant cette fois la commande par un shell : c'est-à-dire qu'il faut exécuter le binaire <code>/bin/sh</code> avec <code>commande</code> en paramètre.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Revoir <a href="cours-04-processus.html#utilisation-fork-puis-exec">fork, puis exec</a> et <a href="cours-04-processus.html#la-famille-exec">la famille exec</a>. Comment demander à <code>sh</code> d'exécuter une chaîne plutôt qu'un fichier ? (<code>man sh</code>, option <code>-c</code>.)</p>
+    </details>
+
+    <div class="atelier" id="td4-q1-system" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 1. system par /bin/sh",
+        "consigne": "<p>Écrire <code>System</code> (avec une majuscule, pour ne pas entrer en conflit avec la <code>system</code> de la bibliothèque). Attendu : l'écho de la commande, trois entrées de <code>/</code>, le code de sortie 5, puis 127 pour une commande inexistante.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 24
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint System(char *commande)\n{\n    /* À écrire */\n    return -1;\n}\n\n/* Jeu d'essai */\nint main(void)\n{\n    int statut;\n\n    statut = System(\"echo Bonjour depuis $0 ; ls / | head -n 3 ; exit 5\");\n    if (WIFEXITED(statut))\n        printf(\"Code de sortie de la commande : %d\\n\", WEXITSTATUS(statut));\n    statut = System(\"commande_inexistante\");\n    if (WIFEXITED(statut))\n        printf(\"Code de sortie de la commande : %d\\n\", WEXITSTATUS(statut));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint System(char *commande)\n{\n    pid_t pid;\n    int statut;\n\n    switch (pid = fork()) {\n    case -1:\n        return -1;\n    case 0:\n        /* le fils se recouvre par le shell, qui interprète la commande */\n        execl(\"/bin/sh\", \"sh\", \"-c\", commande, (char *)NULL);\n        _exit(127); /* exec a échoué */\n    default:\n        if (waitpid(pid, &statut, 0) == -1)\n            return -1;\n        return statut;\n    }\n}\n\n/* Jeu d'essai */\nint main(void)\n{\n    int statut;\n\n    statut = System(\"echo Bonjour depuis $0 ; ls / | head -n 3 ; exit 5\");\n    if (WIFEXITED(statut))\n        printf(\"Code de sortie de la commande : %d\\n\", WEXITSTATUS(statut));\n    statut = System(\"commande_inexistante\");\n    if (WIFEXITED(statut))\n        printf(\"Code de sortie de la commande : %d\\n\", WEXITSTATUS(statut));\n    return 0;\n}\n",
+        "explication": "<p>Le père crée un fils, qui se recouvre par le shell : <code>execl(\"/bin/sh\", \"sh\", \"-c\", commande, NULL)</code>. L'option <code>-c</code> dit au shell que la chaîne qui suit est une commande à interpréter, avec ses redirections, ses tubes et ses <code>;</code>. Le père attend ce fils précis avec <code>waitpid</code> et renvoie son statut, que l'appelant décode avec <code>WIFEXITED</code> et <code>WEXITSTATUS</code>.</p><p>Après <code>exec</code>, rien ne s'exécute si l'appel réussit : la ligne suivante ne sert qu'en cas d'échec. On y met <code>_exit(127)</code>, la convention du shell pour « commande introuvable ». Erreurs fréquentes : oublier le <code>NULL</code> final d'<code>execl</code>, ou passer la commande sans <code>-c</code> (le shell la prendrait pour un nom de fichier de script).</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 2 · N fils qui comptent dans l'ordre <span class="ref">TD, p. 1</span></h2>
+    <p>Plusieurs fils écrivent sur la même sortie. Sans synchronisation, leurs affichages se mêlent dans un ordre imprévisible.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 2 <span>La fonction compteur</span></p>
+      <p>Soit la fonction suivante</p>
+      <pre><code class="language-c">int compteur( int init )
+{
+        int i ;
+                int p = 10 * init ;
+
+        for( i=0 ; i&lt;10 ; i++ )
+                printf( "%d" , i+p ) ;
+    return(0) ;
+}</code></pre>
+      <p>Écrivez un programme qui</p>
+      <ol type="a">
+        <li>saisi au clavier un nombre entier \(N\)</li>
+        <li>crée \(N\) processus fils qui chacun exécute la fonction <code>compteur</code></li>
+      </ol>
+      <p>Il faut que le programme affiche dans l'ordre 0 1 2 3 … 10 11 … \(N-1\). <span class="badge a-verifier">À vérifier</span></p>
+    </div>
+
+    <div class="bloc note">
+      <p class="bloc-titre">L'affichage attendu <span>À vérifier</span></p>
+      <p>Le fils numéro \(k\) affiche les nombres de \(10k\) à \(10k + 9\) : avec \(N\) fils, on obtient 0 à \(10N - 1\), et non \(N - 1\). Le format <code>"%d"</code> n'ayant pas d'espace, les nombres sont collés : <code>01234567891011…</code>. La fonction est reprise telle quelle.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>L'ordre des fils n'est garanti que si l'un a fini avant que le suivant commence : que fait le père entre deux <code>fork</code> ? Revoir <a href="cours-04-processus.html#attendre-la-fin-d-un-fils-wait">wait</a>. Et que devient le tampon de <code>printf</code> du père au moment du <code>fork</code> ?</p>
+    </details>
+
+    <div class="atelier" id="td4-q2-compteur" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 2. N fils, dans l'ordre",
+        "consigne": "<p>Écrire le programme. L'entrée standard, sous l'éditeur, fournit <code>N</code> : avec 3, on attend <code>0123…29</code>.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 26,
+          "entree": "3"
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\n/* La fonction de l'énoncé */\nint compteur( int init )\n{\n        int i ;\n                int p = 10 * init ;\n\n        for( i=0 ; i<10 ; i++ )\n                printf( \"%d\" , i+p ) ;\n    return(0) ;\n}\n\nint main(void)\n{\n    /* À écrire : (a) puis (b) */\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\n/* La fonction de l'énoncé */\nint compteur( int init )\n{\n        int i ;\n                int p = 10 * init ;\n\n        for( i=0 ; i<10 ; i++ )\n                printf( \"%d\" , i+p ) ;\n    return(0) ;\n}\n\nint main(void)\n{\n    int N, k;\n\n    printf(\"N ? \");\n    fflush(stdout); /* sinon chaque fils hériterait du tampon et répéterait « N ? » */\n    if (scanf(\"%d\", &N) != 1 || N < 0)\n        return 1;\n    for (k = 0; k < N; k++) {\n        pid_t pid = fork();\n        if (pid == -1) {\n            perror(\"fork\");\n            exit(1);\n        }\n        if (pid == 0) {\n            compteur(k);\n            exit(0); /* exit vide le tampon de printf */\n        }\n        /* attendre la fin du fils avant de créer le suivant : l'ordre est garanti */\n        waitpid(pid, NULL, 0);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+        "explication": "<p>Chaque fils exécute <code>compteur(k)</code> puis se termine. Pour que l'affichage soit dans l'ordre, le père attend la fin de chaque fils avant de créer le suivant (<code>waitpid</code> dans la boucle) : sans cette attente, les fils tournent en même temps et l'ordre dépend de l'ordonnanceur.</p><p>Deux pièges de tampon. <code>printf</code> écrit dans un tampon, vidé à la fin de ligne seulement quand la sortie est un terminal : le père vide le sien (<code>fflush</code>) avant de créer ses fils, sinon chaque fils hérite de « N ? » et le réaffiche. Le fils termine par <code>exit</code>, qui vide son tampon ; <code>_exit</code> le perdrait, puisque <code>compteur</code> n'écrit pas de fin de ligne.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 3 · N commandes en parallèle <span class="ref">TD, p. 1</span></h2>
+    <p>Cette fois, les fils doivent tourner en même temps : le père ne les attend qu'une fois tous créés.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 3 <span>Lancer N fois une commande</span></p>
+      <p>Écrivez un programme qui</p>
+      <ol type="a">
+        <li>saisi au clavier un nombre entier \(N\)</li>
+        <li>saisi au clavier le nom d'une commande \(C\)</li>
+        <li>crée \(N\) processus fils qui chacun exécute la commande \(C\)</li>
+      </ol>
+      <p>Il faut que toutes les commandes \(C\) s'exécutent en parallèle (en même temps). Comment peut-on arrêter le processus père si l'une des commandes \(C\) ne s'exécute pas correctement ?</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Deux boucles : l'une crée les fils (chacun fait <code>execlp</code>), l'autre les attend. Ce que le fils dit au père passe par son <a href="cours-04-processus.html#le-statut-de-fin">statut de fin</a>.</p>
+    </details>
+
+    <div class="atelier" id="td4-q3-parallele" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 3. N commandes en parallèle",
+        "consigne": "<p>Écrire le programme. L'entrée standard fournit <code>N</code> puis le nom de la commande ; essayer aussi une commande inexistante.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30,
+          "entree": "3\ndate\n"
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint main(void)\n{\n    /* À écrire : (a), (b), (c) */\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint main(void)\n{\n    int N, k, statut;\n    char C[256];\n    pid_t *fils, pid;\n\n    printf(\"N ? \");\n    fflush(stdout);\n    if (scanf(\"%d\", &N) != 1 || N <= 0)            /* (a) */\n        return 1;\n    printf(\"Commande ? \");\n    fflush(stdout);\n    if (scanf(\"%255s\", C) != 1)                     /* (b) */\n        return 1;\n    printf(\"\\n\");\n    fflush(stdout); /* vider le tampon avant fork */\n    fils = malloc(N * sizeof(pid_t));\n    /* (c) créer les N fils sans attendre : ils s'exécutent en parallèle */\n    for (k = 0; k < N; k++) {\n        fils[k] = fork();\n        if (fils[k] == -1) {\n            perror(\"fork\");\n            exit(1);\n        }\n        if (fils[k] == 0) {\n            execlp(C, C, (char *)NULL);\n            perror(C);\n            _exit(127); /* la commande n'a pas pu être lancée */\n        }\n    }\n    /* attendre les N fils, dans l'ordre où ils se terminent */\n    for (k = 0; k < N; k++) {\n        pid = wait(&statut);\n        if (!WIFEXITED(statut) || WEXITSTATUS(statut) != 0) {\n            fprintf(stderr, \"Le fils %d a échoué : arrêt du père et des autres fils\\n\", (int)pid);\n            for (int j = 0; j < N; j++)\n                if (fils[j] != pid)\n                    kill(fils[j], SIGKILL);\n            exit(1);\n        }\n    }\n    printf(\"Les %d commandes « %s » se sont bien terminées.\\n\", N, C);\n    free(fils);\n    return 0;\n}\n",
+        "explication": "<p>Le père crée les <code>N</code> fils dans une boucle, sans attendre entre deux <code>fork</code> : ils tournent en même temps. Chaque fils se recouvre par la commande avec <code>execlp</code>, qui la cherche dans le <code>PATH</code>. Le père attend ensuite <code>N</code> fins de fils avec <code>wait</code>, dans l'ordre où elles arrivent.</p><p>Un fils dont l'<code>exec</code> échoue se termine par <code>_exit(127)</code>. Le père le voit dans le statut : <code>WIFEXITED</code> faux (tué par un signal) ou <code>WEXITSTATUS</code> non nul. Il tue alors les autres fils et s'arrête. Voir la question suivante pour les autres façons de faire.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="atelier" id="td4-q3-arret" data-editeur="texte">
+      <script type="application/json">
+      {
+        "titre": "Question 3. Arrêter le père",
+        "consigne": "<p>Comment peut-on arrêter le processus père si l'une des commandes C ne s'exécute pas correctement ?</p>",
+        "options": {
+          "lignes": 6
+        },
+        "solution": "Chaque fils transmet son résultat par son statut de fin : 0 si la commande a réussi, une autre valeur sinon (127 si exec a échoué). Le père attend ses fils avec wait et examine chaque statut (WIFEXITED, WEXITSTATUS). Au premier échec, il tue les fils encore en cours (kill avec leurs pid, gardés dans un tableau) puis se termine avec exit.\nAutre solution, plus rapide : le fils dont l'exec échoue envoie un signal à son père (kill(getppid(), SIGUSR1)) avant de se terminer. Le traitement par défaut de SIGUSR1 termine le père, ou un handler fait le ménage avant exit. Mais un signal ne dit pas si la commande elle-même a échoué après un exec réussi : seul le statut de fin le dit.",
+        "explication": "<p>Ce qui compte : le père ne peut savoir qu'en attendant ses fils (statut de fin) ou en recevant un signal d'eux. Une commande qui « ne s'exécute pas correctement » peut être une commande introuvable (exec échoue) ou une commande qui se termine avec un code non nul : seul le statut de fin couvre les deux cas.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">À retenir <span>Les méthodes de ce TD</span></p>
+      <ul>
+        <li><code>system</code> = <code>fork</code> + <code>execl("/bin/sh", "sh", "-c", commande, NULL)</code> + <code>waitpid</code> du fils.</li>
+        <li>La ligne qui suit un <code>exec</code> ne s'exécute qu'en cas d'échec : <code>perror</code> puis <code>_exit(127)</code>.</li>
+        <li>Attendre chaque fils avant de créer le suivant les exécute l'un après l'autre ; les créer tous puis les attendre les fait tourner en parallèle.</li>
+        <li>Avant un <code>fork</code>, vider le tampon de <code>printf</code> (<code>fflush(stdout)</code>), sinon le fils hérite de ce qui n'est pas encore écrit.</li>
+        <li>Le fils rend compte au père par son statut de fin : <code>WIFEXITED</code>, <code>WEXITSTATUS</code>, <code>WIFSIGNALED</code>.</li>
+        <li>Un père qui veut arrêter ses autres fils doit avoir gardé leurs pid.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Combien de lignes « bonjour » affiche <code>printf("bonjour"); fork(); exit(0);</code> quand la sortie est un fichier ?</summary>
+        <div><p>Deux : le tampon non vidé est copié dans le fils, et chacun le vide à <code>exit</code>. Sur un terminal aussi, puisqu'il n'y a pas de fin de ligne.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi <code>execl("/bin/sh", "sh", "-c", commande, NULL)</code> répète-t-il « sh » ?</summary>
+        <div><p>Le premier argument est le fichier à exécuter, le deuxième devient <code>argv[0]</code> du nouveau programme, son nom tel qu'il le voit.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que renvoie <code>wait</code> quand le processus n'a plus de fils ?</summary>
+        <div><p>−1, avec <code>errno</code> à <code>ECHILD</code> : c'est ainsi qu'une boucle « attendre tous les fils » s'arrête.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que vaut <code>WEXITSTATUS</code> pour un fils terminé par <code>exit(256)</code> ?</summary>
+        <div><p>0 : seul l'octet de poids faible du code de sortie est transmis.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Avec la question 3 et N = 3, combien de processus existent au plus fort ?</summary>
+        <div><p>Quatre : le père et ses trois fils, qui tournent en même temps.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="td-03-signaux.html"><small>← TD 3</small>Signaux Unix</a>
+    <a class="suivant" href="td-05-processus-tubes.html"><small>TD 5 →</small>Processus et tubes</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>

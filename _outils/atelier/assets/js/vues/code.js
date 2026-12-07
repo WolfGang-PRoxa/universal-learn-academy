@@ -69,6 +69,20 @@
       };
       z.addEventListener('input', surSaisie);
     }
+    // Entrée standard (option « entree ») : ce que le programme lit au clavier, modifiable
+    var zoneEntree = null;
+    if (o.entree != null && ['c', 'c-posix', 'python', 'javascript'].indexOf(langage) >= 0) {
+      var blocEntree = el('label', 'code-entree');
+      blocEntree.appendChild(
+        el('span', 'code-entree-titre', tr('Entrée standard (clavier)', 'Standard input (keyboard)')),
+      );
+      zoneEntree = el('textarea', 'atelier-redaction mono');
+      zoneEntree.rows = Math.min(6, Math.max(2, String(o.entree).split('\n').length));
+      zoneEntree.spellcheck = false;
+      zoneEntree.value = String(o.entree);
+      blocEntree.appendChild(zoneEntree);
+      racine.appendChild(blocEntree);
+    }
     var barre = el('div', 'code-barre'),
       b = null;
     var aide = el('span', 'code-aide');
@@ -121,7 +135,7 @@
       sortie.hidden = false;
       sortie.innerHTML = '';
       sortie.appendChild(el('p', 'sortie-message attente', tr('Exécution…', 'Running…')));
-      C.executer({ langage: langage, code: ed.valeur() })
+      C.executer({ langage: langage, code: ed.valeur(), entrees: zoneEntree ? [zoneEntree.value] : undefined })
         .then(function (r) {
           Q().code.afficherResultat(sortie, langage, r);
         })

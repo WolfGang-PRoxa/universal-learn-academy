@@ -709,6 +709,14 @@ test('code : blocs Ruby, parenthèses, chaînes et commentaires', () => {
   });
   contient(C.controler(lireOk('code', 'Class Numeric\n  def p(x)\n    x\n  end\nend'), {}), /s'écrit en minuscules/);
   contient(C.controler(lireOk('code', 'puts(f(1)'), {}), /Il manque 1 parenthèse fermante/);
+  // C : une apostrophe dans un commentaire /* … */, même sur plusieurs lignes, n'ouvre pas de caractère
+  egal(
+    C.controler(lireOk('code', "int f(int a) /* jusqu'à\n la fin (ou pas */\n{\n  return g(a); /* l'appel */\n}"), {
+      langage: 'c-posix',
+    }),
+    [],
+  );
+  contient(C.controler(lireOk('code', 'int f(int a { /* ) */ }'), { langage: 'c' }), /Il manque 1 parenthèse fermante/);
   egal(C.comparer(), null);
   // Diagramme de classes : noms de méthodes Ruby en ? ! =
   egal(
