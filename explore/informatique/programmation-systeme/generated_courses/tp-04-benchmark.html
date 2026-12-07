@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP Benchmark : le temps moyen d'une commande · Programmation système L3</title>
+<meta name="description" content="TP 4 Benchmark de programmation système (L3) : écrire tempsmoy, qui fait exécuter K fois une commande par N processus fils en parallèle, récupère leurs temps moyens par des tubes et donne la médiane ; sujet repris de l'énoncé, ce que font les commandes com1 à com4 fournies, compiler et lancer sous Linux et sous Windows (WSL).">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/langues/dos.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TP 4 · Benchmark</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TP 4 · L3 S5</p>
+    <h1>TP Benchmark : le temps moyen d'une commande</h1>
+    <p class="chapeau">On écrit <code>tempsmoy</code>, un petit banc d'essai : il fait exécuter une commande un grand nombre de fois par plusieurs processus fils en parallèle, chacun mesure son temps, et le père en tire un temps moyen robuste, la médiane. Le TP réunit <code>fork</code>, <code>exec</code>, <code>wait</code>, les tubes et le statut de fin d'un processus. Cette page reprend l'énoncé, décrit les commandes d'essai fournies, puis donne les commandes pour compiler et lancer.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><code>tp_benchmark.pdf</code> (UMTICE, 2 pages), avec les commandes <code>com1</code> à <code>com4</code> de l'enseignant ; dans ton dossier <code>romain/L3/SE_PS/TP/TP4_benchmark/</code>, qui n'est pas publié dans le catalogue</dd></div>
+      <div><dt>Enseignant</dt><dd>B. Jacob</dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Lancer \(N\) processus fils en parallèle, qui exécutent chacun \(K\) fois une commande.</li>
+        <li>Mesurer un temps d'exécution à la microseconde avec <code>gettimeofday</code>.</li>
+        <li>Faire remonter les résultats des fils au père par des tubes.</li>
+        <li>Calculer une médiane, et rendre compte d'une commande qui se termine anormalement (signal ou compte rendu non nul).</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">À rendre</p>
+      <ul>
+        <li>Le programme <code>tempsmoy</code> ; l'énoncé ne précise pas la forme du rendu : voir les consignes de la zone de dépôt UMTICE du TP.</li>
+        <li>Cours à revoir : <a href="cours-04-processus.html">les processus</a> (<code>fork</code>, <code>exec</code>, <code>wait</code>, statut de fin) et <a href="cours-05-tubes.html">les tubes</a> ; TD à revoir : <a href="td-04-processus.html">TD 4</a> et <a href="td-05-processus-tubes.html">TD 5</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Le sujet <span class="ref">énoncé, p. 1–2</span></h2>
+    <p>L'énoncé est reproduit fidèlement ; son titre est « TP3 : Création d'un benchmark », mais c'est le quatrième TP de la matière.</p>
+
+    <div class="bloc definition">
+      <p class="bloc-titre">Cadre du sujet <span>Le programme tempsmoy</span></p>
+      <p>On se propose d'écrire un programme <code>tempsmoy</code> qui mesure le temps moyen d'exécution d'une commande \(C\). Pour cela on fait exécuter \(K\) fois \(C\) par \(N\) processus.</p>
+      <p>Soit \(T_i\) le temps d'exécution du processus numéro \(i\). Chaque processus de numéro \(i\) peut donner un temps moyen d'exécution \(M_i\) de \(C\) en faisant \(M_i = T_i / K\).</p>
+      <p>Les \(M_{i=0..N-1}\) résultats des \(N\) processus fils sont rangés par ordre croissant dans un tableau <code>tab</code> de \(N\) éléments. Le temps d'exécution moyen de \(C\) est donné par la médiane du tableau : l'élément en milieu de tableau s'il y a un nombre pair <span class="badge a-verifier">À vérifier</span> d'éléments, la moyenne des 2 éléments au centre du tableau s'il y a un nombre pair d'éléments.</p>
+    </div>
+
+    <div class="bloc note">
+      <p class="bloc-titre">Remarque <span>Pair ou impair</span></p>
+      <p>Le premier « pair » doit se lire « impair » : avec un nombre impair d'éléments, la médiane est l'élément du milieu (c'est l'exemple qui suit, avec 5 processus) ; avec un nombre pair, la moyenne des deux éléments centraux.</p>
+    </div>
+
+    <div class="bloc exemple">
+      <p class="bloc-titre">Exemple <span>tempsmoy 1000 ls 5</span></p>
+<pre class="terminal"><code>$ tempsmoy 1000 ls 5</code></pre>
+      <p>calcule le temps moyen d'exécution de la commande <code>ls</code> par 5 processus qui lancent <code>ls</code> 1000 fois chacun.</p>
+      <p>Admettons que l'on ait les valeurs suivantes pour chacun des 5 processus :</p>
+      <div class="tableau centre compact">
+        <table>
+          <caption>Temps de chaque processus</caption>
+          <thead><tr><th>N° processus \(i\)</th><th>\(T_i\)</th><th>\(M_i\)</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>2000</td><td>2</td></tr>
+            <tr><td>1</td><td>4000</td><td>4</td></tr>
+            <tr><td>2</td><td>6000</td><td>6</td></tr>
+            <tr><td>3</td><td>5000</td><td>5</td></tr>
+            <tr><td>4</td><td>3000</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Par exemple, le processus 0 a mis 2000 microsecondes pour s'exécuter (\(T_0 = 2000\)). Le temps moyen d'exécution de <code>ls</code> pour le processus 0 est \(M_0 = 2000/1000 = 2\).</p>
+      <p>Donc le tableau <code>tab</code> contient :</p>
+      <div class="tableau centre compact">
+        <table>
+          <caption>Le tableau tab, trié</caption>
+          <thead><tr><th>Indice</th><th>Valeur</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>2</td></tr>
+            <tr><td>1</td><td>3</td></tr>
+            <tr><td>2</td><td>4</td></tr>
+            <tr><td>3</td><td>5</td></tr>
+            <tr><td>4</td><td>6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Le résultat final est donné par le milieu du tableau (partie entière de 5/2) : <code>tab[2]</code> → 4.</p>
+    </div>
+
+    <div class="bloc methode">
+      <p class="bloc-titre">Réalisation <span>Un père, N fils, des tubes</span></p>
+      <p>\(K\), \(C\) et \(N\) sont passés en paramètres au programme. Celui-ci est un processus père qui lance \(N\) processus fils en parallèle avec l'appel système <code>fork</code>.</p>
+      <p>Chacun des fils exécute \(K\) fois la commande \(C\). La communication entre le processus père et ses fils s'effectue par des tubes standards.</p>
+    </div>
+
+    <div class="bloc attention">
+      <p class="bloc-titre">Remarques <span>gettimeofday et fins anormales</span></p>
+      <ul>
+        <li>Vous pouvez utiliser la fonction <code>gettimeofday</code> qui donne l'heure à la microseconde près chaque fois qu'on l'exécute.
+<pre><code class="language-c">#include &lt;sys/time.h&gt;
+int gettimeofday(struct timeval *tp, void *);</code></pre>
+          Faites un <code>man gettimeofday</code> pour obtenir plus d'informations sur cette fonction et la structure <code>timeval</code>.</li>
+        <li>Si la commande \(C\) se termine anormalement alors soit
+          <ul>
+            <li>elle a été interrompue par un signal. Dans ce cas, indiquez le numéro de ce signal ;</li>
+            <li>elle a renvoyé un compte rendu ≠ 0. Dans ce cas indiquez la valeur du compte rendu.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Les commandes d'essai fournies <span class="ref">com1 à com4</span></h2>
+    <p>Avec l'énoncé, l'enseignant fournit quatre commandes compilées pour Linux, faites pour essayer <code>tempsmoy</code>, en particulier sa gestion des fins anormales. Leurs sources ne sont pas fournies.</p>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Ce que fait chaque commande</span></p>
+      <p>Comportements lus dans le code machine des quatre exécutables, puis vérifiés en les lançant sous Linux (code de sortie vu par le shell) :</p>
+      <div class="tableau compact">
+        <table>
+          <caption>Les commandes de l'enseignant</caption>
+          <thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Ce que <code>tempsmoy</code> doit voir</th></tr></thead>
+          <tbody>
+            <tr><td><code>com1</code></td><td>dort 1 s, puis <code>exit(0)</code></td><td>fin normale, compte rendu 0</td></tr>
+            <tr><td><code>com2</code></td><td>dort 1 s, puis <code>exit(1)</code></td><td>compte rendu 1</td></tr>
+            <tr><td><code>com3</code></td><td>dort 1 s, puis s'envoie SIGQUIT (3)</td><td>tuée par le signal 3</td></tr>
+            <tr><td><code>com4</code></td><td>au hasard, une fois sur cinq chacun : dort 1 s puis <code>exit(0)</code> ; s'envoie SIGINT (2) ; s'envoie SIGQUIT (3) ; <code>exit(1)</code> ; <code>exit(64)</code></td><td>tous les cas, d'une exécution à l'autre</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Les fichiers s'appellent <code>com1-linux</code> à <code>com4-linux</code> dans ton dossier : COM1 à COM4 sont des noms réservés sous Windows, même suivis d'une extension, et bloquaient le <code>git pull</code>. On les lance par leur chemin : <code>./com1-linux</code>.</p>
+    </div>
+
+    <div class="bloc attention">
+      <p class="bloc-titre">Attention <span>Une seconde par exécution</span></p>
+      <p><code>com1</code> à <code>com3</code> durent une seconde chacune : avec \(K = 1000\), chaque fils tournerait plus d'un quart d'heure. Pour les essais, on prend un petit \(K\) (de 2 à 5). <code>ls</code> ou <code>true</code>, très courtes, se prêtent mieux à un grand \(K\).</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Compiler et lancer à la fac</h2>
+    <p>Sur les machines Linux de la fac, rien à installer : on écrit <code>tempsmoy.c</code> dans le dossier du TP, à côté des commandes, puis :</p>
+<pre class="terminal"><code>$ gcc -Wall -o tempsmoy tempsmoy.c
+$ ./tempsmoy 1000 ls 5
+$ ./tempsmoy 3 ./com1-linux 4
+$ ./tempsmoy 3 ./com3-linux 2
+$ ./tempsmoy 2 ./com4-linux 5</code></pre>
+    <p>L'ordre des paramètres est celui de l'exemple de l'énoncé : \(K\), puis la commande \(C\), puis \(N\). Si les commandes n'ont plus le droit d'exécution (copie depuis le Drive ou une clé), <code>chmod +x com*-linux</code> le leur rend.</p>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Chez soi, sous Windows</h2>
+    <p>Les commandes fournies sont des exécutables Linux, et le TP repose sur <code>fork</code> et les tubes : tout se fait dans WSL, déjà installé sur ce PC pour les TP précédents (gcc, make). La page <a href="../../../../_outils/environnements/c.html">Compiler un TP en C sous Windows et sous Linux</a> détaille l'installation sur un autre PC.</p>
+<pre data-fichier="cmd"><code class="language-dos">cd /d "C:\Users\piaur\prog\ula\romain\L3\SE_PS\TP\TP4_benchmark"
+wsl</code></pre>
+    <p>Puis, dans le shell de WSL, ouvert dans ce dossier, les mêmes commandes qu'à la fac :</p>
+<pre class="terminal"><code>$ gcc -Wall -o tempsmoy tempsmoy.c
+$ ./tempsmoy 3 ./com1-linux 4</code></pre>
+    <p>On modifie <code>tempsmoy.c</code> sous Windows avec son éditeur habituel, et WSL le compile tel quel.</p>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">L'essentiel</p>
+      <ul>
+        <li><code>tempsmoy K C N</code> : \(N\) fils en parallèle, chacun exécute \(K\) fois \(C\) et mesure son temps total \(T_i\), d'où \(M_i = T_i / K\).</li>
+        <li>Les fils renvoient leur résultat au père par des tubes ; le père trie les \(N\) valeurs et donne la médiane.</li>
+        <li>Médiane : l'élément du milieu pour un nombre impair de valeurs, la moyenne des deux du centre pour un nombre pair.</li>
+        <li>Une fin anormale se lit dans le statut de fin : <code>WIFSIGNALED</code> et <code>WTERMSIG</code> pour un signal, <code>WEXITSTATUS</code> pour un compte rendu non nul.</li>
+        <li><code>com1</code> réussit, <code>com2</code> rend 1, <code>com3</code> meurt de SIGQUIT, <code>com4</code> fait l'un ou l'autre au hasard ; chacune dure jusqu'à une seconde : petit \(K\) pour les essais.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Pourquoi la médiane plutôt que la moyenne des \(M_i\) ?</summary>
+        <div><p>Un fils retardé par la charge de la machine donnerait un \(M_i\) très grand, qui tirerait la moyenne vers le haut. La médiane ne dépend pas des valeurs extrêmes.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi un fils ne peut-il pas simplement ranger son \(M_i\) dans le tableau <code>tab</code> du père ?</summary>
+        <div><p>Après <code>fork</code>, chaque processus a sa propre copie de la mémoire : ce que le fils écrit dans sa copie de <code>tab</code>, le père ne le voit pas. D'où les tubes.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que deviendrait un fils qui appellerait directement <code>exec</code> pour lancer la commande ?</summary>
+        <div><p>Il serait remplacé par la commande : son code n'existerait plus, il ne pourrait donc ni la relancer ni mesurer son temps (voir <a href="cours-04-processus.html#le-recouvrement">le recouvrement</a>).</p></div>
+      </details>
+      <details class="carte">
+        <summary>Comment savoir que <code>com3</code> a été tuée par un signal, et lequel ?</summary>
+        <div><p>Le statut rendu par <code>wait</code> ou <code>waitpid</code> vérifie <code>WIFSIGNALED(statut)</code>, et <code>WTERMSIG(statut)</code> vaut 3 (SIGQUIT). Le shell, lui, affiche 131, soit 128 + 3.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que mesure <code>gettimeofday</code> appelé avant et après les \(K\) exécutions ?</summary>
+        <div><p>Le temps réel écoulé (horloge murale), en secondes et microsecondes : il compte aussi l'attente du processeur quand d'autres processus tournent. Pour une différence, on combine <code>tv_sec</code> et <code>tv_usec</code> : \((s_2 - s_1) \times 10^6 + (u_2 - u_1)\).</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="tp-03-tron.html"><small>← TP précédent</small>Tron</a>
+    <a class="suivant" href="index.html"><small>Matière →</small>Programmation système</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>
