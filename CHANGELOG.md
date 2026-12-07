@@ -6,6 +6,15 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+### Added
+
+- Workshop, code editor: C POSIX language (`c-posix`, run under Linux or WSL) and `entree` option, a standard input the learner can edit before running. The editor's checks ignore `/* … */` comments.
+
+### Fixed
+
+- Desktop window: pages without the course bar (a lab's Doxygen documentation, a teacher's HTML page, a folder listing, plain text) left no visible way back, the menu bar being hidden. They now get a small bar at the bottom left: Back, Forward, Back to the course (last course page of the window, found in its history) and Home.
+- A program killed by a signal now shows exit code 128 + n instead of an empty code.
+
 ## [2.12.0] - 2026-12-01
 
 ### Added

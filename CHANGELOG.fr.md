@@ -6,6 +6,15 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+### Ajouts
+
+- Atelier, éditeur de code : langage C POSIX (`c-posix`, exécuté sous Linux ou WSL) et option `entree`, une entrée standard que l'apprenant modifie avant d'exécuter. Les contrôles de l'éditeur ignorent les commentaires `/* … */`.
+
+### Corrections
+
+- Fenêtre de l'application : une page sans la barre des cours (documentation Doxygen d'un TP, page HTML d'un enseignant, liste d'un dossier, texte brut) ne laissait aucun moyen visible de revenir en arrière, la barre de menus étant cachée. Elle reçoit maintenant une petite barre en bas à gauche : Précédent, Suivant, Revenir au cours (dernière page de cours de la fenêtre, retrouvée dans son historique) et Accueil.
+- Un programme tué par un signal affiche le code de sortie 128 + n au lieu d'un code vide.
+
 ## [2.12.0] - 2026-12-01
 
 ### Ajouts

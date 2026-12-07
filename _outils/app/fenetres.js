@@ -24,6 +24,7 @@ const {
 const fs = require('fs');
 const path = require('path');
 const serveur = require('./serveur');
+const barreDeSecours = require('./secours');
 const { t, langue } = require('./textes');
 
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
@@ -146,6 +147,58 @@ function brancherLiens(f) {
     if (d && d.isMainFrame && !d.isSameDocument) fermerRecherche(f);
   });
   page.on('did-navigate-in-page', noter);
+}
+
+/* Barre de secours -----------------------------------------------------------------
+   Précédent et Suivant sont dans la barre des pages à la charte (cours.js), et le
+   menu de la fenêtre est caché : sur une page sans cette barre (documentation
+   Doxygen d'un TP, page HTML fournie par un enseignant, liste d'un dossier, erreur
+   du serveur), rien ne permettait de revenir en arrière sans connaître Alt+←.
+   Ces pages reçoivent donc une petite barre posée en bas à gauche : Précédent,
+   Suivant, retour à la dernière page de cours de la fenêtre et Accueil. Elle vit
+   dans une ombre fermée (shadow DOM) pour que la page ne la restyle pas ; son code
+   est dans secours.js. */
+
+const SECOURS = '(' + barreDeSecours.toString() + ')';
+
+function accueil(url) {
+  const chemin = new URL(url).pathname;
+  return chemin === '/' || chemin === '/' + PORTAIL;
+}
+
+function brancherSecours(f) {
+  const page = f.webContents;
+  // Une page d'erreur du serveur peut avoir la barre : ce n'est pas un cours où revenir
+  page.on('did-navigate', (e, url, code) => {
+    f.statutPage = code;
+  });
+  page.on('did-finish-load', async () => {
+    const url = page.getURL();
+    if (!interne(url) || estPdf(url)) return;
+    let aLaCharte;
+    try {
+      aLaCharte = await page.executeJavaScript("!!document.querySelector('.barre .bouton-precedent')");
+    } catch (e) {
+      return;
+    }
+    if (f.isDestroyed() || page.getURL() !== url) return;
+    if (aLaCharte) {
+      if (!accueil(url) && !(f.statutPage >= 400)) f.dernierCours = { url, titre: page.getTitle() };
+      return;
+    }
+    const cours = f.dernierCours;
+    const o = {
+      navigation: t('secours.navigation'),
+      precedent: t('menu.precedent'),
+      suivant: t('menu.suivant'),
+      accueil: t('menu.accueil'),
+      adresseAccueil: origine + '/' + PORTAIL,
+      cours: cours ? cours.url : null,
+      retourCours: t('secours.retourCours'),
+      retourCoursTitre: cours ? t('secours.retourCoursTitre', { titre: cours.titre }) : '',
+    };
+    page.executeJavaScript(SECOURS + '(' + JSON.stringify(o) + ')').catch(() => {});
+  });
 }
 
 /* Comportements de navigateur ----------------------------------------------------- */
@@ -428,6 +481,7 @@ function creer(bornes) {
   });
   brancherLiens(f);
   brancherPage(f);
+  brancherSecours(f);
 
   // Dernière fenêtre : la fermer arrête le serveur, et une génération de quiz avec lui.
   // Les fenêtres annexes de l'application installée (paramètres) ne comptent pas, et

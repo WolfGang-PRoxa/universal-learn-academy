@@ -61,6 +61,7 @@ _outils/app/
 ├── menu.js               menu de l'application
 ├── textes.js             textes du menu, des dialogues et des notifications (français, anglais)
 ├── recherche.html        barre de recherche, et recherche-pont.js, sa passerelle
+├── secours.js           barre de secours des pages sans barre de la charte
 ├── demarrage.html        écran affiché pendant le démarrage du serveur
 └── assets/               icône (icone.svg est la source de icone.ico et icone.png)
 ```
@@ -79,7 +80,7 @@ _outils/app/
 - **Modifier le programme** (`principal.js`, `fenetres.js`, `menu.js`…) : fermer et rouvrir Studies suffit.
 - **Modifier l'amorce, l'icône ou changer de version d'Electron** : augmenter `version` ou `dependancesLocales.electron` dans `package.json`, puis `lancer-app.bat` réinstalle. Un raccourci ne vérifie pas les versions : il faut passer par `lancer-app.bat`.
 - **Nouvelle commande** : l'ajouter à `menu.js`. Dans `demarrage.html` et `recherche.html`, les couleurs reprennent celles de la charte, sans la charger.
-- **Précédent et Suivant** sont dans `_outils/charte/assets/cours.js` (`installerHistorique`), qui reconnaît l'application à son agent utilisateur (`Electron/`).
+- **Précédent et Suivant** sont dans `_outils/charte/assets/cours.js` (`installerHistorique`), qui reconnaît l'application à son agent utilisateur (`Electron/`). Une page sans ces boutons (documentation Doxygen d'un TP, page fournie par un enseignant, liste d'un dossier, texte brut) reçoit à la place la barre de secours de `secours.js`, posée en bas à gauche par `fenetres.js` (`brancherSecours`) : Précédent, Suivant, Revenir au cours (dernière page à la charte de la fenêtre, retrouvée dans l'historique) et Accueil.
 - Après une modification : `node --check` sur les fichiers modifiés, puis ouvrir Studies et faire le tour d'une page de cours, d'un quiz et du suivi.
 - Pour piloter l'application dans un essai automatique : `Studies.exe --inspect=9229 --remote-debugging-port=9333` donne accès au processus principal et aux pages. Node attend la déconnexion de l'inspecteur pour quitter.
 
@@ -89,3 +90,4 @@ _outils/app/
 - 12 novembre 2026 : le programme sert aussi à l'application installable (`app/`). Avec son hôte, la fenêtre s'ouvre selon le réglage « Fenêtre au lancement », le menu gagne « Paramètres de l'application… » (Ctrl+,) et « Rechercher une mise à jour », et la fenêtre des paramètres ne compte pas comme une fenêtre de cours. Sans hôte, aucun changement.
 - **12 novembre 2026** : réorganisation ula. La page de départ est l'accueil (`index.html`, servi dynamiquement : profils, cursus, catalogue) ; menu **Aller** : Accueil, Mes révisions, Mon suivi ; le serveur reçoit la racine des données de l'hôte (`ULA_RACINE`) et refuse de se raccorder au serveur d'un autre dossier ; titres « Universal Learn Academy ».
 - 20 novembre 2026 : l'entrée « Mon suivi » du menu **Aller** n'apparaît que si `_outils/todo/` existe (dépôt ula) : l'outil n'est plus livré avec l'application installée ni publié. Avec l'hôte 2.6.2, les paramètres s'ouvrent par-dessus la page, dans la fenêtre des cours.
+- 7 décembre 2026 : barre de secours sur les pages sans barre de la charte. Depuis la documentation Doxygen du TP 3 de programmation système, on ne pouvait plus revenir en arrière sans connaître Alt+← ou le clic droit dans le vide.

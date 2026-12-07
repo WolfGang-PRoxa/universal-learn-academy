@@ -65,7 +65,7 @@ module.exports = [
     languageOptions: { sourceType: 'script', globals: { ...globals.browser } },
   },
   {
-    files: ['app/src/**/pont.cjs', '_outils/app/recherche-pont.js'],
+    files: ['app/src/**/pont.cjs', '_outils/app/recherche-pont.js', '_outils/app/secours.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
