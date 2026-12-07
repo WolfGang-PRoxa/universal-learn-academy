@@ -7,7 +7,8 @@
    dévoiler : parenthèses, crochets et accolades équilibrés ; en Ruby, autant
    de « end » que de blocs ouverts (def, class, if, while, do…).
    Options : langage (ruby par défaut : coloration, contrôles, exécution
-   quand le serveur local sait lancer ce langage), lignes (hauteur).
+   quand le serveur local sait lancer ce langage ; c-posix pour le C qui
+   emploie fork, sigaction… : WSL sous Windows), lignes (hauteur).
    ========================================================================== */
 (function (A) {
   'use strict';
@@ -18,6 +19,7 @@
   var LANGAGES = {
     ruby: 'Ruby',
     c: 'C',
+    'c-posix': 'C POSIX',
     python: 'Python',
     javascript: 'JavaScript',
     java: 'Java',
@@ -202,15 +204,15 @@
     nom: 'code',
     // Options reconnues (champ « options » d'un atelier), vérifiées par outils/verifier.js
     options: {
-      langage: 'langage du code : ruby (défaut), c, python, javascript, java, sql, bash',
+      langage: 'langage du code : ruby (défaut), c, c-posix, python, javascript, java, sql, bash',
       lignes: "hauteur de l'éditeur, en lignes",
     },
     libelle: 'Code',
     description: 'Programme écrit librement (Ruby, C, Python…), sans comparaison automatique.',
     get aide() {
       return tr(
-        "<p>Écrire le code. <kbd>Tab</kbd> indente, <kbd>Maj</kbd> + <kbd>Tab</kbd> désindente. Quand le serveur local sait exécuter le langage (C, Python, JavaScript), <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> l'exécute.</p>",
-        '<p>Write the code. <kbd>Tab</kbd> indents, <kbd>Shift</kbd> + <kbd>Tab</kbd> unindents. When the local server can run the language (C, Python, JavaScript), <kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs it.</p>',
+        "<p>Écrire le code. <kbd>Tab</kbd> indente, <kbd>Maj</kbd> + <kbd>Tab</kbd> désindente. Quand le serveur local sait exécuter le langage (C, C POSIX, Python, JavaScript), <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> l'exécute.</p>",
+        '<p>Write the code. <kbd>Tab</kbd> indents, <kbd>Shift</kbd> + <kbd>Tab</kbd> unindents. When the local server can run the language (C, POSIX C, Python, JavaScript), <kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs it.</p>',
       );
     },
     sansDessin: true,

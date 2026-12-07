@@ -19,6 +19,10 @@
   function langageDe(o) {
     return (o && o.langage) || 'ruby';
   }
+  // Langue highlight.js : le C POSIX se colore comme du C
+  function hljsDe(langage) {
+    return langage === 'c-posix' ? 'c' : langage;
+  }
 
   function creer(conteneur, ctx) {
     var m = null,
@@ -34,7 +38,7 @@
     if (q.code && q.code.editeur) {
       ed = q.code.editeur(racine, {
         langage: langage,
-        hljs: langage,
+        hljs: hljsDe(langage),
         valeur: '',
         lignes: o.lignes || 10,
         lectureSeule: ctx.lectureSeule,
@@ -71,7 +75,7 @@
     var sortie = el('div', 'code-sortie');
     sortie.hidden = true;
     sortie.setAttribute('aria-live', 'polite');
-    if (['c', 'python', 'javascript'].indexOf(langage) >= 0) {
+    if (['c', 'c-posix', 'python', 'javascript'].indexOf(langage) >= 0) {
       b = N.bouton(
         tr('Exécuter', 'Run'),
         'petit',
@@ -145,7 +149,7 @@
 
   function statique(modele, options) {
     var p = el('pre'),
-      c = el('code', 'language-' + langageDe(options));
+      c = el('code', 'language-' + hljsDe(langageDe(options)));
     c.textContent = modele.code || '';
     p.appendChild(c);
     return p;

@@ -181,6 +181,7 @@ Les contrôles, les écarts, les remarques de Claude et les `attendu` visent des
 | `sequence`     | diagramme de séquence UML                                                     | suite des messages                                                                                                          |
 | `cas`          | diagramme de cas d'utilisation UML                                            | concordance des acteurs, des cas et des liens ; noms appariés sur leurs mots                                                |
 | `texte`        | réponse rédigée                                                               | aucune : solution affichée et correction par Claude                                                                         |
+| `code`         | programme écrit (Ruby, C, C POSIX, Python, JavaScript, SQL, Bash)             | aucune : solution affichée et correction par Claude ; exécution par le serveur local pour C, C POSIX, Python et JavaScript  |
 
 La concordance est un score F1 pondéré sur les « faits » du modèle (une classe, un attribut, une clé, un lien…) ; les noms sont comparés sans casse, accents ni pluriel, et une classe au nom voisin est appariée à celle de la solution. Pour les choix de notation fins, voir `comparer` dans `assets/js/editeurs/`.
 
@@ -317,6 +318,10 @@ Un nom utilisé sans être déclaré devient un cas. Premier placement en colonn
 
 Réponse libre. Options : `lignes`, `placeholder`.
 
+### code
+
+Programme écrit librement. Options : `langage` (`ruby` par défaut, `c`, `c-posix`, `python`, `javascript`, `java`, `sql`, `bash`), `lignes`. Contrôles de forme : parenthèses, crochets et accolades équilibrés, et en Ruby autant de `end` que de blocs. Avec le serveur local, C, C POSIX, Python et JavaScript s'exécutent (bouton « Exécuter », <kbd>Ctrl</kbd> + <kbd>Entrée</kbd>) : `c` compile avec le gcc du PC (MinGW sous Windows : ni `fork` ni `sigaction`), `c-posix` passe par WSL sous Windows, comme dans les quiz (`_outils/quiz/README.md`). Chaque exécution part d'un dossier neuf et dure au plus 7 secondes, fils compris. Pour qu'une fonction demandée par l'énoncé s'exécute, `depart` donne les `#include`, le prototype et un `main` de jeu d'essai, marqué comme tel ; la solution reprend le même `main`.
+
 Dans toutes les syntaxes, une ligne qui commence par `--` est un commentaire, ainsi que ce qui suit `//`.
 
 ## Travail fait sur papier
@@ -386,3 +391,4 @@ La page charge alors `atelier.css` et `atelier.js`, comme un TD.
 - **1.8**, 1er novembre 2026 : option `pert` du graphe (PERT potentiel-étapes : étapes datées, tâches fictives, placement en colonnes, contrôles et comparaison sur les tâches) et option `organigramme` des arbres (WBS, PBS), pour le TD 5 de génie logiciel. Table : une liste se compare avec ou sans espace après la virgule. Chronogramme : grille dense au-delà de 120 cases, pour les Gantt. `disposition` s'applique aussi au dessin de la solution.
 - **1.9**, 8 novembre 2026 : Ruby dans l'éditeur `code` : une définition préfixée (`private def …`, `protected def`, `public def`, `module_function def`) ouvre bien un bloc, et les commentaires `=begin … =end` sont ignorés dans le compte des `end`. Éditeur `classes` : les méthodes opérateurs de Ruby (`<=>(autre)`, `==`, `[]`, `+`) sont acceptées. Pour les TD 3 à 5 de POO.
 - **1.10**, 12 novembre 2026 : réorganisation ula. Le travail enregistré va dans l'espace du profil actif (`<profil>/<cursus>/<cours>/td_results/`), jamais dans `explore/` ; `outils/saisir.js` aussi. `outils/verifier.js` accepte les liens écrits depuis la racine du serveur et lit `ULA_RACINE`.
+- **1.11**, 7 décembre 2026 : langage `c-posix` dans l'éditeur `code` (exécuté dans WSL sous Windows, coloré comme du C), pour les TD 1 et 3 de programmation système ; l'éditeur `code` est documenté.

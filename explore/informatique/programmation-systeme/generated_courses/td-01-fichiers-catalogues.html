@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 1 · Fichiers et catalogues · Programmation système L3</title>
+<meta name="description" content="TD 1 interactif de programmation système : tester si une référence est un catalogue avec stat, retrouver les liens physiques et symboliques d'un fichier, réécrire pwd en remontant l'arborescence, modifier une variable d'un autre processus par /proc ; code C exécuté, solutions proposées cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<link rel="quiz" href="../generated_quizzes/quiz-cours-01-fichiers-catalogues.html" title="Quiz · Fichiers et catalogues">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TD 1 · Fichiers et catalogues</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TD 1 · L3 S5 · interactif</p>
+    <h1>Fichiers et catalogues</h1>
+    <p class="chapeau">On interroge le système de gestion de fichiers d'Unix depuis un programme C : le type d'une référence avec <code>stat</code>, les liens d'un fichier en parcourant des catalogues, le chemin du répertoire de travail en remontant jusqu'à la racine, et enfin la mémoire d'un autre processus, vue comme un fichier sous <code>/proc</code>. Chaque fonction s'écrit et s'exécute dans la page.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/TD1.pdf">TD1.pdf</a> · 3 pages, 4 exercices</dd></div>
+      <div><dt>Part de Claude</dt><dd>Les énoncés sont ceux de l'enseignant. Les jeux d'essai, les indices, les compléments et les solutions proposées sont de Claude : il n'y a pas de corrigé de l'enseignant. Chaque solution a été compilée et exécutée sous Linux.</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-01-fichiers-catalogues.html">Cours 1 · Fichiers et catalogues</a> ; pour l'exercice 4, <a href="cours-04-processus.html#sigstop-et-sigcont">SIGSTOP et SIGCONT</a> (cours 4)</dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Lire le type d'une référence dans le champ <code>st_mode</code> d'une structure <code>stat</code>.</li>
+        <li>Parcourir une arborescence de catalogues avec <code>opendir</code> et <code>readdir</code>.</li>
+        <li>Distinguer un lien physique d'un lien symbolique : même i-nœud, <code>stat</code> ou <code>lstat</code>.</li>
+        <li>Reconstruire un chemin absolu à partir des numéros d'i-nœud et de disque.</li>
+        <li>Agir sur un autre processus par <code>/proc</code>, puis le réactiver.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-01-fichiers-catalogues.html#la-structure-stat">La structure <code>stat</code></a> et <a href="cours-01-fichiers-catalogues.html#le-type-et-les-droits-st-mode">le champ <code>st_mode</code></a></li>
+        <li><a href="cours-01-fichiers-catalogues.html#lire-un-catalogue-opendir-et-readdir">Lire un catalogue : <code>opendir</code> et <code>readdir</code></a></li>
+        <li><a href="cours-01-fichiers-catalogues.html#liens-physiques-et-liens-symboliques">Liens physiques et liens symboliques</a></li>
+        <li><a href="cours-01-fichiers-catalogues.html#l-unite-logique">L'unité logique</a> et <a href="cours-01-fichiers-catalogues.html#les-catalogues-d-unix">les catalogues d'Unix</a></li>
+        <li><a href="cours-04-processus.html#sigstop-et-sigcont">SIGSTOP et SIGCONT</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Chaque exercice a un éditeur de C. Il contient déjà les <code>#include</code>, le prototype à compléter (« À écrire ») et un <code>main</code> de jeu d'essai, ajouté pour que la fonction s'exécute : on écrit la fonction, puis <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> ou « Exécuter ».</li>
+      <li>Le code s'exécute avec le serveur local (<code>lancer.bat</code>) ou dans l'application : dans WSL sous Windows (gcc doit y être installé), directement sous Linux. Chaque exécution dure au plus 7 secondes.</li>
+      <li>« Vérifier » contrôle la forme (parenthèses, accolades), « Claude » répond aux questions et corrige. La solution proposée reste cachée tant qu'on ne la demande pas : fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul, dans <code>td_results/</code>.</li>
+      <li>Deux coquilles de l'énoncé sont corrigées : « un d'un lien symbolique » devient « ou d'un lien symbolique » (exercice 2), « à son père » devient « a son père » (exercice 3). Les autres écarts sont signalés sur place.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Exercice 1 · Tester si une référence est un catalogue <span class="ref">TD, p. 1</span></h2>
+    <p>Le type d'un fichier (régulier, catalogue, lien, socket…) est codé dans quelques bits de son i-nœud. On le lit avec <code>stat</code>, puis on l'isole avec un masque.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Exercice 1 <span>La fonction catalogue</span></p>
+      <p>Écrire une fonction C de prototype</p>
+      <pre><code class="language-c">int catalogue(char *);</code></pre>
+      <p>permettant de tester si la référence donnée en paramètre correspond à un catalogue (valeur de retour 1) ou non (valeur de retour 0).</p>
+      <p>Rappel : le type d'une référence peut se trouver dans le champ <code>st.mode</code> <span class="badge a-verifier">À vérifier</span> d'une structure <code>stat</code>.</p>
+      <p>Remarque : <code>&lt;sys/stat.h&gt;</code> contient des définitions de masque pour faciliter la manipulation des champs de la structure <code>stat</code> tels que :</p>
+      <ul>
+        <li>un masque pour obtenir la valeur du type de la référence :</li>
+      </ul>
+      <div class="tableau mono compact">
+        <table>
+          <caption>Masque du type</caption>
+          <thead><tr><th>Masque binaire</th><th>Masque Hexa</th><th>Nom</th></tr></thead>
+          <tbody><tr><td>11110000000000000000 <span class="badge a-verifier">À vérifier</span></td><td>0xF000</td><td>S_IFMT</td></tr></tbody>
+        </table>
+      </div>
+      <ul>
+        <li>des masques pour tester la valeur du type de la référence :</li>
+      </ul>
+      <div class="tableau mono compact">
+        <table>
+          <caption>Valeurs du type</caption>
+          <thead><tr><th>Type</th><th>Masque binaire</th><th>Masque Hexa</th><th>Nom</th></tr></thead>
+          <tbody>
+            <tr><td>régulier</td><td>1000000000000000</td><td>0x8000</td><td>S_IFREG</td></tr>
+            <tr><td>lien</td><td>1010000000000000</td><td>0xa000</td><td>S_IFLNK</td></tr>
+            <tr><td>catalogue</td><td>0100000000000000</td><td>0x4000</td><td>S_IFDIR</td></tr>
+            <tr><td>socket</td><td>1100000000000000</td><td>0xc000</td><td>S_IFSOCK</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bloc note">
+      <p class="bloc-titre">Deux écarts dans l'énoncé <span>À vérifier</span></p>
+      <ul>
+        <li>Le champ s'appelle <code>st_mode</code> (avec un tiret bas) dans <code>&lt;sys/stat.h&gt;</code> : <code>st.mode</code> ne compile pas.</li>
+        <li>0xF000 s'écrit sur 16 bits <code>1111000000000000</code> : le masque binaire de <code>S_IFMT</code> a quatre zéros de trop. Les autres lignes sont justes.</li>
+      </ul>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Revoir <a href="cours-01-fichiers-catalogues.html#le-type-et-les-droits-st-mode">Le type et les droits : st_mode</a>. On garde les bits du type avec <code>&amp; S_IFMT</code>, puis on compare à <code>S_IFDIR</code>. Que renvoyer si <code>stat</code> échoue ?</p>
+    </details>
+
+    <div class="atelier" id="td1-ex1-catalogue" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Exercice 1. La fonction catalogue",
+        "consigne": "<p>Écrire <code>catalogue</code>. Le jeu d'essai l'appelle sur <code>.</code>, <code>/</code>, <code>/etc/passwd</code>, <code>/dev/null</code>, <code>/tmp</code> et une référence inexistante : on attend 1, 1, 0, 0, 1, 0.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 22
+        },
+        "depart": "#include <stdio.h>\n#include <sys/stat.h>\n\nint catalogue(char *reference)\n{\n    /* À écrire */\n    return 0;\n}\n\n/* Jeu d'essai */\nint main(void)\n{\n    char *references[] = { \".\", \"/\", \"/etc/passwd\", \"/dev/null\", \"/tmp\", \"inexistant\" };\n    int nb = sizeof references / sizeof references[0];\n\n    for (int i = 0; i < nb; i++)\n        printf(\"%-12s -> %d\\n\", references[i], catalogue(references[i]));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <sys/stat.h>\n\nint catalogue(char *reference)\n{\n    struct stat st;\n\n    if (stat(reference, &st) == -1)\n        return 0; /* référence inexistante : ce n'est pas un catalogue */\n    return (st.st_mode & S_IFMT) == S_IFDIR;\n}\n\n/* Jeu d'essai */\nint main(void)\n{\n    char *references[] = { \".\", \"/\", \"/etc/passwd\", \"/dev/null\", \"/tmp\", \"inexistant\" };\n    int nb = sizeof references / sizeof references[0];\n\n    for (int i = 0; i < nb; i++)\n        printf(\"%-12s -> %d\\n\", references[i], catalogue(references[i]));\n    return 0;\n}\n",
+        "explication": "<p>On isole les bits du type avec <code>S_IFMT</code> avant de comparer : un simple <code>st_mode &amp; S_IFDIR</code> serait vrai aussi pour une socket (0xc000 contient 0x4000). <code>S_ISDIR(st.st_mode)</code> fait la même chose. Si <code>stat</code> échoue (référence inexistante, droits), la référence n'est pas un catalogue : on renvoie 0.</p><p><code>stat</code> suit les liens : un lien symbolique vers un catalogue est compté comme un catalogue. Avec <code>lstat</code>, il serait vu comme un lien. L'énoncé ne tranche pas ; les deux se défendent si on le dit.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Exercice 2 · Les liens d'un fichier <span class="ref">TD, p. 2</span></h2>
+    <p>Un même fichier peut avoir plusieurs noms : des liens physiques, qui partagent son i-nœud, et des liens symboliques, qui sont des fichiers à part contenant son chemin. Pour les trouver, on parcourt toute une arborescence.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Exercice 2 <span>La fonction liens</span></p>
+      <p>Écrire une fonction de prototype</p>
+      <pre><code class="language-c">int liens(char *reference, char *catalogue);</code></pre>
+      <p>affichant tous les liens du fichier <code>reference</code> dans l'arborescence des catalogues (ou répertoires sous Unix) de racine <code>catalogue</code>. Pour un lien donné, on précisera dans l'affichage s'il s'agit d'un lien physique ou d'un lien symbolique.</p>
+      <p>Dans un catalogue,</p>
+      <ul>
+        <li>un lien physique a le même n° d'i-nœud que la référence ;</li>
+        <li>un lien symbolique est une entrée indépendante (n° d'i-nœud différent).</li>
+      </ul>
+      <p>Remarque : appliquée à une référence de lien symbolique, la primitive <code>stat</code> recherche les caractéristiques du fichier désigné par le contenu du lien et non celle du lien. La primitive <code>lstat</code> permet d'obtenir les informations relatives au lien lui-même.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Une fonction récursive qui parcourt un catalogue avec <code>readdir</code>, en sautant <code>.</code> et <code>..</code>. Pour chaque entrée, <code>lstat</code> dit si c'est un lien symbolique (on regarde alors où il mène avec <code>stat</code>) ou un catalogue (on y descend). Comparer aussi <code>st_dev</code> : deux fichiers de deux disques différents peuvent avoir le même numéro d'i-nœud.</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Le jeu d'essai</span></p>
+      <p>Le <code>main</code> crée sous <code>/tmp</code> un catalogue <code>arbre</code> qui contient <code>f.txt</code>, deux liens physiques vers lui (<code>sous/dur</code> et <code>sous/profond/dur2</code>), un lien symbolique vers lui (<code>sous/sym</code>) et un lien symbolique vers un autre fichier (<code>sym-autre</code>), puis appelle <code>liens("arbre/f.txt", "arbre")</code>. Le fichier lui-même est l'un de ses liens physiques : il doit aussi apparaître.</p>
+    </div>
+
+    <div class="atelier" id="td1-ex2-liens" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Exercice 2. La fonction liens",
+        "consigne": "<p>Écrire <code>liens</code> (et une fonction de parcours récursive si besoin). Attendu : <code>arbre/f.txt</code>, <code>arbre/sous/dur</code> et <code>arbre/sous/profond/dur2</code> en liens physiques, <code>arbre/sous/sym</code> en lien symbolique, dans l'ordre de <code>readdir</code>.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <dirent.h>\n#include <sys/stat.h>\n\nint liens(char *reference, char *catalogue)\n{\n    /* À écrire */\n    return 0;\n}\n\n/* Jeu d'essai : une petite arborescence dans /tmp */\nint main(void)\n{\n    char racine[] = \"/tmp/td1-liens-XXXXXX\";\n\n    if (mkdtemp(racine) == NULL || chdir(racine) == -1) {\n        perror(\"mkdtemp\");\n        return 1;\n    }\n    mkdir(\"arbre\", 0755);\n    mkdir(\"arbre/sous\", 0755);\n    mkdir(\"arbre/sous/profond\", 0755);\n    fclose(fopen(\"arbre/f.txt\", \"w\"));\n    fclose(fopen(\"arbre/autre.txt\", \"w\"));\n    link(\"arbre/f.txt\", \"arbre/sous/dur\");             /* lien physique */\n    link(\"arbre/f.txt\", \"arbre/sous/profond/dur2\");    /* lien physique */\n    symlink(\"../f.txt\", \"arbre/sous/sym\");             /* lien symbolique */\n    symlink(\"autre.txt\", \"arbre/sym-autre\");           /* désigne un autre fichier */\n\n    printf(\"Liens de arbre/f.txt dans arbre :\\n\");\n    liens(\"arbre/f.txt\", \"arbre\");\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <dirent.h>\n#include <sys/stat.h>\n\n/* Parcourt le catalogue « chemin » et ses sous-catalogues */\nstatic void parcourir(char *chemin, struct stat *ref)\n{\n    DIR *d = opendir(chemin);\n    struct dirent *e;\n\n    if (d == NULL) {\n        perror(chemin);\n        return;\n    }\n    while ((e = readdir(d)) != NULL) {\n        char entree[4096];\n        struct stat st, cible;\n\n        if (strcmp(e->d_name, \".\") == 0 || strcmp(e->d_name, \"..\") == 0)\n            continue;\n        snprintf(entree, sizeof entree, \"%s/%s\", chemin, e->d_name);\n        if (lstat(entree, &st) == -1)\n            continue;\n        if (S_ISLNK(st.st_mode)) {\n            /* stat suit le lien : désigne-t-il le fichier de référence ? */\n            if (stat(entree, &cible) == 0\n                && cible.st_ino == ref->st_ino && cible.st_dev == ref->st_dev)\n                printf(\"%s : lien symbolique\\n\", entree);\n        } else if (st.st_ino == ref->st_ino && st.st_dev == ref->st_dev) {\n            printf(\"%s : lien physique\\n\", entree);\n        }\n        if (S_ISDIR(st.st_mode))\n            parcourir(entree, ref);\n    }\n    closedir(d);\n}\n\nint liens(char *reference, char *catalogue)\n{\n    struct stat ref;\n\n    if (stat(reference, &ref) == -1) {\n        perror(reference);\n        return -1;\n    }\n    parcourir(catalogue, &ref);\n    return 0;\n}\n\n/* Jeu d'essai : une petite arborescence dans /tmp */\nint main(void)\n{\n    char racine[] = \"/tmp/td1-liens-XXXXXX\";\n\n    if (mkdtemp(racine) == NULL || chdir(racine) == -1) {\n        perror(\"mkdtemp\");\n        return 1;\n    }\n    mkdir(\"arbre\", 0755);\n    mkdir(\"arbre/sous\", 0755);\n    mkdir(\"arbre/sous/profond\", 0755);\n    fclose(fopen(\"arbre/f.txt\", \"w\"));\n    fclose(fopen(\"arbre/autre.txt\", \"w\"));\n    link(\"arbre/f.txt\", \"arbre/sous/dur\");             /* lien physique */\n    link(\"arbre/f.txt\", \"arbre/sous/profond/dur2\");    /* lien physique */\n    symlink(\"../f.txt\", \"arbre/sous/sym\");             /* lien symbolique */\n    symlink(\"autre.txt\", \"arbre/sym-autre\");           /* désigne un autre fichier */\n\n    printf(\"Liens de arbre/f.txt dans arbre :\\n\");\n    liens(\"arbre/f.txt\", \"arbre\");\n    return 0;\n}\n",
+        "explication": "<p>Le couple (<code>st_dev</code>, <code>st_ino</code>) de la référence est lu une fois avec <code>stat</code>. Chaque entrée est examinée avec <code>lstat</code> : si c'est un lien symbolique, <code>stat</code> dit où il mène ; sinon, elle est un lien physique si elle a le même couple. On descend dans les sous-catalogues vus par <code>lstat</code>, donc jamais à travers un lien symbolique : pas de boucle infinie.</p><p>Erreurs fréquentes : oublier de sauter <code>.</code> et <code>..</code> (récursion sans fin), appeler <code>stat</code> sur <code>e-&gt;d_name</code> sans le préfixer du catalogue, comparer le seul <code>st_ino</code>, oublier <code>closedir</code>.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Exercice 3 · Réécrire pwd <span class="ref">TD, p. 2</span></h2>
+    <p>Un processus ne connaît pas le nom de son répertoire de travail : il ne connaît que son i-nœud. Pour retrouver le chemin, on remonte de père en père en cherchant à chaque étape sous quel nom le fils est rangé.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Exercice 3 <span>La commande pwd</span></p>
+      <p>Ré-écrire la fonction <code>pwd</code>, c'est-à-dire une commande permettant de reconstruire la référence absolue du répertoire de travail par remontée de l'arborescence des catalogues jusqu'à la racine absolue.</p>
+      <p>Remarques :</p>
+      <ul>
+        <li>le SGF peut être constitué d'une arborescence de disques logiques ;</li>
+        <li>la racine absolue est son propre père ;</li>
+        <li>tout nœud a un père :
+          <ul>
+            <li>s'il est dans le même disque logique, il y a correspondance entre les numéros d'i-nœud
+              <ul>
+                <li>dans le catalogue fils (référence <code>".."</code>),</li>
+                <li>dans le catalogue père (nom de la référence) ;</li>
+              </ul>
+            </li>
+            <li>s'il n'est pas dans le même disque logique, c'est-à-dire si la racine du disque logique (nœud fils) a son père dans un autre disque logique, alors il n'y a pas correspondance entre les numéros d'i-nœud. Toutefois l'entrée dans le catalogue père désignera bien le numéro de disque du fils (champ <code>st_dev</code> d'une structure <code>stat</code>).</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Une boucle : <code>stat(".")</code> et <code>stat("..")</code> ; s'ils sont identiques (même <code>st_dev</code>, même <code>st_ino</code>), on est à la racine. Sinon, on cherche dans <code>..</code> l'entrée dont le <code>lstat("../nom")</code> donne le même couple que <code>.</code>, on ajoute <code>/nom</code> devant le chemin, et on fait <code>chdir("..")</code>. Pourquoi <code>lstat</code> sur <code>../nom</code> plutôt que le <code>d_ino</code> de <code>readdir</code> ?</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Le jeu d'essai</span></p>
+      <p>Le prototype n'est pas imposé : ici, <code>pwd</code> écrit le chemin dans un tableau et revient à la fin dans le répertoire de départ. Le <code>main</code> compare son résultat à <code>getcwd</code> depuis le répertoire de lancement, depuis un catalogue de <code>/tmp</code>, depuis <code>/proc/sys</code> (<code>/proc</code> est un autre disque logique : c'est le cas de la dernière remarque) et depuis <code>/</code>.</p>
+    </div>
+
+    <div class="atelier" id="td1-ex3-pwd" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Exercice 3. La commande pwd",
+        "consigne": "<p>Écrire <code>pwd</code>. Pour chaque essai, la ligne <code>pwd</code> doit être identique à la ligne <code>getcwd</code>.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <dirent.h>\n#include <sys/stat.h>\n\n/* Reconstruit dans « chemin » la référence absolue du répertoire de travail ;\n   renvoie 0, ou -1 en cas d'échec */\nint pwd(char *chemin, size_t taille)\n{\n    /* À écrire */\n    return -1;\n}\n\n/* Jeu d'essai : le répertoire de lancement, puis un catalogue de /tmp */\nstatic void essayer(void)\n{\n    char a[4096], b[4096];\n    if (pwd(a, sizeof a) == -1)\n        printf(\"pwd : échec\\n\");\n    else\n        printf(\"pwd    : %s\\n\", a);\n    printf(\"getcwd : %s\\n\\n\", getcwd(b, sizeof b));\n}\n\nint main(void)\n{\n    char racine[] = \"/tmp/td1-pwd-XXXXXX\";\n    char profond[4096];\n\n    essayer();\n    if (mkdtemp(racine) == NULL)\n        return 1;\n    snprintf(profond, sizeof profond, \"%s/a\", racine);\n    mkdir(profond, 0755);\n    strcat(profond, \"/b\");\n    mkdir(profond, 0755);\n    chdir(profond);\n    essayer();\n    chdir(\"/proc/sys\"); /* /proc est un autre disque logique */\n    essayer();\n    chdir(\"/\");\n    essayer();\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <dirent.h>\n#include <sys/stat.h>\n\n/* Reconstruit dans « chemin » la référence absolue du répertoire de travail */\nint pwd(char *chemin, size_t taille)\n{\n    char resultat[4096] = \"\";\n    struct stat courant, pere;\n\n    for (;;) {\n        if (stat(\".\", &courant) == -1 || stat(\"..\", &pere) == -1)\n            return -1;\n        /* la racine absolue est son propre père */\n        if (courant.st_ino == pere.st_ino && courant.st_dev == pere.st_dev)\n            break;\n        DIR *d = opendir(\"..\");\n        struct dirent *e;\n        int trouve = 0;\n        if (d == NULL)\n            return -1;\n        while ((e = readdir(d)) != NULL) {\n            char entree[4096];\n            struct stat st;\n            if (strcmp(e->d_name, \".\") == 0 || strcmp(e->d_name, \"..\") == 0)\n                continue;\n            snprintf(entree, sizeof entree, \"../%s\", e->d_name);\n            /* même numéro de disque et même i-nœud : c'est le nom du fils,\n               y compris quand le fils est la racine d'un autre disque logique */\n            if (lstat(entree, &st) == 0\n                && st.st_ino == courant.st_ino && st.st_dev == courant.st_dev) {\n                char tmp[8192];\n                snprintf(tmp, sizeof tmp, \"/%s%s\", e->d_name, resultat);\n                strcpy(resultat, tmp);\n                trouve = 1;\n                break;\n            }\n        }\n        closedir(d);\n        if (!trouve || chdir(\"..\") == -1)\n            return -1;\n    }\n    if (resultat[0] == '\\0')\n        strcpy(resultat, \"/\");\n    if (strlen(resultat) >= taille)\n        return -1;\n    strcpy(chemin, resultat);\n    return chdir(chemin); /* on revient dans le répertoire de départ */\n}\n\n/* Jeu d'essai : le répertoire de lancement, puis un catalogue de /tmp */\nstatic void essayer(void)\n{\n    char a[4096], b[4096];\n    if (pwd(a, sizeof a) == -1)\n        printf(\"pwd : échec\\n\");\n    else\n        printf(\"pwd    : %s\\n\", a);\n    printf(\"getcwd : %s\\n\\n\", getcwd(b, sizeof b));\n}\n\nint main(void)\n{\n    char racine[] = \"/tmp/td1-pwd-XXXXXX\";\n    char profond[4096];\n\n    essayer();\n    if (mkdtemp(racine) == NULL)\n        return 1;\n    snprintf(profond, sizeof profond, \"%s/a\", racine);\n    mkdir(profond, 0755);\n    strcat(profond, \"/b\");\n    mkdir(profond, 0755);\n    chdir(profond);\n    essayer();\n    chdir(\"/proc/sys\"); /* /proc est un autre disque logique */\n    essayer();\n    chdir(\"/\");\n    essayer();\n    return 0;\n}\n",
+        "explication": "<p>À chaque tour, on compare <code>.</code> et <code>..</code> : identiques, on est à la racine. Sinon, on cherche dans <code>..</code> le nom dont <code>lstat(\"../nom\")</code> donne le couple (<code>st_dev</code>, <code>st_ino</code>) de <code>.</code>, on l'ajoute devant le chemin et on remonte avec <code>chdir(\"..\")</code>. Le <code>d_ino</code> de <code>readdir</code> ne suffit pas à la frontière d'un disque logique : l'entrée du père y porte l'i-nœud du catalogue caché par le montage. <code>lstat</code> sur le nom donne celui de la racine montée, avec son <code>st_dev</code> : c'est la remarque de l'énoncé.</p><p>La fonction change le répertoire de travail en remontant : elle y revient à la fin (<code>chdir(chemin)</code>). Cas particulier : à la racine, le chemin est <code>/</code>, pas une chaîne vide.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Exercice 4 · Modifier la variable d'un autre processus <span class="ref">TD, p. 3</span></h2>
+    <p>Sous <code>/proc</code>, chaque processus a un catalogue, et sa mémoire y est un fichier : <code>/proc/&lt;pid&gt;/mem</code>. Y écrire à la bonne position, c'est modifier une variable du processus.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Exercice 4 <span>Réactiver un processus arrêté</span></p>
+      <p>Soit le programme suivant</p>
+      <pre data-fichier="programme.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;unistd.h&gt;
+
+int
+main()
+{
+      int n = 1000 ;
+
+      printf( "Processus %ld : adresse de n = %lu valeur de n = %d\n" ,
+              getpid() , &amp;n , n ) ;
+      kill( getpid() , SIGSTOP );
+      printf( "Processus %ld : adresse de n = %lu valeur de n = %d\n" ,
+              getpid() , &amp;n , n ) ;
+      exit(0);
+}</code></pre>
+      <p>Créez un deuxième programme qui modifie la valeur de <code>n</code> et réactive le programme ci-dessus.</p>
+      <p>Remarque : le catalogue <code>/proc</code> contient les références des processus, donc une référence de la forme <code>/proc/&lt;numero de pid&gt;</code> peut être vu comme un fichier (VFS de Unix).</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Le programme affiche son pid et l'adresse de <code>n</code> avant de s'arrêter. Le deuxième programme ouvre <code>/proc/&lt;pid&gt;/mem</code> en écriture, se place à l'adresse de <code>n</code> (<code>lseek</code>, ou <code>pwrite</code> directement), écrit un <code>int</code>, puis réveille le processus : quel signal ? Revoir <a href="cours-04-processus.html#sigstop-et-sigcont">SIGSTOP et SIGCONT</a>.</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Pourquoi un jeu d'essai qui lance les deux programmes</span></p>
+      <p>Linux n'accorde l'écriture dans <code>/proc/&lt;pid&gt;/mem</code> qu'à un processus qui a le droit de tracer la cible. Sous Ubuntu, le réglage par défaut (<code>ptrace_scope</code> à 1) le réserve aux ascendants de la cible, ou à <code>root</code> : lancés depuis deux terminaux, les deux programmes échouent alors avec « Permission denied ». <span class="badge a-verifier">À vérifier</span> dans WSL : <code>cat /proc/sys/kernel/yama/ptrace_scope</code>. Le jeu d'essai lance donc le programme de l'énoncé dans un fils, lit dans sa sortie le pid et l'adresse, comme on les lirait à l'écran, et appelle la fonction <code>modifier</code> que l'on écrit. Elle est ce que ferait le <code>main</code> du deuxième programme avec ses arguments.</p>
+      <p>Le programme de l'énoncé est repris tel quel. Ses deux formats sont approximatifs (<code>%ld</code> pour un <code>pid_t</code>, <code>%lu</code> pour une adresse), sans effet sur un PC 64 bits : le jeu d'essai fait taire l'avertissement de gcc à leur sujet.</p>
+    </div>
+
+    <div class="atelier" id="td1-ex4-proc" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Exercice 4. Le deuxième programme",
+        "consigne": "<p>Écrire <code>modifier</code> : elle reçoit le pid et l'adresse de <code>n</code> lus dans la sortie du programme, et la nouvelle valeur (2026). Attendu : la deuxième ligne du programme affiche <code>valeur de n = 2026</code>.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 24
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <fcntl.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\n/* Le deuxième programme : modifie n dans le processus pid, puis le réactive */\nint modifier(pid_t pid, unsigned long adresse, int valeur)\n{\n    /* À écrire */\n    return -1;\n}\n\n/* ---- Jeu d'essai : rien à modifier en dessous ---- */\n\n/* Le programme de l'énoncé, tel quel (formats approximatifs : avertissement coupé) */\n#pragma GCC diagnostic ignored \"-Wformat\"\nstatic int programme_donne(void)\n{\n    int n = 1000 ;\n\n    printf( \"Processus %ld : adresse de n = %lu valeur de n = %d\\n\" ,\n            getpid() , &n , n ) ;\n    kill( getpid() , SIGSTOP );\n    printf( \"Processus %ld : adresse de n = %lu valeur de n = %d\\n\" ,\n            getpid() , &n , n ) ;\n    exit(0);\n}\n#pragma GCC diagnostic warning \"-Wformat\"\n\nint main(void)\n{\n    int tube[2];\n    pid_t pid;\n    FILE *sortie;\n    char ligne[256];\n    long lu_pid;\n    unsigned long adresse;\n    int n, statut;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    pipe(tube);\n    pid = fork();\n    if (pid == 0) { /* le programme donné, sa sortie dans le tube */\n        close(tube[0]);\n        dup2(tube[1], STDOUT_FILENO);\n        setvbuf(stdout, NULL, _IOLBF, 0);\n        programme_donne();\n    }\n    close(tube[1]);\n    sortie = fdopen(tube[0], \"r\");\n    /* on lit le pid et l'adresse affichés, comme on les lirait à l'écran */\n    if (fgets(ligne, sizeof ligne, sortie) == NULL\n        || sscanf(ligne, \"Processus %ld : adresse de n = %lu valeur de n = %d\",\n                  &lu_pid, &adresse, &n) != 3)\n        return 1;\n    printf(\"%s\", ligne);\n    waitpid(pid, &statut, WUNTRACED); /* attendre qu'il soit arrêté */\n    printf(\"Arrêté ; modifier(%ld, %lu, 2026)\\n\", lu_pid, adresse);\n    if (modifier((pid_t)lu_pid, adresse, 2026) == -1)\n        kill(pid, SIGKILL);\n    while (fgets(ligne, sizeof ligne, sortie) != NULL)\n        printf(\"%s\", ligne);\n    waitpid(pid, &statut, 0);\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <fcntl.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\n/* Le deuxième programme : modifie n dans le processus pid, puis le réactive */\nint modifier(pid_t pid, unsigned long adresse, int valeur)\n{\n    char ref[64];\n    int fd;\n\n    snprintf(ref, sizeof ref, \"/proc/%d/mem\", (int)pid);\n    fd = open(ref, O_RDWR);\n    if (fd == -1) {\n        perror(ref);\n        return -1;\n    }\n    if (pwrite(fd, &valeur, sizeof valeur, (off_t)adresse) != sizeof valeur) {\n        perror(\"pwrite\");\n        close(fd);\n        return -1;\n    }\n    close(fd);\n    return kill(pid, SIGCONT);\n}\n\n/* ---- Jeu d'essai : rien à modifier en dessous ---- */\n\n/* Le programme de l'énoncé, tel quel (formats approximatifs : avertissement coupé) */\n#pragma GCC diagnostic ignored \"-Wformat\"\nstatic int programme_donne(void)\n{\n    int n = 1000 ;\n\n    printf( \"Processus %ld : adresse de n = %lu valeur de n = %d\\n\" ,\n            getpid() , &n , n ) ;\n    kill( getpid() , SIGSTOP );\n    printf( \"Processus %ld : adresse de n = %lu valeur de n = %d\\n\" ,\n            getpid() , &n , n ) ;\n    exit(0);\n}\n#pragma GCC diagnostic warning \"-Wformat\"\n\nint main(void)\n{\n    int tube[2];\n    pid_t pid;\n    FILE *sortie;\n    char ligne[256];\n    long lu_pid;\n    unsigned long adresse;\n    int n, statut;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    pipe(tube);\n    pid = fork();\n    if (pid == 0) { /* le programme donné, sa sortie dans le tube */\n        close(tube[0]);\n        dup2(tube[1], STDOUT_FILENO);\n        setvbuf(stdout, NULL, _IOLBF, 0);\n        programme_donne();\n    }\n    close(tube[1]);\n    sortie = fdopen(tube[0], \"r\");\n    /* on lit le pid et l'adresse affichés, comme on les lirait à l'écran */\n    if (fgets(ligne, sizeof ligne, sortie) == NULL\n        || sscanf(ligne, \"Processus %ld : adresse de n = %lu valeur de n = %d\",\n                  &lu_pid, &adresse, &n) != 3)\n        return 1;\n    printf(\"%s\", ligne);\n    waitpid(pid, &statut, WUNTRACED); /* attendre qu'il soit arrêté */\n    printf(\"Arrêté ; modifier(%ld, %lu, 2026)\\n\", lu_pid, adresse);\n    if (modifier((pid_t)lu_pid, adresse, 2026) == -1)\n        kill(pid, SIGKILL);\n    while (fgets(ligne, sizeof ligne, sortie) != NULL)\n        printf(\"%s\", ligne);\n    waitpid(pid, &statut, 0);\n    return 0;\n}\n",
+        "explication": "<p>Le fichier <code>/proc/&lt;pid&gt;/mem</code> est la mémoire du processus : la position dans le fichier est l'adresse virtuelle. On l'ouvre en lecture-écriture, on écrit <code>sizeof(int)</code> octets à l'adresse de <code>n</code> (<code>pwrite</code>, ou <code>lseek</code> puis <code>write</code>), on ferme, puis <code>kill(pid, SIGCONT)</code> réveille le processus, qui affiche la nouvelle valeur.</p><p>En deux programmes séparés, le <code>main</code> du deuxième lit le pid et l'adresse dans <code>argv</code> (<code>strtol</code>, <code>strtoul</code>) et appelle la même fonction. Il faut alors les droits de tracer la cible : <code>sudo</code>, ou <code>echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope</code> le temps du TD. Écrire avant que le processus soit arrêté ne change rien au principe, mais un <code>SIGCONT</code> envoyé trop tôt serait perdu et le processus resterait arrêté : on attend qu'il le soit.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">À retenir <span>Les méthodes de ce TD</span></p>
+      <ul>
+        <li>Le type d'une référence : <code>(st.st_mode &amp; S_IFMT) == S_IFDIR</code>, ou la macro <code>S_ISDIR(st.st_mode)</code>.</li>
+        <li><code>stat</code> suit les liens symboliques, <code>lstat</code> décrit le lien lui-même : pour parcourir une arborescence sans boucler, on teste les entrées avec <code>lstat</code>.</li>
+        <li>Deux noms désignent le même fichier quand ils ont le même couple (<code>st_dev</code>, <code>st_ino</code>) : le numéro d'i-nœud seul ne suffit pas d'un disque logique à l'autre.</li>
+        <li>Un parcours de catalogue saute toujours <code>.</code> et <code>..</code>, et referme ce qu'il ouvre (<code>closedir</code>).</li>
+        <li>La racine absolue est le seul catalogue qui est son propre père : c'est la condition d'arrêt de la remontée.</li>
+        <li>Sous <code>/proc/&lt;pid&gt;/</code>, un processus se lit comme un ensemble de fichiers ; <code>mem</code> est sa mémoire, adressée par ses adresses virtuelles.</li>
+        <li>Un processus arrêté par <code>SIGSTOP</code> ne repart qu'avec <code>SIGCONT</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Pourquoi <code>(st.st_mode &amp; S_IFREG) != 0</code> ne suffit-il pas à reconnaître un fichier régulier ?</summary>
+        <div><p>Parce que les types ne sont pas des bits séparés : 0x8000 est aussi présent dans un lien (0xa000) et une socket (0xc000). Il faut isoler le type avec <code>S_IFMT</code>, puis le comparer.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Un fichier a 3 liens physiques. Combien d'i-nœuds ?</summary>
+        <div><p>Un seul : les trois noms sont trois entrées de catalogue qui portent le même numéro d'i-nœud. Son compteur de liens (<code>st_nlink</code>) vaut 3.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que renvoie <code>stat</code> sur un lien symbolique dont la cible a été supprimée ?</summary>
+        <div><p>−1 (<code>ENOENT</code>) : <code>stat</code> suit le lien et ne trouve rien. <code>lstat</code>, lui, réussit et décrit le lien.</p></div>
+      </details>
+      <details class="carte">
+        <summary>À quoi reconnaît-on la racine absolue en remontant l'arborescence ?</summary>
+        <div><p><code>.</code> et <code>..</code> y ont le même numéro de disque et le même numéro d'i-nœud : elle est son propre père.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi le <code>d_ino</code> d'une entrée de <code>readdir</code> peut-il tromper <code>pwd</code> ?</summary>
+        <div><p>Sur un point de montage, l'entrée du catalogue père porte l'i-nœud du catalogue caché par le montage, pas celui de la racine du disque monté. <code>lstat</code> sur le nom traverse le montage et donne le bon couple (<code>st_dev</code>, <code>st_ino</code>).</p></div>
+      </details>
+      <details class="carte">
+        <summary>Après <code>kill(getpid(), SIGSTOP)</code>, que faut-il pour que le processus continue ?</summary>
+        <div><p>Qu'un autre processus lui envoie <code>SIGCONT</code> (ou <code>kill -CONT &lt;pid&gt;</code> depuis un terminal). SIGSTOP ne peut être ni capté ni ignoré.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="cours-01-fichiers-catalogues.html"><small>← Cours 1</small>Fichiers et catalogues</a>
+    <a class="suivant" href="td-02-verrous.html"><small>TD 2 →</small>Verrous</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>

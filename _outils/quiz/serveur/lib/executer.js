@@ -190,8 +190,10 @@ function lancerProgramme(cmd, args, cwd, entree) {
     p.on('error', (e) => {
       erreur += e.message;
     });
-    p.on('close', (code) => {
+    p.on('close', (code, signal) => {
       fini = true;
+      // Tué par un signal (sous Linux, sans shell) : code 128 + n, comme le shell
+      if (code === null && signal) code = 128 + (os.constants.signals[signal] || 0);
       clearTimeout(minuteur);
       // Retire les retours chariot des fins de ligne Windows, pour comparer les sorties
       // et les caractères nuls des messages de wsl.exe, écrits en UTF-16

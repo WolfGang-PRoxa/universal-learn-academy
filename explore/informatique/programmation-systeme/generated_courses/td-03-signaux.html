@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr" data-matiere="se">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 3 · Signaux Unix · Programmation système L3</title>
+<meta name="description" content="TD 3 interactif de programmation système : capter SIGINT dix fois puis revenir au traitement par défaut, gestion des signaux de system, une fonction Sleep avec alarm, la trace de deux capteurs par écriture directe ou par signaux ; code C exécuté, solutions proposées cachées.">
+<link rel="stylesheet" href="../../../../_outils/charte/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../_outils/charte/assets/cours.css">
+<link rel="stylesheet" href="../../../../_outils/atelier/assets/atelier.css">
+<link rel="quiz" href="../generated_quizzes/quiz-cours-03-signaux.html" title="Quiz · Les signaux">
+<link rel="quiz" href="../generated_quizzes/quiz-signaux-code.html" title="Quiz · Signaux, le code">
+<script defer src="../../../../_outils/charte/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/katex/auto-render.min.js"></script>
+<script defer src="../../../../_outils/charte/vendor/highlight/highlight.min.js"></script>
+<script src="../../../../_outils/charte/assets/cours.js"></script>
+<script defer src="../../../../_outils/atelier/assets/atelier.js"></script>
+</head>
+<body>
+
+<header class="barre">
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <span class="pastille" aria-hidden="true"></span>
+    <a href="../../../../index.html">ULA</a>
+    <a href="../../index.html">Informatique</a>
+    <a href="index.html">Programmation système</a>
+    <span aria-current="page">TD 3 · Signaux Unix</span>
+  </nav>
+</header>
+
+<div class="page">
+<main class="cours">
+
+  <header class="entete">
+    <p class="surtitre"><span class="badge matiere">Programmation système</span> TD 3 · L3 S5 · interactif</p>
+    <h1>Signaux Unix</h1>
+    <p class="chapeau">On programme le traitement des signaux : un handler qui se retire de lui-même, la protection d'un appel à <code>system</code>, une mise en sommeil interruptible construite sur <code>alarm</code>, et deux façons de tracer l'activité de capteurs. Chaque question s'écrit et s'exécute dans la page.</p>
+    <dl class="meta">
+      <div><dt>Source</dt><dd><a href="../TD/td_signaux.pdf">td_signaux.pdf</a> · 2 pages, 4 questions</dd></div>
+      <div><dt>Part de Claude</dt><dd>Les énoncés sont ceux de l'enseignant. Les jeux d'essai, les indices, les compléments et les solutions proposées sont de Claude : il n'y a pas de corrigé de l'enseignant. Chaque solution a été compilée et exécutée sous Linux.</dd></div>
+      <div><dt>Cours</dt><dd><a href="cours-03-signaux.html">Cours 3 · Les signaux</a> ; <a href="cours-04-processus.html">Cours 4 · Les processus</a> (<code>fork</code>, <code>exec</code>, <code>wait</code>, <code>alarm</code>) ; <a href="cours-02-verrous.html">Cours 2 · Les verrous</a> (question 4)</dd></div>
+      <div><dt>Mise à jour</dt><dd><time datetime="2026-12-07">7 déc. 2026</time></dd></div>
+      <div><dt>Lecture</dt><dd data-duree-lecture>—</dd></div>
+    </dl>
+  </header>
+
+  <div class="cadre-intro">
+    <div>
+      <p class="cadre-titre">Objectifs</p>
+      <ul>
+        <li>Installer un handler avec <code>sigaction</code>, et revenir au traitement par défaut.</li>
+        <li>Ignorer et masquer des signaux le temps d'un appel, puis restaurer l'état d'avant.</li>
+        <li>Attendre un signal sans en perdre aucun : <code>sigprocmask</code> puis <code>sigsuspend</code>.</li>
+        <li>Mesurer ce que les signaux savent transmettre, et ce qu'ils perdent.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cadre-titre">Notions utilisées</p>
+      <ul>
+        <li><a href="cours-03-signaux.html#la-primitive-posix-sigaction">La primitive POSIX <code>sigaction</code></a></li>
+        <li><a href="cours-03-signaux.html#bloquer-des-signaux-ensembles-et-masques">Ensembles et masques</a>, <a href="cours-03-signaux.html#la-primitive-generale-sigprocmask"><code>sigprocmask</code></a></li>
+        <li><a href="cours-03-signaux.html#envoyer-un-signal-kill-et-getpid">Envoyer un signal : <code>kill</code></a></li>
+        <li><a href="cours-04-processus.html#sleep-alarm-et-pause"><code>sleep</code>, <code>alarm</code> et <code>pause</code></a> ; <a href="cours-04-processus.html#utilisation-fork-puis-exec"><code>fork</code>, puis <code>exec</code></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloc note">
+    <p class="bloc-titre">Mode d'emploi</p>
+    <ul>
+      <li>Chaque question a un éditeur de C. Il contient déjà les <code>#include</code>, la fonction à compléter (« À écrire ») et un <code>main</code> de jeu d'essai, ajouté pour que la fonction s'exécute : on écrit la fonction, puis <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> ou « Exécuter ».</li>
+      <li>Le code s'exécute avec le serveur local (<code>lancer.bat</code>) ou dans l'application : dans WSL sous Windows (gcc doit y être installé), directement sous Linux. Chaque exécution dure au plus 7 secondes.</li>
+      <li>« Vérifier » contrôle la forme (parenthèses, accolades), « Claude » répond aux questions et corrige. La solution proposée reste cachée tant qu'on ne la demande pas : fais l'exercice d'abord.</li>
+      <li>Le travail s'enregistre tout seul, dans <code>td_results/</code>.</li>
+      <li>Coquilles de l'énoncé corrigées : « défault », « il sont rattachés », « 3ieme ». Le code de la question 3, qui ne compile pas tel quel, est signalé sur place.</li>
+    </ul>
+  </div>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 1 · Capter SIGINT dix fois <span class="ref">TD, p. 1</span></h2>
+    <p>Un handler peut changer le traitement de son propre signal : c'est ainsi qu'un programme capte un signal un nombre limité de fois.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 1 <span>Dix réceptions, puis le défaut</span></p>
+      <p>Donnez la partie du code d'un programme qui, quand le processus reçoit le signal SIGINT,</p>
+      <ol type="a">
+        <li>affiche la chaîne de caractères « Signal INT reçu » pour les 10 premières réceptions ;</li>
+        <li>fait le traitement par défaut de SIGINT ensuite.</li>
+      </ol>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Un compteur global, incrémenté par le handler. À la dixième réception, le handler réinstalle <code>SIG_DFL</code> pour SIGINT : la onzième termine le processus. Revoir <a href="cours-03-signaux.html#la-primitive-posix-sigaction">sigaction</a>.</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Le jeu d'essai</span></p>
+      <p>Le <code>main</code> appelle <code>installer</code>, puis s'envoie SIGINT douze fois avec <code>kill(getpid(), SIGINT)</code>. Attendu : dix « Signal INT reçu », puis la fin du processus au onzième envoi (code de sortie 130, soit 128 + 2, le numéro de SIGINT).</p>
+    </div>
+
+    <div class="atelier" id="td3-q1-sigint" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 1. Dix réceptions de SIGINT",
+        "consigne": "<p>Écrire <code>installer</code>, et le handler qu'elle installe.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 26
+        },
+        "depart": "#include <stdio.h>\n#include <string.h>\n#include <signal.h>\n#include <unistd.h>\n\n/* Installe le traitement de SIGINT : (a) puis (b) */\nvoid installer(void)\n{\n    /* À écrire */\n}\n\n/* Jeu d'essai : le processus s'envoie SIGINT 12 fois */\nint main(void)\n{\n    installer();\n    for (int i = 1; i <= 12; i++) {\n        printf(\"Envoi n° %d\\n\", i);\n        fflush(stdout);\n        kill(getpid(), SIGINT);\n    }\n    printf(\"Jamais affiché : le 11e SIGINT a terminé le processus.\\n\");\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n#include <signal.h>\n#include <unistd.h>\n\nstatic volatile sig_atomic_t receptions = 0;\n\nstatic void handler_int(int sig)\n{\n    const char *message = \"Signal INT reçu\\n\";\n    struct sigaction defaut;\n\n    (void)sig;\n    write(STDOUT_FILENO, message, strlen(message));\n    if (++receptions == 10) {\n        /* (b) au-delà de 10 réceptions : traitement par défaut */\n        defaut.sa_handler = SIG_DFL;\n        sigemptyset(&defaut.sa_mask);\n        defaut.sa_flags = 0;\n        sigaction(SIGINT, &defaut, NULL);\n    }\n}\n\nvoid installer(void)\n{\n    struct sigaction action;\n\n    action.sa_handler = handler_int;\n    sigemptyset(&action.sa_mask);\n    action.sa_flags = 0;\n    sigaction(SIGINT, &action, NULL);\n}\n\n/* Jeu d'essai : le processus s'envoie SIGINT 12 fois */\nint main(void)\n{\n    installer();\n    for (int i = 1; i <= 12; i++) {\n        printf(\"Envoi n° %d\\n\", i);\n        fflush(stdout);\n        kill(getpid(), SIGINT);\n    }\n    printf(\"Jamais affiché : le 11e SIGINT a terminé le processus.\\n\");\n    return 0;\n}\n",
+        "explication": "<p>Le handler compte les réceptions dans une variable globale <code>volatile sig_atomic_t</code> et affiche le message. À la dixième, il réinstalle <code>SIG_DFL</code> : la onzième réception termine le processus. Le message est écrit avec <code>write</code>, qui peut s'appeler dans un handler ; <code>printf</code> ne le peut pas en toute rigueur (elle n'est pas « async-signal-safe »), même si le cours l'emploie dans ses exemples.</p><p>Avec <code>signal</code> au lieu de <code>sigaction</code>, le résultat dépend du système : sous l'ancien comportement System V, le traitement revient au défaut dès la première réception, et il faudrait réinstaller le handler à chaque fois. <code>sigaction</code> rend le comportement sûr.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 2 · Les signaux de system <span class="ref">TD, p. 1</span></h2>
+    <p><code>system</code> lance une commande et attend sa fin. Pendant ce temps, l'appelant ne doit ni mourir d'un Ctrl+C destiné à la commande, ni voir son propre code de gestion des fils perturbé.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 2 <span>La fonction system</span></p>
+      <p>Écrivez le code de gestion des signaux de la fonction <code>system(char *commande)</code>. Cette commande</p>
+      <ol type="a">
+        <li>ignore les signaux SIGINT et SIGQUIT, masque le signal SIGCHLD ;</li>
+        <li>exécute la commande ;</li>
+        <li>restaure les traitements précédents de tous ces signaux.</li>
+      </ol>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Les anciens traitements se récupèrent dans le troisième argument de <code>sigaction</code>, l'ancien masque dans celui de <code>sigprocmask</code>. La commande s'exécute dans un fils : <code>fork</code>, puis <code>execl("/bin/sh", "sh", "-c", commande, NULL)</code>, et le père attend avec <code>waitpid</code>. Que doit retrouver le fils avant <code>exec</code> ?</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Le jeu d'essai</span></p>
+      <p>La fonction s'appelle ici <code>System</code>, comme <code>Sleep</code> à la question 3, pour ne pas entrer en conflit avec la <code>system</code> de la bibliothèque. Le <code>main</code> installe un handler pour SIGINT et SIGCHLD, puis lance une commande qui envoie SIGINT à l'appelant (<code>kill -INT $PPID</code>) et se termine avec le code 3. Attendu : rien n'est capté pendant la commande, SIGCHLD est capté juste après le retour (il était masqué), le code de sortie est 3, et un SIGINT envoyé après <code>System</code> est de nouveau capté.</p>
+    </div>
+
+    <div class="atelier" id="td3-q2-system" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 2. La gestion des signaux de system",
+        "consigne": "<p>Écrire <code>System</code> : (a) avant le <code>fork</code>, (b) le fils et l'attente, (c) la restauration.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <errno.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint System(char *commande)\n{\n    /* À écrire : (a), (b), (c) */\n    return -1;\n}\n\n/* ---- Jeu d'essai ---- */\nstatic void handler(int sig)\n{\n    const char *m = sig == SIGINT ? \"  [appelant] SIGINT capté\\n\" : \"  [appelant] SIGCHLD capté\\n\";\n    write(STDOUT_FILENO, m, strlen(m));\n}\n\nint main(void)\n{\n    struct sigaction a;\n    int statut;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    a.sa_handler = handler;\n    sigemptyset(&a.sa_mask);\n    a.sa_flags = 0;\n    sigaction(SIGINT, &a, NULL);\n    sigaction(SIGCHLD, &a, NULL);\n\n    printf(\"System : la commande envoie SIGINT à l'appelant ($PPID)\\n\");\n    statut = System(\"echo '  [commande] kill -INT $PPID'; kill -INT $PPID; echo '  [commande] fin'; exit 3\");\n    printf(\"Retour de System : code de sortie %d\\n\", WEXITSTATUS(statut));\n    printf(\"Après System, l'appelant s'envoie SIGINT :\\n\");\n    kill(getpid(), SIGINT);\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <errno.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n\nint System(char *commande)\n{\n    struct sigaction ignorer, ancien_int, ancien_quit;\n    sigset_t chld, ancien_masque;\n    pid_t pid;\n    int statut;\n\n    /* (a) ignorer SIGINT et SIGQUIT, masquer SIGCHLD */\n    ignorer.sa_handler = SIG_IGN;\n    sigemptyset(&ignorer.sa_mask);\n    ignorer.sa_flags = 0;\n    sigaction(SIGINT, &ignorer, &ancien_int);\n    sigaction(SIGQUIT, &ignorer, &ancien_quit);\n    sigemptyset(&chld);\n    sigaddset(&chld, SIGCHLD);\n    sigprocmask(SIG_BLOCK, &chld, &ancien_masque);\n\n    /* (b) exécuter la commande */\n    pid = fork();\n    if (pid == -1) {\n        statut = -1;\n    } else if (pid == 0) {\n        /* le fils retrouve les traitements et le masque d'avant */\n        sigaction(SIGINT, &ancien_int, NULL);\n        sigaction(SIGQUIT, &ancien_quit, NULL);\n        sigprocmask(SIG_SETMASK, &ancien_masque, NULL);\n        execl(\"/bin/sh\", \"sh\", \"-c\", commande, (char *)NULL);\n        _exit(127);\n    } else {\n        while (waitpid(pid, &statut, 0) == -1)\n            if (errno != EINTR) {\n                statut = -1;\n                break;\n            }\n    }\n\n    /* (c) restaurer les traitements précédents */\n    sigaction(SIGINT, &ancien_int, NULL);\n    sigaction(SIGQUIT, &ancien_quit, NULL);\n    sigprocmask(SIG_SETMASK, &ancien_masque, NULL);\n    return statut;\n}\n\n/* ---- Jeu d'essai ---- */\nstatic void handler(int sig)\n{\n    const char *m = sig == SIGINT ? \"  [appelant] SIGINT capté\\n\" : \"  [appelant] SIGCHLD capté\\n\";\n    write(STDOUT_FILENO, m, strlen(m));\n}\n\nint main(void)\n{\n    struct sigaction a;\n    int statut;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    a.sa_handler = handler;\n    sigemptyset(&a.sa_mask);\n    a.sa_flags = 0;\n    sigaction(SIGINT, &a, NULL);\n    sigaction(SIGCHLD, &a, NULL);\n\n    printf(\"System : la commande envoie SIGINT à l'appelant ($PPID)\\n\");\n    statut = System(\"echo '  [commande] kill -INT $PPID'; kill -INT $PPID; echo '  [commande] fin'; exit 3\");\n    printf(\"Retour de System : code de sortie %d\\n\", WEXITSTATUS(statut));\n    printf(\"Après System, l'appelant s'envoie SIGINT :\\n\");\n    kill(getpid(), SIGINT);\n    return 0;\n}\n",
+        "explication": "<p>Les anciens traitements de SIGINT et SIGQUIT et l'ancien masque sont gardés pour la restauration (c). Le fils les remet en place avant <code>exec</code> : la commande doit pouvoir être interrompue par Ctrl+C. Le père attend son fils avec <code>waitpid(pid, …)</code>, en recommençant si l'attente est interrompue par un signal (<code>EINTR</code>).</p><p>Erreurs fréquentes : restaurer avec <code>signal(SIGINT, SIG_DFL)</code> au lieu de l'ancien traitement (on écrase le handler de l'appelant) ; débloquer SIGCHLD avec <code>SIG_UNBLOCK</code> alors qu'il était peut-être déjà masqué avant (<code>SIG_SETMASK</code> avec l'ancien masque restaure exactement) ; oublier <code>_exit(127)</code> après un <code>exec</code> qui échoue.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 3 · Une fonction Sleep <span class="ref">TD, p. 1–2</span></h2>
+    <p><code>sleep</code> se construit avec deux primitives : <code>alarm</code>, qui programme un SIGALRM, et une attente de signal. La difficulté est de ne pas manquer le signal attendu.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 3 <span>Mise en sommeil interruptible</span></p>
+      <p>Donnez le code d'une fonction <code>Sleep</code> (correspondant à la fonction standard <code>sleep</code>) permettant la mise en sommeil du processus appelant.</p>
+      <pre><code class="language-c">int Sleep(int secondes);</code></pre>
+      <p>Le processus appelant est réveillé par le signal SIGALRM quand le temps de sommeil est fini. Si un autre signal est capté par le processus avant la fin du sommeil, vos fonctions devront renvoyer le temps de sommeil restant avant le réveil normal.</p>
+      <p>On pourra utiliser la primitive :</p>
+      <pre><code class="language-c">int alarm(int secondes);</code></pre>
+      <p>Cette primitive demande au système d'envoyer le signal SIGALRM au processus appelant quand la durée passée en paramètre est écoulée. Un appel à la primitive <code>alarm</code> annule l'appel précédent : la valeur de retour de la primitive est alors égale au temps restant dans l'alarme.</p>
+      <p>On suppose que vous disposez d'un tableau <code>liste_signaux</code> contenant tous les signaux, ainsi que les handlers auxquels ils sont rattachés, que votre processus peut recevoir. Vous disposez aussi de la constante <code>NSIG</code> indiquant le nombre d'éléments dans ce tableau :</p>
+      <pre><code class="language-c">int NSIG 30 ;
+struct un_signal
+{
+  int numero_signal ;          /* numero du signal */
+  void (*handler_signal)() ;   /* handler du signal */
+}
+struct un_signal liste_signaux[NSIG];</code></pre>
+    </div>
+
+    <div class="bloc note">
+      <p class="bloc-titre">Le code de l'énoncé <span>À vérifier</span></p>
+      <p><code>int NSIG 30 ;</code> n'est pas du C : il faudrait <code>#define NSIG 30</code>, et <code>NSIG</code> est déjà défini par <code>&lt;signal.h&gt;</code> (65 sous Linux). Il manque aussi le <code>;</code> après l'accolade fermante de la structure. Ce tableau sert une solution qui installerait elle-même un handler pour chaque signal capté, afin de savoir si l'un d'eux a interrompu le sommeil. Avec <code>sigsuspend</code>, ce n'est pas nécessaire : tout signal capté interrompt l'attente. La solution proposée ne s'en sert pas.</p>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>Installer un handler pour SIGALRM (vide : il suffit que le signal soit capté), masquer SIGALRM, appeler <code>alarm</code>, puis attendre avec <code>sigsuspend</code> sur l'ancien masque privé de SIGALRM. Au réveil, <code>alarm(0)</code> renvoie le temps restant et annule l'alarme. Pourquoi <code>pause()</code> après <code>alarm</code> est-il risqué ? Revoir <a href="cours-04-processus.html#sleep-alarm-et-pause">sleep, alarm et pause</a>.</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Le jeu d'essai</span></p>
+      <p>Le <code>main</code> appelle <code>Sleep(1)</code> (attendu : 0 seconde restante), puis installe un handler pour SIGUSR1 et crée un fils qui le lui envoie au bout d'une seconde pendant un <code>Sleep(4)</code> (attendu : 3 secondes restantes).</p>
+    </div>
+
+    <div class="atelier" id="td3-q3-sleep" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 3. La fonction Sleep",
+        "consigne": "<p>Écrire <code>Sleep</code>, et le handler de SIGALRM.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 28
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint Sleep(int secondes)\n{\n    /* À écrire */\n    return 0;\n}\n\n/* ---- Jeu d'essai ---- */\nstatic void handler_usr1(int sig)\n{\n    (void)sig;\n}\n\nint main(void)\n{\n    struct sigaction a;\n    pid_t pid;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    printf(\"Sleep(1) sans interruption...\\n\");\n    printf(\"  reste %d s\\n\", Sleep(1));\n\n    a.sa_handler = handler_usr1;\n    sigemptyset(&a.sa_mask);\n    a.sa_flags = 0;\n    sigaction(SIGUSR1, &a, NULL);\n    pid = fork();\n    if (pid == 0) {\n        sleep(1);\n        kill(getppid(), SIGUSR1);\n        _exit(0);\n    }\n    printf(\"Sleep(4), un fils envoie SIGUSR1 au bout d'une seconde...\\n\");\n    printf(\"  reste %d s\\n\", Sleep(4));\n    waitpid(pid, NULL, 0);\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nstatic void handler_alarme(int sig)\n{\n    (void)sig; /* rien à faire : il suffit que le signal soit capté */\n}\n\nint Sleep(int secondes)\n{\n    struct sigaction action, ancienne;\n    sigset_t alrm, ancien_masque, attente;\n    int reste;\n\n    action.sa_handler = handler_alarme;\n    sigemptyset(&action.sa_mask);\n    action.sa_flags = 0;\n    sigaction(SIGALRM, &action, &ancienne);\n\n    /* masquer SIGALRM avant alarm : il ne peut pas arriver avant l'attente */\n    sigemptyset(&alrm);\n    sigaddset(&alrm, SIGALRM);\n    sigprocmask(SIG_BLOCK, &alrm, &ancien_masque);\n\n    alarm(secondes);\n    attente = ancien_masque;\n    sigdelset(&attente, SIGALRM);\n    sigsuspend(&attente); /* réveil par SIGALRM ou par un autre signal capté */\n\n    reste = alarm(0); /* temps restant ; 0 si c'est SIGALRM qui a réveillé */\n    sigprocmask(SIG_SETMASK, &ancien_masque, NULL);\n    sigaction(SIGALRM, &ancienne, NULL);\n    return reste;\n}\n\n/* ---- Jeu d'essai ---- */\nstatic void handler_usr1(int sig)\n{\n    (void)sig;\n}\n\nint main(void)\n{\n    struct sigaction a;\n    pid_t pid;\n\n    setvbuf(stdout, NULL, _IONBF, 0);\n    printf(\"Sleep(1) sans interruption...\\n\");\n    printf(\"  reste %d s\\n\", Sleep(1));\n\n    a.sa_handler = handler_usr1;\n    sigemptyset(&a.sa_mask);\n    a.sa_flags = 0;\n    sigaction(SIGUSR1, &a, NULL);\n    pid = fork();\n    if (pid == 0) {\n        sleep(1);\n        kill(getppid(), SIGUSR1);\n        _exit(0);\n    }\n    printf(\"Sleep(4), un fils envoie SIGUSR1 au bout d'une seconde...\\n\");\n    printf(\"  reste %d s\\n\", Sleep(4));\n    waitpid(pid, NULL, 0);\n    return 0;\n}\n",
+        "explication": "<p>SIGALRM est masqué avant <code>alarm</code> : s'il arrivait avant l'attente, il resterait en attente au lieu d'être perdu. <code>sigsuspend</code> remplace le masque par l'ancien privé de SIGALRM et attend d'un seul geste ; il revient quand un signal capté a été traité, SIGALRM ou un autre. <code>alarm(0)</code> renvoie alors le temps restant (0 si c'est l'alarme qui a sonné) et annule l'alarme. On restaure enfin le masque et l'ancien traitement de SIGALRM.</p><p>Un signal ignoré ou dont le traitement par défaut est sans effet ne réveille pas le processus : seul un signal capté le fait, comme le dit l'énoncé. Limite : une alarme que l'appelant avait programmée avant est perdue ; la vraie <code>sleep</code> ne la garde pas non plus.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2>Question 4 · La trace de deux capteurs <span class="ref">TD, p. 2</span></h2>
+    <p>Deux processus doivent écrire dans un même fichier sans que leurs lignes se mélangent. On compare deux organisations : chacun écrit lui-même, ou un troisième processus écrit pour eux.</p>
+
+    <div class="bloc exercice">
+      <p class="bloc-titre">Question 4 <span>Écriture directe ou centrale</span></p>
+      <p>Dans une usine, on souhaite garder la trace de l'activité de 2 capteurs. À chaque fois qu'un capteur s'active, on veut écrire dans un fichier l'heure et le numéro de ce capteur.</p>
+      <p>On considère que les capteurs sont deux processus Unix. Deux solutions sont envisagées :</p>
+      <ol type="a">
+        <li>Les capteurs écrivent directement dans le fichier <em>trace</em> dont la référence est connue d'eux deux.</li>
+        <li>Les capteurs envoient un signal à un 3<sup>e</sup> processus « centrale » qui met à jour le fichier <em>trace</em>.</li>
+      </ol>
+      <p>Pour chacune des deux solutions, donnez le code qui correspond à l'écriture dans le fichier <em>trace</em>. On suppose que l'on dispose d'une fonction <code>writedate</code> qui écrit le jour, la date et l'heure dans un fichier.</p>
+      <pre><code class="language-c">void writedate( int fd ) ; /* descripteur fichier */</code></pre>
+    </div>
+
+    <details class="indice">
+      <summary>Indice</summary>
+      <p>(a) Une ligne, ce sont deux écritures (la date, puis le numéro) : qu'est-ce qui empêche l'autre capteur d'écrire entre les deux ? Revoir <a href="cours-02-verrous.html">les verrous</a> et <code>O_APPEND</code>. (b) Un signal par capteur (SIGUSR1, SIGUSR2) suffit à dire qui s'est activé ; c'est le handler de la centrale qui écrit. Que se passe-t-il si le même capteur s'active deux fois avant que la centrale ait traité le premier signal ?</p>
+    </details>
+
+    <div class="bloc complement">
+      <p class="bloc-titre">Complément <span>Les jeux d'essai</span></p>
+      <p><code>writedate</code> est fournie, dans les deux éditeurs. Le fichier trace est sous <code>/tmp</code> (les verrous ne sont pas garantis sur un disque Windows vu depuis WSL). Chaque capteur est un fils qui s'active trois fois. En (a), le <code>main</code> appelle <code>tracer(numero)</code> dans chaque capteur ; en (b), il appelle <code>centrale()</code>, puis chaque capteur appelle <code>signaler(pid_centrale, numero)</code>. Attendu : six lignes « date capteur n », trois par capteur, jamais mêlées.</p>
+    </div>
+
+    <div class="atelier" id="td3-q4a-direct" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 4 (a). Les capteurs écrivent eux-mêmes",
+        "consigne": "<p>Écrire <code>tracer</code> : la date (<code>writedate</code>), puis « capteur n », sans que l'autre capteur puisse écrire entre les deux.</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n#define TRACE \"/tmp/td3-trace-a\"\n\n/* Fournie par l'énoncé : écrit le jour, la date et l'heure dans un fichier */\nvoid writedate(int fd)\n{\n    char date[64];\n    time_t t = time(NULL);\n    strftime(date, sizeof date, \"%a %d/%m/%Y %H:%M:%S\", localtime(&t));\n    write(fd, date, strlen(date));\n}\n\n/* (a) Le capteur numero écrit lui-même dans le fichier trace */\nvoid tracer(int numero)\n{\n    /* À écrire */\n}\n\n/* ---- Jeu d'essai : deux capteurs qui s'activent trois fois ---- */\nint main(void)\n{\n    char ligne[128];\n    FILE *f;\n\n    unlink(TRACE);\n    for (int numero = 1; numero <= 2; numero++)\n        if (fork() == 0) {\n            for (int i = 0; i < 3; i++) {\n                tracer(numero);\n                usleep(100000 * numero);\n            }\n            _exit(0);\n        }\n    while (wait(NULL) > 0)\n        ;\n    f = fopen(TRACE, \"r\");\n    while (f != NULL && fgets(ligne, sizeof ligne, f) != NULL)\n        printf(\"%s\", ligne);\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n#define TRACE \"/tmp/td3-trace-a\"\n\n/* Fournie par l'énoncé : écrit le jour, la date et l'heure dans un fichier */\nvoid writedate(int fd)\n{\n    char date[64];\n    time_t t = time(NULL);\n    strftime(date, sizeof date, \"%a %d/%m/%Y %H:%M:%S\", localtime(&t));\n    write(fd, date, strlen(date));\n}\n\n/* (a) Le capteur numero écrit lui-même dans le fichier trace */\nvoid tracer(int numero)\n{\n    char texte[32];\n    struct flock verrou;\n    int fd = open(TRACE, O_WRONLY | O_CREAT | O_APPEND, 0644);\n\n    if (fd == -1)\n        return;\n    /* verrou exclusif bloquant sur tout le fichier : la date et le numéro\n       d'un capteur ne se mêlent pas à ceux de l'autre */\n    verrou.l_type = F_WRLCK;\n    verrou.l_whence = SEEK_SET;\n    verrou.l_start = 0;\n    verrou.l_len = 0;\n    fcntl(fd, F_SETLKW, &verrou);\n    writedate(fd);\n    snprintf(texte, sizeof texte, \" capteur %d\\n\", numero);\n    write(fd, texte, strlen(texte));\n    verrou.l_type = F_UNLCK;\n    fcntl(fd, F_SETLK, &verrou);\n    close(fd);\n}\n\n/* ---- Jeu d'essai : deux capteurs qui s'activent trois fois ---- */\nint main(void)\n{\n    char ligne[128];\n    FILE *f;\n\n    unlink(TRACE);\n    for (int numero = 1; numero <= 2; numero++)\n        if (fork() == 0) {\n            for (int i = 0; i < 3; i++) {\n                tracer(numero);\n                usleep(100000 * numero);\n            }\n            _exit(0);\n        }\n    while (wait(NULL) > 0)\n        ;\n    f = fopen(TRACE, \"r\");\n    while (f != NULL && fgets(ligne, sizeof ligne, f) != NULL)\n        printf(\"%s\", ligne);\n    return 0;\n}\n",
+        "explication": "<p>Le fichier est ouvert en <code>O_APPEND</code> : chaque <code>write</code> va à la fin, même si l'autre capteur a écrit entre-temps. Mais une ligne se fait en deux écritures (la date, puis le numéro) : sans protection, la ligne de l'autre capteur peut s'intercaler. Un verrou exclusif bloquant (<code>F_SETLKW</code>) sur tout le fichier (<code>l_len = 0</code>) fait de la ligne une section critique.</p><p>Autre solution : préparer toute la ligne dans un tableau et l'écrire en un seul <code>write</code> en <code>O_APPEND</code>, mais l'énoncé impose <code>writedate</code>, qui écrit elle-même dans le fichier.</p>"
+      }
+      </script>
+    </div>
+
+    <div class="atelier" id="td3-q4b-centrale" data-editeur="code">
+      <script type="application/json">
+      {
+        "titre": "Question 4 (b). La centrale écrit pour les capteurs",
+        "consigne": "<p>Écrire <code>centrale</code> (elle ouvre le fichier trace et installe le traitement des signaux des capteurs) et <code>signaler</code> (côté capteur).</p>",
+        "options": {
+          "langage": "c-posix",
+          "lignes": 30
+        },
+        "depart": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <errno.h>\n#include <time.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n#define TRACE \"/tmp/td3-trace-b\"\n\n/* Fournie par l'énoncé : écrit le jour, la date et l'heure dans un fichier */\nvoid writedate(int fd)\n{\n    char date[64];\n    time_t t = time(NULL);\n    strftime(date, sizeof date, \"%a %d/%m/%Y %H:%M:%S\", localtime(&t));\n    write(fd, date, strlen(date));\n}\n\n/* (b) La centrale : prépare la mise à jour du fichier trace\n   à chaque signal reçu d'un capteur */\nvoid centrale(void)\n{\n    /* À écrire */\n}\n\n/* Côté capteur : il signale son activation à la centrale */\nvoid signaler(pid_t pid_centrale, int numero)\n{\n    /* À écrire */\n}\n\n/* ---- Jeu d'essai : la centrale et deux capteurs qui s'activent trois fois ---- */\nint main(void)\n{\n    pid_t moi = getpid();\n    char ligne[128];\n    FILE *f;\n\n    unlink(TRACE);\n    centrale();\n    for (int numero = 1; numero <= 2; numero++)\n        if (fork() == 0) {\n            for (int i = 0; i < 3; i++) {\n                usleep(100000 * numero);\n                signaler(moi, numero);\n            }\n            _exit(0);\n        }\n    while (wait(NULL) > 0 || errno == EINTR)\n        ;\n    f = fopen(TRACE, \"r\");\n    while (f != NULL && fgets(ligne, sizeof ligne, f) != NULL)\n        printf(\"%s\", ligne);\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <errno.h>\n#include <time.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\n#define TRACE \"/tmp/td3-trace-b\"\n\n/* Fournie par l'énoncé : écrit le jour, la date et l'heure dans un fichier */\nvoid writedate(int fd)\n{\n    char date[64];\n    time_t t = time(NULL);\n    strftime(date, sizeof date, \"%a %d/%m/%Y %H:%M:%S\", localtime(&t));\n    write(fd, date, strlen(date));\n}\n\nstatic int fd_trace; /* ouvert par la centrale */\n\n/* (b) La centrale : SIGUSR1 pour le capteur 1, SIGUSR2 pour le capteur 2 */\nstatic void handler_capteur(int sig)\n{\n    const char *texte = sig == SIGUSR1 ? \" capteur 1\\n\" : \" capteur 2\\n\";\n    writedate(fd_trace);\n    write(fd_trace, texte, strlen(texte));\n}\n\nvoid centrale(void)\n{\n    struct sigaction action;\n\n    fd_trace = open(TRACE, O_WRONLY | O_CREAT | O_APPEND, 0644);\n    action.sa_handler = handler_capteur;\n    sigemptyset(&action.sa_mask);\n    /* pendant l'écriture d'une ligne, l'autre signal attend */\n    sigaddset(&action.sa_mask, SIGUSR1);\n    sigaddset(&action.sa_mask, SIGUSR2);\n    action.sa_flags = SA_RESTART;\n    sigaction(SIGUSR1, &action, NULL);\n    sigaction(SIGUSR2, &action, NULL);\n}\n\n/* Côté capteur : il signale son activation à la centrale */\nvoid signaler(pid_t pid_centrale, int numero)\n{\n    kill(pid_centrale, numero == 1 ? SIGUSR1 : SIGUSR2);\n}\n\n/* ---- Jeu d'essai : la centrale et deux capteurs qui s'activent trois fois ---- */\nint main(void)\n{\n    pid_t moi = getpid();\n    char ligne[128];\n    FILE *f;\n\n    unlink(TRACE);\n    centrale();\n    for (int numero = 1; numero <= 2; numero++)\n        if (fork() == 0) {\n            for (int i = 0; i < 3; i++) {\n                usleep(100000 * numero);\n                signaler(moi, numero);\n            }\n            _exit(0);\n        }\n    while (wait(NULL) > 0 || errno == EINTR)\n        ;\n    f = fopen(TRACE, \"r\");\n    while (f != NULL && fgets(ligne, sizeof ligne, f) != NULL)\n        printf(\"%s\", ligne);\n    return 0;\n}\n",
+        "explication": "<p>Un signal par capteur : SIGUSR1 pour le capteur 1, SIGUSR2 pour le capteur 2. Le handler de la centrale écrit la date et le numéro. Les deux signaux sont ajoutés au masque du handler (<code>sa_mask</code>) : pendant l'écriture d'une ligne, l'autre signal attend, et les lignes ne se mêlent pas. <code>SA_RESTART</code> relance les primitives interrompues (ici le <code>wait</code> du jeu d'essai).</p><p>Limite de cette solution : les signaux ne s'empilent pas. Si un capteur s'active deux fois pendant que son signal est déjà en attente, une activation est perdue, et l'heure écrite est celle du traitement, pas celle de l'activation. La solution (a) n'a pas ce défaut ; la (b) a l'avantage qu'un seul processus touche au fichier.</p>"
+      }
+      </script>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <section>
+    <h2 class="sans-numero">À retenir</h2>
+    <div class="bloc retenir">
+      <p class="bloc-titre">À retenir <span>Les méthodes de ce TD</span></p>
+      <ul>
+        <li><code>sigaction(sig, &amp;nouveau, &amp;ancien)</code> installe un traitement et rend le précédent : c'est ce qui permet de le restaurer.</li>
+        <li>Un handler peut réinstaller <code>SIG_DFL</code> pour son propre signal : la réception suivante fait le traitement par défaut.</li>
+        <li>Pendant <code>system</code>, l'appelant ignore SIGINT et SIGQUIT et masque SIGCHLD ; le fils retrouve les traitements et le masque d'avant avant <code>exec</code>.</li>
+        <li>Pour attendre un signal sans le manquer : le masquer, préparer ce qui le provoquera, puis <code>sigsuspend</code> avec un masque qui l'autorise.</li>
+        <li><code>alarm(0)</code> annule l'alarme en cours et renvoie le temps qui restait.</li>
+        <li>Les signaux ne s'empilent pas : deux SIGUSR1 reçus pendant qu'il est masqué n'en font qu'un. Ils disent qu'un événement a eu lieu, pas combien de fois.</li>
+        <li>Deux processus qui écrivent une ligne en plusieurs <code>write</code> dans un même fichier doivent se protéger par un verrou.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sans-numero">Auto-évaluation</h2>
+    <div class="cartes">
+      <details class="carte">
+        <summary>Pourquoi le compteur de la question 1 est-il de type <code>volatile sig_atomic_t</code> ?</summary>
+        <div><p>Il est modifié dans un handler, de façon asynchrone : <code>volatile</code> oblige le compilateur à le relire en mémoire, et <code>sig_atomic_t</code> garantit qu'une lecture ou une écriture ne peut pas être coupée par un signal.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi <code>system</code> ignore-t-elle SIGINT dans l'appelant et pas dans la commande ?</summary>
+        <div><p>Un Ctrl+C doit interrompre la commande en cours, pas le programme qui l'a lancée : celui-ci reprend la main et décide quoi faire du code de retour.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Pourquoi masquer SIGCHLD pendant <code>system</code> ?</summary>
+        <div><p>Si l'appelant a un handler de SIGCHLD qui fait <code>wait</code>, il pourrait récupérer le fils de <code>system</code> avant elle : <code>waitpid</code> échouerait et le code de retour serait perdu.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Qu'est-ce qui peut mal tourner avec <code>alarm(n); pause();</code> ?</summary>
+        <div><p>Si SIGALRM arrive entre les deux appels (processus non élu pendant n secondes), <code>pause</code> attend un signal qui est déjà passé : le processus dort indéfiniment. <code>sigsuspend</code> démasque et attend d'un seul geste.</p></div>
+      </details>
+      <details class="carte">
+        <summary>Que renvoie <code>alarm(5)</code> si une alarme de 10 s a été programmée il y a 3 s ?</summary>
+        <div><p>7 : le temps qui restait. La nouvelle alarme remplace l'ancienne et sonnera dans 5 s.</p></div>
+      </details>
+      <details class="carte">
+        <summary>En solution (b), que se passe-t-il si un capteur s'active deux fois pendant que la centrale écrit ?</summary>
+        <div><p>Le second signal reste en attente pendant le handler ; le troisième, s'il arrive avant la fin, est perdu : un signal en attente n'est mémorisé qu'une fois. La trace compte alors une activation de moins.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <nav class="pagination" aria-label="Chapitres">
+    <a class="precedent" href="td-02-verrous.html"><small>← TD 2</small>Verrous</a>
+    <a class="suivant" href="index.html"><small>Accueil →</small>Programmation système</a>
+  </nav>
+
+</main>
+</div>
+
+<footer class="pied">Programmation système · L3 · <a href="index.html">tous les chapitres</a></footer>
+
+</body>
+</html>
