@@ -6,6 +6,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-07
+
 ### Ajouts
 
 - Atelier, éditeur de code : langage C POSIX (`c-posix`, exécuté sous Linux ou WSL) et option `entree`, une entrée standard que l'apprenant modifie avant d'exécuter. Les contrôles de l'éditeur ignorent les commentaires `/* … */`.
@@ -267,7 +269,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 - Première application installable, nommée Studies (Electron, electron-builder, electron-updater) : mise à jour automatique au démarrage, fenêtre au lancement réglable, raccourcis Bureau, menu Démarrer ou dossier choisi, connexion à Claude par Claude Code ou par une clé d'API chiffrée. Installeur NSIS et AppImage avec leurs fichiers `.blockmap`, publiés par la GitHub CLI.
 - Données personnelles exclues des exécutables, avec un contrôle qui fait échouer la construction.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.12.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.13.0
 [2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
 [2.11.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.11.0
 [2.10.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.10.0
