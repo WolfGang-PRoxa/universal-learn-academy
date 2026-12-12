@@ -2,7 +2,7 @@
 
 Le portail, les cours, les quiz, les TD et le suivi dans leur propre fenêtre : ni navigateur, ni terminal. Les pages et le serveur sont ceux de `lancer.bat` ; l'application ajoute la fenêtre, avec son icône dans le menu Démarrer et la barre des tâches.
 
-Ce dossier est le programme de la fenêtre, lancé sans installation par `lancer-app.bat`. La copie construite par `lancer-app.bat` garde son nom technique d'origine, **Studies** (exécutable, raccourcis) ; l'application installée s'appelle **Universal Learn Academy**. La page de départ est l'accueil (profils, cursus, catalogue), servi par le serveur local à la place de `index.html`. Le même programme tourne dans **l'application installable** (`app/`, voir `app/README.fr.md`) : installeur Windows et AppImage Linux publiés en releases GitHub, mises à jour automatiques, paramètres. Celle-ci publie `global.studiesHote` avant de charger `principal.js` ; sans cet hôte, rien ne change ici.
+Ce dossier est le programme de la fenêtre, lancé sans installation par `lancer-app.bat`. La copie construite par `lancer-app.bat` s'appelle **ULA (dev)** (exécutable, raccourcis ; **Studies** jusqu'à la version 1.0.0 de ce programme, reprise d'elle-même à la réinstallation) ; l'application installée s'appelle **Universal Learn Academy**. La page de départ est l'accueil (profils, cursus, catalogue), servi par le serveur local à la place de `index.html`. Le même programme tourne dans **l'application installable** (`app/`, voir `app/README.fr.md`) : installeur Windows et AppImage Linux publiés en releases GitHub, mises à jour automatiques, paramètres. Celle-ci publie `global.studiesHote` avant de charger `principal.js` ; sans cet hôte, rien ne change ici.
 
 ## Utilisation
 
@@ -10,10 +10,10 @@ Ce dossier est le programme de la fenêtre, lancé sans installation par `lancer
 
 Double-cliquer sur `lancer-app.bat`, à la racine d’`ula` (`lancer-app.sh` dans un terminal). Il faut Node.js 22.12 ou plus récent.
 
-- La première fois, l'application s'installe en quelques minutes, puis s'ouvre. Elle crée les raccourcis **Studies** sur le Bureau et dans le menu Démarrer ; on peut l'épingler à la barre des tâches.
+- La première fois, l'application s'installe en quelques minutes, puis s'ouvre. Elle crée les raccourcis **ULA (dev)** sur le Bureau et dans le menu Démarrer ; on peut l'épingler à la barre des tâches.
 - Ensuite, on l'ouvre par ces raccourcis, ou par `lancer-app.bat`, qui l'ouvre directement.
-- Elle s'installe dans `%LOCALAPPDATA%\studies-quiz\app`, hors de Google Drive : Electron y occupe plus de 300 Mo. Ses réglages sont dans `%APPDATA%\Studies`.
-- `lancer-app.bat --reinstaller` refait l'installation. Fermer Studies avant : sinon elle s'arrête sans rien toucher.
+- Elle s'installe dans `%LOCALAPPDATA%\studies-quiz\app`, hors de Google Drive : Electron y occupe plus de 300 Mo. Ses réglages sont dans `%APPDATA%\ULA (dev)` (position de la fenêtre reprise de `%APPDATA%\Studies`).
+- `lancer-app.bat --reinstaller` refait l'installation. Fermer ULA (dev) avant : sinon elle s'arrête sans rien toucher.
 
 Sur ce PC, tout a été essayé sous Windows. `lancer-app.sh` et le paquet Linux n'ont pas été essayés sous Linux, où un bureau et le bac à sable de Chromium sont nécessaires.
 
@@ -23,7 +23,7 @@ Sur ce PC, tout a été essayé sous Windows. `lancer-app.sh` et le paquet Linux
 - La barre du haut des pages porte **Précédent** et **Suivant**, à gauche du fil d'Ariane. Le menu complet apparaît avec la touche **Alt**.
 - Un **PDF** s'ouvre dans sa propre fenêtre, dont la visionneuse occupe toute la place : la fermer ramène à la page.
 - Un lien vers un autre site s'ouvre dans le navigateur du système.
-- Quand une génération de quiz se termine, une notification Windows prévient, si Studies n'est pas au premier plan ; un clic ouvre le quiz.
+- Quand une génération de quiz se termine, une notification Windows prévient, si l'application n'est pas au premier plan ; un clic ouvre le quiz.
 - Fermer la dernière fenêtre arrête le serveur. Si une génération de quiz est en cours, l'application demande d'abord.
 
 | Raccourci                                   | Effet                                                                                               |
@@ -44,7 +44,7 @@ Les deux restent possibles. `lancer.bat` ouvre le portail dans le navigateur ; s
 
 ### En cas de problème
 
-- **« Le dossier studies est introuvable »** (racine du dépôt, `ula` depuis le 12 novembre 2026) : le dossier noté dans `racine.json` n'existe plus (ou son lecteur n'est pas encore monté) ; attendre, puis « Réessayer ». Si `studies` a changé de place (il est passé de Google Drive à `C:\Users\piaur\Prog\studies` le 12 novembre 2026), relancer `lancer-app.bat` depuis le nouvel emplacement.
+- **« Le dossier du dépôt ula est introuvable »** (racine du dépôt, `ula` depuis le 12 novembre 2026) : le dossier noté dans `racine.json` n'existe plus (ou son lecteur n'est pas encore monté) ; attendre, puis « Réessayer ». Si `studies` a changé de place (il est passé de Google Drive à `C:\Users\piaur\Prog\studies` le 12 novembre 2026), relancer `lancer-app.bat` depuis le nouvel emplacement.
 - **Le serveur s'arrête** : l'application propose de le relancer ou d'ouvrir son journal (`%LOCALAPPDATA%\studies-quiz\app\serveur.log`, aussi dans le menu Aide).
 
 ## Contenu du dossier
@@ -69,7 +69,7 @@ _outils/app/
 ## Fonctionnement
 
 - **Electron**, parce que le serveur a besoin de Node de toute façon et qu'Electron embarque Chromium, son Node et la visionneuse PDF ; les pages tournent sur le moteur pour lequel elles sont écrites.
-- **Exécutable et dépôt.** `Studies.exe` ne contient que `amorce/`. L'amorce lit `racine.json`, écrit à côté de l'exécutable par `installer.js`, et charge `_outils/app/principal.js` depuis `studies/`. Une modification du dépôt s'applique donc au lancement suivant, sans réinstaller.
+- **Exécutable et dépôt.** `ULA (dev).exe` ne contient que `amorce/`. L'amorce lit `racine.json`, écrit à côté de l'exécutable par `installer.js`, et charge `_outils/app/principal.js` depuis `studies/`. Une modification du dépôt s'applique donc au lancement suivant, sans réinstaller.
 - **Serveur.** C'est `_outils/quiz/serveur/serveur.js`, sans modification de logique, dans un processus à part, pour que les lectures sur Google Drive ne figent pas la fenêtre. Il tourne avec le Node d'Electron (`ELECTRON_RUN_AS_NODE`), si bien que `process.execPath` y reste un Node utilisable pour les questions de JavaScript, et que l'application n'a pas besoin du Node du PC une fois installée, sauf pour la première installation de PGlite.
 - **Arrêt.** Sous Windows, tuer le processus ne laisserait pas au serveur le temps d'arrêter ses tâches : l'application lui envoie le message `arreter` et il s'arrête seul. Il s'arrête aussi si l'application disparaît (`disconnect`).
 - **Sécurité.** Les pages tournent dans un rendu isolé (`sandbox`), sans accès à Node. Seule l'origine du serveur s'affiche dans les fenêtres. Les permissions se limitent au presse-papiers et au plein écran.
@@ -77,12 +77,12 @@ _outils/app/
 
 ## Faire évoluer l'application
 
-- **Modifier le programme** (`principal.js`, `fenetres.js`, `menu.js`…) : fermer et rouvrir Studies suffit.
+- **Modifier le programme** (`principal.js`, `fenetres.js`, `menu.js`…) : fermer et rouvrir ULA (dev) suffit.
 - **Modifier l'amorce, l'icône ou changer de version d'Electron** : augmenter `version` ou `dependancesLocales.electron` dans `package.json`, puis `lancer-app.bat` réinstalle. Un raccourci ne vérifie pas les versions : il faut passer par `lancer-app.bat`.
 - **Nouvelle commande** : l'ajouter à `menu.js`. Dans `demarrage.html` et `recherche.html`, les couleurs reprennent celles de la charte, sans la charger.
 - **Précédent et Suivant** sont dans `_outils/charte/assets/cours.js` (`installerHistorique`), qui reconnaît l'application à son agent utilisateur (`Electron/`). Une page sans ces boutons (documentation Doxygen d'un TP, page fournie par un enseignant, liste d'un dossier, texte brut) reçoit à la place la barre de secours de `secours.js`, posée en bas à gauche par `fenetres.js` (`brancherSecours`) : Précédent, Suivant, Revenir au cours (dernière page à la charte de la fenêtre, retrouvée dans l'historique) et Accueil.
-- Après une modification : `node --check` sur les fichiers modifiés, puis ouvrir Studies et faire le tour d'une page de cours, d'un quiz et du suivi.
-- Pour piloter l'application dans un essai automatique : `Studies.exe --inspect=9229 --remote-debugging-port=9333` donne accès au processus principal et aux pages. Node attend la déconnexion de l'inspecteur pour quitter.
+- Après une modification : `node --check` sur les fichiers modifiés, puis ouvrir ULA (dev) et faire le tour d'une page de cours, d'un quiz et du suivi.
+- Pour piloter l'application dans un essai automatique : `"ULA (dev).exe" --inspect=9229 --remote-debugging-port=9333` donne accès au processus principal et aux pages. Node attend la déconnexion de l'inspecteur pour quitter.
 
 ## Historique
 

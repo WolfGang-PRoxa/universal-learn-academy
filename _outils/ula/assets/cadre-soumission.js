@@ -22,9 +22,10 @@
       return vars && vars[k] != null ? String(vars[k]) : m;
     });
   }
-  // Thème choisi dans les cours (même origine : même stockage)
+  // Thème choisi dans les cours (même origine : même stockage). Dans l'application
+  // installée, le thème est celui de ses paramètres (2.14.0) : la page suit le système.
   try {
-    var theme = localStorage.getItem('charte-theme');
+    var theme = /\bStudiesApp\//.test(navigator.userAgent) ? null : localStorage.getItem('charte-theme');
     if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
   } catch (e) {
     /* stockage indisponible */

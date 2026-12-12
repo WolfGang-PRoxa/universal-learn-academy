@@ -118,6 +118,13 @@ function construireMenu() {
             ]
           : []),
         { label: t('menu.journal'), click: () => shell.openPath(serveur.JOURNAL) },
+        // Journal de l'application et signalement (2.14.0, logger.js de l'hôte)
+        ...(hote && hote.reportProblem
+          ? [
+              { label: t('menu.journalApp'), click: () => shell.openPath(hote.logFile()) },
+              { label: t('menu.signaler'), click: () => hote.reportProblem() },
+            ]
+          : []),
         ...(hote ? [{ label: t('menu.maj'), click: () => hote.verifierMiseAJour() }] : []),
         { type: 'separator' },
         {

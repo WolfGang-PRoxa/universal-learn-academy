@@ -1,6 +1,6 @@
 'use strict';
-/* Amorce de l'application Studies : seul code embarqué dans l'exécutable.
-   Elle retrouve le dossier studies/ (noté par installer.js dans racine.json,
+/* Amorce de l'application de développement « ULA (dev) » : seul code embarqué
+   dans l'exécutable. Elle retrouve le dossier du dépôt ula (noté par installer.js dans racine.json,
    à côté de l'exécutable) et y charge le vrai programme,
    _outils/app/principal.js : un changement dans le dépôt s'applique donc sans
    réinstaller. Au démarrage de Windows, Google Drive peut ne pas avoir encore
@@ -10,6 +10,7 @@ const { app, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
+const NAME = 'ULA (dev)';
 const RACINE_JSON = path.join(path.dirname(process.execPath), 'racine.json');
 const ESSAIS = 20,
   PAUSE = 500;
@@ -24,6 +25,20 @@ function programme() {
   }
 }
 
+// Jusqu'à la version 1.0.0, la copie s'appelait « Studies » : la position de sa
+// fenêtre (%APPDATA%\Studies\fenetre.json) est reprise une fois.
+function importLegacyWindowState() {
+  try {
+    const target = path.join(app.getPath('userData'), 'fenetre.json');
+    const legacy = path.join(app.getPath('appData'), 'Studies', 'fenetre.json');
+    if (fs.existsSync(target) || !fs.existsSync(legacy)) return;
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(legacy, target);
+  } catch (e) {
+    /* position par défaut */
+  }
+}
+
 async function demarrer() {
   for (let i = 0; i < ESSAIS; i++) {
     const f = programme();
@@ -32,8 +47,8 @@ async function demarrer() {
   }
   const choix = dialog.showMessageBoxSync({
     type: 'warning',
-    title: 'Studies',
-    message: 'Le dossier studies est introuvable.',
+    title: NAME,
+    message: 'Le dossier du dépôt ula est introuvable.',
     detail:
       "Google Drive n'a peut-être pas fini de démarrer. Si le dossier a changé de place, relancer lancer-app.bat depuis son nouvel emplacement.",
     buttons: ['Réessayer', 'Quitter'],
@@ -44,4 +59,7 @@ async function demarrer() {
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
-else app.whenReady().then(demarrer);
+else {
+  importLegacyWindowState();
+  app.whenReady().then(demarrer);
+}

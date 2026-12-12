@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('studies', {
   redemarrer: () => appeler('app:redemarrer'),
   ouvrirDossier: (quoi) => appeler('app:ouvrir-dossier', quoi),
   ouvrirReleases: () => appeler('app:ouvrir-releases'),
+  // Journal et « Signaler un problème » (2.14.0, logger.js)
+  ouvrirJournal: () => appeler('app:ouvrir-journal'),
+  signaler: () => appeler('app:signaler'),
 
   reglages: () => appeler('reglages:lire'),
   modifier: (partiel) => appeler('reglages:modifier', partiel),

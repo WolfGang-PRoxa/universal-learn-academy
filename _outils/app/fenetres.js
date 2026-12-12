@@ -439,10 +439,24 @@ function suivreSoumissions() {
 
 /* Impression -------------------------------------------------------------------- */
 
+// Boîte d'erreur de l'application installée (journal, « Copier les détails », « Ouvrir le
+// journal », logger.js de l'hôte) ; sans hôte (lancer-app.bat), la boîte d'Electron
+function showError(f, { message, detail, error, fallback }) {
+  const hote = global.studiesHote;
+  if (hote && typeof hote.showError === 'function')
+    return hote.showError({ parent: f, scope: 'window', message, detail, error }).catch(() => {});
+  dialog.showErrorBox('Universal Learn Academy', fallback);
+}
+
 function imprimer(f) {
   f.webContents.print({}, (ok, raison) => {
     if (!ok && raison !== 'Print job canceled')
-      dialog.showErrorBox('Universal Learn Academy', t('dialogue.impression', { raison }));
+      showError(f, {
+        message: t('dialogue.impressionMessage'),
+        detail: t('dialogue.impressionAide'),
+        error: new Error(`print failed: ${raison}`),
+        fallback: t('dialogue.impression', { raison }),
+      });
   });
 }
 
@@ -462,7 +476,12 @@ async function enregistrerPdf(f) {
     fs.writeFileSync(r.filePath, await f.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }));
     shell.openPath(r.filePath);
   } catch (e) {
-    dialog.showErrorBox('Universal Learn Academy', t('dialogue.pdfEchec', { message: e.message }));
+    showError(f, {
+      message: t('dialogue.pdfMessage'),
+      detail: t('dialogue.pdfAide'),
+      error: e,
+      fallback: t('dialogue.pdfEchec', { message: e.message }),
+    });
   }
 }
 

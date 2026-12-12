@@ -2,13 +2,13 @@
 
 ## Where the application writes
 
-| Content                              | Windows                                          | Linux                                            |
-| ------------------------------------ | ------------------------------------------------ | ------------------------------------------------ |
-| Data folder (default)                | `%LOCALAPPDATA%\Universal Learn Academy\donnees` | `~/.local/share/Universal Learn Academy/donnees` |
-| Settings (`parametres.json`)         | `%APPDATA%\Universal Learn Academy`              | `~/.config/Universal Learn Academy`              |
-| Logs (`logs/gels.log`)               | `%APPDATA%\Universal Learn Academy\logs`         | `~/.config/Universal Learn Academy/logs`         |
-| Local copy of the tools              | `%LOCALAPPDATA%\Universal Learn Academy\outils`  | `~/.local/share/Universal Learn Academy/outils`  |
-| Active profile, quiz temporary files | `%LOCALAPPDATA%\studies-quiz`                    | `~/.cache/studies-quiz`                          |
+| Content                                                    | Windows                                          | Linux                                            |
+| ---------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Data folder (default)                                      | `%LOCALAPPDATA%\Universal Learn Academy\donnees` | `~/.local/share/Universal Learn Academy/donnees` |
+| Settings (`parametres.json`)                               | `%APPDATA%\Universal Learn Academy`              | `~/.config/Universal Learn Academy`              |
+| Logs (`logs/universal-learn-academy.log`, `logs/gels.log`) | `%APPDATA%\Universal Learn Academy\logs`         | `~/.config/Universal Learn Academy/logs`         |
+| Local copy of the tools                                    | `%LOCALAPPDATA%\Universal Learn Academy\outils`  | `~/.local/share/Universal Learn Academy/outils`  |
+| Active profile, quiz temporary files                       | `%LOCALAPPDATA%\studies-quiz`                    | `~/.cache/studies-quiz`                          |
 
 Uninstalling keeps the settings and the data folder.
 
@@ -48,4 +48,4 @@ A missing key takes its default value.
 
 ## Logs
 
-`gels.log` records each block of the main process longer than 150 ms and each page still hidden while its window is shown. It stays under 512 KB; the old one becomes `gels.1.log`.
+`universal-learn-academy.log` is the application log: date, level and version on each line, unexpected errors of the windows and of the local server, never a token or a key; 1 MB, 3 rotated files. `gels.log` records each block of the main process longer than 150 ms and each page still hidden while its window is shown. It stays under 512 KB; the old one becomes `gels.1.log`.

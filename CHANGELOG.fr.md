@@ -6,6 +6,22 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-12
+
+### Ajouts
+
+- Paramètres › Affichage : choix du thème « Selon Windows / Clair / Sombre » (« Selon Windows » par défaut), appliqué à toutes les fenêtres. Dans l'application, le bouton soleil ou lune de la barre des cours change ce même réglage.
+- Journal de l'application `logs\universal-learn-academy.log` (date, niveau et version sur chaque ligne, 1 Mo et 3 fichiers en rotation, jetons et clés masqués), à côté de `gels.log`. Les erreurs non prévues du processus principal, des fenêtres et du serveur local y sont notées.
+- « Signaler un problème » (Paramètres › À propos, menu Aide) : ouvre une issue préremplie sur le dépôt public, avec la version, le système et, si on le veut, la fin du journal. Aucun compte n'est nécessaire dans l'application.
+- Les messages d'erreur disent ce qui s'est passé et quoi faire, avec les boutons « Copier les détails » et « Ouvrir le journal », sans trace technique.
+- Test de mise en page (`npm run test:layout`, aussi en CI) : l'accueil et les paramètres doivent occuper la fenêtre, de 800 à 2560 px, sans défilement horizontal.
+
+### Modifications
+
+- Le panneau des paramètres occupe toute la fenêtre sur un grand écran (il était limité à 1500 px), avec jusqu'à 4 colonnes de cartes.
+- Paquets renommés d'après le dépôt : `universal-learn-academy` (ex-`studies`), `universal-learn-academy-tools` et `universal-learn-academy-quiz-server`. L'identifiant `fr.wolfgangproxa.studies` est gardé : les mises à jour continuent et les installations existantes restent où elles sont. Les nouvelles installations vont dans `%LOCALAPPDATA%\Programs\universal-learn-academy`.
+- La copie de développement construite par `lancer-app` s'appelle « ULA (dev) » (ex-« Studies ») ; la position de sa fenêtre est reprise, l'ancienne copie et ses raccourcis sont retirés.
+
 ## [2.13.0] - 2026-12-07
 
 ### Ajouts
@@ -269,7 +285,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 - Première application installable, nommée Studies (Electron, electron-builder, electron-updater) : mise à jour automatique au démarrage, fenêtre au lancement réglable, raccourcis Bureau, menu Démarrer ou dossier choisi, connexion à Claude par Claude Code ou par une clé d'API chiffrée. Installeur NSIS et AppImage avec leurs fichiers `.blockmap`, publiés par la GitHub CLI.
 - Données personnelles exclues des exécutables, avec un contrôle qui fait échouer la construction.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.13.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.14.0...HEAD
+[2.14.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.0
 [2.13.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.13.0
 [2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
 [2.11.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.11.0

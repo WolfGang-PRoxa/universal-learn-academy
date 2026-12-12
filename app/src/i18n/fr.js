@@ -41,7 +41,7 @@ module.exports = {
   'p.nav.langue': 'Langue',
   'p.nav.aide': 'Aide',
   'p.nav.maj': 'Mises à jour',
-  'p.nav.echelle': 'Échelle',
+  'p.nav.echelle': 'Affichage',
   'p.nav.arriere': 'Arrière-plan',
   'p.nav.fenetre': 'Fenêtre',
   'p.nav.raccourcis': 'Raccourcis',
@@ -120,8 +120,17 @@ module.exports = {
   'p.arriere.noteGarde': 'La croix gardera Universal Learn Academy en arrière-plan',
   'p.arriere.noteQuitte': 'La croix quittera Universal Learn Academy',
 
-  'p.echelle.titre': 'Échelle de l’interface',
-  'p.echelle.description': 'Taille des textes, des boutons et des fiches dans toutes les fenêtres, paramètres compris.',
+  'p.echelle.titre': 'Affichage',
+  'p.echelle.description':
+    'Thème, taille des textes, des boutons et des fiches, et infobulles, dans toutes les fenêtres, paramètres compris.',
+  'p.theme.libelle': 'Thème',
+  'p.theme.systemeWindows': 'Selon Windows',
+  'p.theme.systeme': 'Selon le système',
+  'p.theme.clair': 'Clair',
+  'p.theme.sombre': 'Sombre',
+  'p.theme.note': 'Thème : {nom}',
+  'p.theme.aide':
+    'S’applique à toutes les fenêtres : cours, accueil, paramètres et documentation. Le bouton soleil ou lune de la barre des cours change aussi ce réglage.',
   'p.echelle.auto': 'Automatique (100 %)',
   'p.echelle.libelle': 'Échelle',
   'p.echelle.note': 'Échelle de l’interface : {v} %',
@@ -477,7 +486,11 @@ module.exports = {
   'p.apropos.versionInstallee': 'Universal Learn Academy {version}, Electron {electron}, version installée.',
   'p.apropos.versionDev': 'Universal Learn Academy {version}, Electron {electron}, version de développement.',
   'p.apropos.parametres': 'Paramètres :',
-  'p.apropos.journaux': 'Journaux (dont gels.log, les blocages de l’application) :',
+  'p.apropos.journaux': 'Journaux (universal-learn-academy.log, et gels.log pour les blocages de l’application) :',
+  'p.apropos.ouvrirJournal': 'Ouvrir le journal',
+  'p.apropos.signaler': 'Signaler un problème',
+  'p.apropos.signalerAide':
+    'Ouvre sur GitHub une issue préremplie (version, système et, si vous le voulez, la fin du journal, sans jetons ni clés), à compléter puis valider.',
   'p.apropos.ouvrirParametres': 'Ouvrir le dossier des paramètres',
   'p.apropos.ouvrirJournaux': 'Ouvrir le dossier des journaux',
   'p.apropos.redemarrer': 'Redémarrer Universal Learn Academy',
@@ -610,7 +623,6 @@ module.exports = {
   'm.preparation.titre': 'Préparation des outils…',
   'm.preparation.texte': 'Copie des outils de cette version dans le dossier local.',
   'm.preparation.fichiers': '{fait} fichiers sur {total}',
-  'm.preparation.echec': 'La copie des outils a échoué : {message}',
   'm.deplacement.titre': 'Déplacement des données…',
   'm.deplacement.texte': 'Copie et vérification du dossier des données dans {cible}.',
   'm.deplacement.choisir': 'Déplacer les données vers…',
@@ -633,8 +645,6 @@ module.exports = {
   'm.donnees.quitter': 'Quitter',
   'm.serveurMuet': 'Le serveur local ne répond pas (il démarre avec la fenêtre des cours).',
   'm.serveurErreur': 'Erreur {statut} du serveur local.',
-  'm.outilsEchec': 'Le programme des outils n’a pas pu démarrer :\n{message}\n\nDossier : {dossier}',
-  'm.outilsIntrouvables': 'Les outils livrés avec l’application sont introuvables ({dossier}).',
   'm.donnees.introuvable': 'Le dossier des données est introuvable : {dossier}',
   'm.maj.titre': 'Universal Learn Academy {version} est prête',
   'm.maj.texte':
@@ -647,6 +657,30 @@ module.exports = {
   'm.bulle.titre': '{nom} reste ouvert en arrière-plan',
   'm.bulle.texte':
     'Il se rouvre aussitôt depuis son icône, en bas à droite de l’écran. Pour le quitter : clic droit sur l’icône, puis Quitter.',
+
+  /* -- Erreurs et signalement (2.14.0) ------------------------------------------------- */
+  'm.erreur.ok': 'OK',
+  'm.erreur.copier': 'Copier les détails',
+  'm.erreur.journal': 'Ouvrir le journal',
+  'm.erreur.inconnue': 'Une erreur est survenue.',
+  'm.erreur.imprevue': 'Universal Learn Academy a rencontré une erreur inattendue.',
+  'm.erreur.imprevueAide':
+    'Vous pouvez continuer à travailler. Si le problème revient, utilisez « Signaler un problème » (Paramètres › À propos, ou menu Aide) : la fin du journal peut y être jointe.',
+  'm.erreur.preparation': 'Les outils de cette version n’ont pas pu être préparés.',
+  'm.erreur.preparationAide':
+    'Vérifiez qu’il reste de la place sur le disque et qu’aucun autre programme n’utilise le dossier local de l’application, puis relancez-la.',
+  'm.erreur.outilsIntrouvables':
+    'Les outils livrés avec l’application sont introuvables. Réinstallez la dernière version depuis la page des releases.',
+  'm.erreur.outils': 'Le programme des cours n’a pas pu démarrer.',
+  'm.erreur.outilsAide':
+    'Relancez l’application. Si le problème revient, réinstallez la dernière version depuis la page des releases, ou signalez le problème.',
+  'm.signaler.titre': 'Signaler un problème',
+  'm.signaler.message': 'Signaler un problème sur GitHub',
+  'm.signaler.detail':
+    'Le navigateur va ouvrir une issue préremplie sur le dépôt public d’Universal Learn Academy, avec la version de l’application et du système. Décrivez ce qui s’est passé, puis validez sur GitHub (un compte GitHub est nécessaire). Rien n’est envoyé avant.',
+  'm.signaler.joindre': 'Joindre la fin du journal (sans jetons ni clés)',
+  'm.signaler.ouvrir': 'Ouvrir GitHub',
+  'm.signaler.annuler': 'Annuler',
 
   /* -- Synchronisation ---------------------------------------------------------------- */
   's.pasDistant': 'Pas de dépôt distant.',

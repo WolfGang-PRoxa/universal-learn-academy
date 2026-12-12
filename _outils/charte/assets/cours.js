@@ -62,8 +62,19 @@
     return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
   }
 
-  var themeMemorise = lireTheme();
+  // Application installée (agent utilisateur « StudiesApp/… ») : le thème est le réglage
+  // « Selon Windows / Clair / Sombre » de ses paramètres (2.14.0), appliqué par l'hôte à
+  // toutes les fenêtres (prefers-color-scheme suit). Le bouton de la barre le change par un
+  // message que l'hôte lit dans la console ; l'hôte appelle ensuite window.ulaTheme() dans
+  // chaque page, qui retire alors son thème forcé. Sans l'hôte, le choix reste mémorisé ici.
+  var themeDeLHote = /\bStudiesApp\//.test(navigator.userAgent);
+  var themeMemorise = themeDeLHote ? null : lireTheme();
   if (themeMemorise === 'clair' || themeMemorise === 'sombre') racine.dataset.theme = themeMemorise;
+  var relibellerTheme = null;
+  window.ulaTheme = function () {
+    delete racine.dataset.theme;
+    if (relibellerTheme) relibellerTheme();
+  };
 
   /* Outils ----------------------------------------------------------------- */
 
@@ -258,11 +269,13 @@
       var suivant = themeEffectif() === 'sombre' ? 'clair' : 'sombre';
       function appliquer() {
         racine.dataset.theme = suivant;
-        ecrireTheme(suivant);
+        if (themeDeLHote) console.info('__ula_theme__:' + (suivant === 'sombre' ? 'dark' : 'light'));
+        else ecrireTheme(suivant);
         libelle();
       }
       basculer(bouton, appliquer);
     });
+    relibellerTheme = libelle;
     libelle();
     relibeller.push(libelle);
     installerHistorique(barre);

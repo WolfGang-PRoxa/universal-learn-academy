@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
-   Application de bureau Studies (_outils/app)
+   Programme de bureau d'Universal Learn Academy (_outils/app)
    --------------------------------------------------------------------------
    Le portail, les cours, les quiz et les TD dans leur propre fenêtre, sans
    navigateur ni terminal. Les pages et le serveur sont ceux de lancer.bat ;
@@ -11,6 +11,7 @@
    ========================================================================== */
 
 const { app, dialog, shell, BrowserWindow, Menu, Notification } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const serveur = require('./serveur');
 const fenetres = require('./fenetres');
@@ -30,11 +31,25 @@ function creerRaccourcis() {
     description: 'Cours, quiz et TD interactifs',
   };
   const menuDemarrer = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
-  shell.writeShortcutLink(path.join(app.getPath('desktop'), 'Studies.lnk'), 'create', lien);
-  shell.writeShortcutLink(path.join(menuDemarrer, 'Studies.lnk'), 'create', lien);
+  for (const folder of [app.getPath('desktop'), menuDemarrer]) {
+    shell.writeShortcutLink(path.join(folder, 'ULA (dev).lnk'), 'create', lien);
+    removeLegacyShortcut(path.join(folder, 'Studies.lnk'));
+  }
 }
 
-// Prévient quand une génération de quiz se termine alors que Studies n'a pas la main
+// Raccourcis « Studies » de l'ancienne copie (jusqu'à la version 1.0.0 de ce programme) :
+// retirés quand ils mènent à un exécutable Studies.exe qui n'existe plus
+function removeLegacyShortcut(file) {
+  try {
+    if (!fs.existsSync(file)) return;
+    const target = String(shell.readShortcutLink(file).target || '');
+    if (/studies\.exe$/i.test(target) && !fs.existsSync(target)) fs.rmSync(file, { force: true });
+  } catch (e) {
+    /* raccourci illisible : laissé */
+  }
+}
+
+// Prévient quand une génération de quiz se termine alors que l'application n'a pas la main
 function prevenirFinDeTache(tache) {
   if (BrowserWindow.getFocusedWindow()) return;
   if (tache.etat !== 'terminee' && tache.etat !== 'erreur') return;
@@ -48,6 +63,7 @@ function prevenirFinDeTache(tache) {
 }
 
 function surArretServeur(code) {
+  if (hote && hote.log) hote.log.error('server', `local server stopped (code ${code}), see ${serveur.JOURNAL}`);
   const choix = dialog.showMessageBoxSync({
     type: 'error',
     title: 'Universal Learn Academy',
@@ -70,10 +86,21 @@ async function demarrerServeur(fenetre) {
     await fenetres.afficherPageDeDepart(fenetre);
     serveur.surveillerTaches(prevenirFinDeTache);
   } catch (e) {
-    dialog.showErrorBox(
-      'Universal Learn Academy',
-      t('dialogue.serveurEchec', { message: e.message, journal: serveur.JOURNAL }),
-    );
+    if (hote && typeof hote.showError === 'function') {
+      await hote
+        .showError({
+          scope: 'server',
+          message: t('dialogue.serveurEchecMessage'),
+          detail: t('dialogue.serveurEchecAide'),
+          error: Object.assign(e, { message: `${e.message} (server log: ${serveur.JOURNAL})` }),
+        })
+        .catch(() => {});
+    } else {
+      dialog.showErrorBox(
+        'Universal Learn Academy',
+        t('dialogue.serveurEchec', { message: e.message, journal: serveur.JOURNAL }),
+      );
+    }
     app.quit();
   }
 }

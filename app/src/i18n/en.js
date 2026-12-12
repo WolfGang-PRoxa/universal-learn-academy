@@ -36,7 +36,7 @@ module.exports = {
   'p.nav.langue': 'Language',
   'p.nav.aide': 'Help',
   'p.nav.maj': 'Updates',
-  'p.nav.echelle': 'Scale',
+  'p.nav.echelle': 'Display',
   'p.nav.arriere': 'Background',
   'p.nav.fenetre': 'Window',
   'p.nav.raccourcis': 'Shortcuts',
@@ -115,8 +115,16 @@ module.exports = {
   'p.arriere.noteGarde': 'The close button will keep Universal Learn Academy in the background',
   'p.arriere.noteQuitte': 'The close button will quit Universal Learn Academy',
 
-  'p.echelle.titre': 'Interface scale',
-  'p.echelle.description': 'Size of text, buttons and cards in every window, settings included.',
+  'p.echelle.titre': 'Display',
+  'p.echelle.description': 'Theme, size of text, buttons and cards, and tooltips, in every window, settings included.',
+  'p.theme.libelle': 'Theme',
+  'p.theme.systemeWindows': 'Match Windows',
+  'p.theme.systeme': 'Match system',
+  'p.theme.clair': 'Light',
+  'p.theme.sombre': 'Dark',
+  'p.theme.note': 'Theme: {nom}',
+  'p.theme.aide':
+    'Applies to every window: courses, home page, settings and documentation. The sun or moon button in the course bar also changes this setting.',
   'p.echelle.auto': 'Automatic (100 %)',
   'p.echelle.libelle': 'Scale',
   'p.echelle.note': 'Interface scale: {v} %',
@@ -466,7 +474,11 @@ module.exports = {
   'p.apropos.versionInstallee': 'Universal Learn Academy {version}, Electron {electron}, installed version.',
   'p.apropos.versionDev': 'Universal Learn Academy {version}, Electron {electron}, development version.',
   'p.apropos.parametres': 'Settings:',
-  'p.apropos.journaux': 'Logs (including gels.log, the application’s freezes):',
+  'p.apropos.journaux': 'Logs (universal-learn-academy.log, and gels.log for the application’s freezes):',
+  'p.apropos.ouvrirJournal': 'Open the log',
+  'p.apropos.signaler': 'Report a problem',
+  'p.apropos.signalerAide':
+    'Opens a prefilled issue on GitHub (version, system and, if you wish, the end of the log, without tokens or keys), to complete and submit.',
   'p.apropos.ouvrirParametres': 'Open the settings folder',
   'p.apropos.ouvrirJournaux': 'Open the logs folder',
   'p.apropos.redemarrer': 'Restart Universal Learn Academy',
@@ -595,7 +607,6 @@ module.exports = {
   'm.preparation.titre': 'Preparing the tools…',
   'm.preparation.texte': 'Copying this version’s tools to the local folder.',
   'm.preparation.fichiers': '{fait} of {total} files',
-  'm.preparation.echec': 'Copying the tools failed: {message}',
   'm.deplacement.titre': 'Moving the data…',
   'm.deplacement.texte': 'Copying and checking the data folder in {cible}.',
   'm.deplacement.choisir': 'Move the data to…',
@@ -618,8 +629,6 @@ module.exports = {
   'm.donnees.quitter': 'Quit',
   'm.serveurMuet': 'The local server is not answering (it starts with the course window).',
   'm.serveurErreur': 'Local server error {statut}.',
-  'm.outilsEchec': 'The tools program could not start:\n{message}\n\nFolder: {dossier}',
-  'm.outilsIntrouvables': 'The tools shipped with the application cannot be found ({dossier}).',
   'm.donnees.introuvable': 'The data folder cannot be found: {dossier}',
   'm.maj.titre': 'Universal Learn Academy {version} is ready',
   'm.maj.texte':
@@ -632,6 +641,30 @@ module.exports = {
   'm.bulle.titre': '{nom} keeps running in the background',
   'm.bulle.texte':
     'It reopens instantly from its icon, at the bottom right of the screen. To quit it: right-click the icon, then Quit.',
+
+  /* -- Errors and reports (2.14.0) ------------------------------------------------------ */
+  'm.erreur.ok': 'OK',
+  'm.erreur.copier': 'Copy details',
+  'm.erreur.journal': 'Open log',
+  'm.erreur.inconnue': 'Something went wrong.',
+  'm.erreur.imprevue': 'Universal Learn Academy ran into an unexpected error.',
+  'm.erreur.imprevueAide':
+    'You can keep working. If the problem comes back, use “Report a problem” (Settings › About, or the Help menu): the end of the log can be attached.',
+  'm.erreur.preparation': 'The tools of this version could not be prepared.',
+  'm.erreur.preparationAide':
+    'Check that there is space left on the disk and that no other program is using the application’s local folder, then restart it.',
+  'm.erreur.outilsIntrouvables':
+    'The tools shipped with the application cannot be found. Reinstall the latest version from the releases page.',
+  'm.erreur.outils': 'The course program could not start.',
+  'm.erreur.outilsAide':
+    'Restart the application. If the problem comes back, reinstall the latest version from the releases page, or report the problem.',
+  'm.signaler.titre': 'Report a problem',
+  'm.signaler.message': 'Report a problem on GitHub',
+  'm.signaler.detail':
+    'Your browser will open a prefilled issue on the public Universal Learn Academy repository, with the application and system versions. Describe what happened, then submit it on GitHub (a GitHub account is needed). Nothing is sent before that.',
+  'm.signaler.joindre': 'Attach the end of the log (without tokens or keys)',
+  'm.signaler.ouvrir': 'Open GitHub',
+  'm.signaler.annuler': 'Cancel',
 
   /* -- Sync ----------------------------------------------------------------------------- */
   's.pasDistant': 'No remote repository.',

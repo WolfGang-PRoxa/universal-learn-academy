@@ -6,6 +6,22 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-12
+
+### Added
+
+- Settings › Display: theme choice “Match Windows / Light / Dark” (“Match Windows” by default), applied to every window. The sun or moon button of the course bar now changes this same setting in the app.
+- Application log `logs\universal-learn-academy.log` (date, level and version on each line, 1 MB with 3 rotated files, tokens and keys masked), next to `gels.log`. Unexpected errors of the main process, the windows and the local server are recorded in it.
+- “Report a problem” (Settings › About, Help menu): opens a prefilled issue on the public repository, with the version, the system and, if wanted, the end of the log. No account is needed in the app.
+- Error messages say what happened and what to do, with “Copy details” and “Open log” buttons, without technical traces.
+- Layout test (`npm run test:layout`, also in CI): the home page and the settings must fill the window, from 800 to 2560 px, without horizontal scrolling.
+
+### Changed
+
+- The settings panel uses the whole window on large screens (it was limited to 1500 px), with up to 4 columns of cards.
+- Packages renamed after the repository: `universal-learn-academy` (was `studies`), `universal-learn-academy-tools` and `universal-learn-academy-quiz-server`. The app id `fr.wolfgangproxa.studies` is kept, so updates keep working and existing installations stay where they are. New installations go to `%LOCALAPPDATA%\Programs\universal-learn-academy`.
+- The development copy built by `lancer-app` is now called “ULA (dev)” (was “Studies”); its window position is carried over and the old copy and shortcuts are removed.
+
 ## [2.13.0] - 2026-12-07
 
 ### Added
@@ -269,7 +285,8 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 - First installable app, named Studies (Electron, electron-builder, electron-updater): automatic update at startup, configurable window at launch, Desktop, Start menu or chosen-folder shortcuts, connection to Claude through Claude Code or an encrypted API key. NSIS installer and AppImage with their `.blockmap` files, published with the GitHub CLI.
 - Personal data excluded from the executables, with a check that makes the build fail.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.13.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.14.0...HEAD
+[2.14.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.0
 [2.13.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.13.0
 [2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
 [2.11.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.11.0

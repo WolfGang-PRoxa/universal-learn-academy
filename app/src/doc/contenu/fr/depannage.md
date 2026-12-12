@@ -31,6 +31,10 @@ Une version téléchargée s’installe à la fermeture de l’application : pas
 
 Si l’emplacement mémorisé n’est plus visible, la fenêtre s’ouvre agrandie. Sinon, choisir **Grande fenêtre** dans [Paramètres › Fenêtre](parametres:fenetre).
 
+## Signaler un problème
+
+[Paramètres › À propos](parametres:a-propos) › **Signaler un problème** (ou menu Aide) ouvre dans le navigateur une issue préremplie sur GitHub : version de l’application, système et, si la case reste cochée, la fin du journal (`universal-learn-academy.log`, sans jetons ni clés). Il reste à décrire ce qui s’est passé, puis à valider l’issue. Après une erreur, **Copier les détails** et **Ouvrir le journal** donnent la même information.
+
 ## Le défilement se fige
 
 L’application tient un journal des blocages, `gels.log`, dans le dossier des journaux ([Paramètres › À propos](parametres:a-propos) › Ouvrir le dossier des journaux). Le joindre à un signalement aide à trouver la cause.

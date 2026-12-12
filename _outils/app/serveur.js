@@ -60,8 +60,16 @@ function lancer(journal, surArret) {
     for (const l of morceau.split('\n')) if (l.trim()) journal(l.trim());
   };
   enfant.stdout.setEncoding('utf8').on('data', lire);
-  enfant.stderr.setEncoding('utf8').on('data', lire);
+  enfant.stderr.setEncoding('utf8').on('data', (morceau) => {
+    lire(morceau);
+    // Erreurs du serveur : aussi dans le journal de l'application installée (2.14.0)
+    const hote = global.studiesHote;
+    if (hote && hote.log)
+      for (const l of morceau.split('\n')) if (l.trim()) hote.log.warn('server', l.trim().slice(0, 2000));
+  });
   enfant.on('exit', (code) => {
+    const hote = global.studiesHote;
+    if (hote && hote.log && code) hote.log.warn('server', `local server exited (code ${code})`);
     const enService = pret;
     enfant = null;
     pret = false;

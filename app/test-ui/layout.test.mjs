@@ -1,0 +1,167 @@
+// Tests de mise en page dans la vraie fenêtre (Electron), standard « Mise en page adaptative »
+// d'apps-hub (2.14.0, sur le modèle de CV Studio) : l'accueil et les paramètres occupent la
+// place disponible et s'y adaptent en continu, sans débordement, du petit écran au très grand.
+// Lancement : npm run test:layout (sous Linux sans écran : xvfb-run -a npm run test:layout).
+// Les pages de cours (charte) ne sont pas encore couvertes : chantier à part.
+
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+import { _electron } from 'playwright-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const electronPath = createRequire(import.meta.url)('electron');
+
+/** Fenêtres essayées : petite fenêtre, petit portable, écran courant, grand écran 1440p. */
+const WIDTHS = [
+  [800, 600],
+  [1100, 760],
+  [1600, 900],
+  [2560, 1400],
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/* global document, getComputedStyle, innerWidth -- measurePage s'exécute dans la page */
+
+/** Mesures communes : débordement horizontal de la page et des zones qui défilent. */
+function measurePage(contentSelector) {
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+  };
+  const content = document.querySelector(contentSelector);
+  const rect = content ? content.getBoundingClientRect() : { left: 0, right: 0, width: 0 };
+  const scrollers = [...document.querySelectorAll('*')].filter((el) => {
+    const overflow = getComputedStyle(el).overflowX;
+    return (overflow === 'auto' || overflow === 'scroll') && visible(el);
+  });
+  const cards = [...document.querySelectorAll('#cartes > .carte')].filter(visible).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.id, left: Math.round(r.left), width: Math.round(r.width), large: el.classList.contains('large') };
+  });
+  // Éléments coupés : un texte, un bouton ou un champ qui sort à droite de la fenêtre
+  const cut = [...document.querySelectorAll('button, input, select, label, h1, h2, p, a')]
+    .filter((el) => visible(el) && el.getBoundingClientRect().right > innerWidth + 1)
+    .map((el) => `${el.tagName.toLowerCase()} ${(el.textContent || el.id || '').trim().slice(0, 30)}`)
+    .slice(0, 5);
+  return {
+    innerWidth,
+    pageScrollWidth: document.documentElement.scrollWidth,
+    contentLeft: rect.left,
+    contentRight: rect.right,
+    contentWidth: rect.width,
+    horizontalScroll: scrollers
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`),
+    cards,
+    cut,
+  };
+}
+
+describe('mise en page adaptative', { timeout: 300_000 }, () => {
+  let app;
+  let userData;
+  const results = {};
+
+  async function page(predicate) {
+    for (let i = 0; i < 120; i += 1) {
+      const found = app.windows().find((w) => predicate(w.url()));
+      if (found) return found;
+      await sleep(500);
+    }
+    throw new Error('fenêtre introuvable');
+  }
+
+  before(async () => {
+    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'ula-layout-'));
+    // Langue déjà choisie : pas de fenêtre de choix au premier lancement
+    fs.writeFileSync(path.join(userData, 'parametres.json'), JSON.stringify({ langue: 'fr' }));
+    app = await _electron.launch({
+      executablePath: electronPath,
+      args: [root, '--no-sandbox'],
+      cwd: root,
+      env: { ...process.env, NODE_OPTIONS: '', ULA_USER_DATA: userData, ULA_QUIET_LOG: '1' },
+    });
+    const home = await page((url) => url.startsWith('http'));
+    await home.waitForLoadState('load');
+    await home.waitForSelector('main');
+
+    for (const [width, height] of WIDTHS) {
+      await app.evaluate(
+        ({ BrowserWindow }, size) => {
+          const win = BrowserWindow.getAllWindows().find((w) => !w.studiesAnnexe && w.isVisible());
+          win.unmaximize();
+          win.setContentSize(size[0], size[1]);
+        },
+        [width, height],
+      );
+      await sleep(800);
+      results[`home@${width}`] = await home.evaluate(measurePage, 'main');
+
+      await app.evaluate(() => global.studiesHote.ouvrirParametres('affichage'));
+      const settings = await page((url) => url.includes('/parametres/index.html'));
+      await settings.waitForSelector('#cartes > .carte');
+      await sleep(800);
+      results[`settings@${width}`] = await settings.evaluate(measurePage, '#panneau');
+      await settings.keyboard.press('Escape');
+      await sleep(400);
+    }
+  });
+
+  after(async () => {
+    // L'application reste en arrière-plan à la fermeture de sa fenêtre : arrêt direct
+    const child = app?.process();
+    if (child && child.exitCode === null) {
+      const exited = new Promise((resolve) => child.once('exit', resolve));
+      child.kill();
+      await exited;
+    }
+    if (userData) fs.rmSync(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  });
+
+  for (const view of ['home', 'settings'])
+    for (const [width] of WIDTHS) {
+      const key = `${view}@${width}`;
+
+      test(`${key} : rien ne dépasse, pas de défilement horizontal`, () => {
+        const m = results[key];
+        assert.ok(m.pageScrollWidth <= m.innerWidth, `page de ${m.pageScrollWidth} px pour ${m.innerWidth} px`);
+        assert.deepEqual(m.horizontalScroll, []);
+        assert.deepEqual(m.cut, []);
+      });
+
+      test(`${key} : le contenu occupe la largeur de la fenêtre`, () => {
+        const m = results[key];
+        // Accueil : marges latérales fluides ; paramètres : panneau centré, marge réduite
+        const share = m.contentWidth / m.innerWidth;
+        assert.ok(share >= 0.9, `contenu sur ${Math.round(share * 100)} % de la largeur`);
+        assert.ok(m.contentRight <= m.innerWidth + 1, `contenu jusqu'à ${Math.round(m.contentRight)} px`);
+      });
+    }
+
+  test('paramètres : cartes de largeur lisible, plus de colonnes sur grand écran', () => {
+    const columns = (m) => new Set(m.cards.filter((card) => !card.large).map((card) => card.left)).size;
+    // Largeur d'une colonne : la plus petite carte (la dernière carte d'une ligne incomplète
+    // s'élargit jusqu'au bord, parametres.js)
+    for (const [width] of WIDTHS) {
+      const m = results[`settings@${width}`];
+      const column = Math.min(...m.cards.filter((c) => !c.large).map((c) => c.width));
+      assert.ok(column >= 300 && column <= 960, `colonnes de ${column} px à ${width} px`);
+    }
+    const counts = WIDTHS.map(([width]) => columns(results[`settings@${width}`]));
+    assert.ok(counts.at(-1) > counts[1], `colonnes : ${counts.join(' → ')}`);
+    assert.ok(counts.at(-1) >= 3, `seulement ${counts.at(-1)} colonnes à 2560 px`);
+  });
+
+  test("le panneau des paramètres s'élargit avec la fenêtre", () => {
+    const widths = WIDTHS.map(([width]) => results[`settings@${width}`].contentWidth);
+    const message = `largeurs : ${widths.map(Math.round).join(' → ')}`;
+    for (let i = 1; i < widths.length; i += 1) assert.ok(widths[i] > widths[i - 1], message);
+  });
+});

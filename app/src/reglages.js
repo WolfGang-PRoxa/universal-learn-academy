@@ -19,7 +19,8 @@ const DEFAUT = {
   // Échelle de l'interface, en % : 0 pour « Automatique » (100 %, la page s'adapte
   // seule à la largeur de la fenêtre), sinon de 50 à 200 par pas de 10
   // infobulle : délai d'apparition des infobulles des pages, en ms (0 à 2500, pas de 100)
-  affichage: { echelle: 0, infobulle: 0 },
+  // theme (2.14.0) : « system » (selon Windows), « light » ou « dark », pour toutes les fenêtres
+  affichage: { echelle: 0, infobulle: 0, theme: 'system' },
   // Fermer la fenêtre la cache et garde l'application en arrière-plan (icône de la
   // zone de notification, comme Modding Manager) ; bulle d'explication déjà montrée ?
   arrierePlan: { fermeture: true, bulleMontree: false },

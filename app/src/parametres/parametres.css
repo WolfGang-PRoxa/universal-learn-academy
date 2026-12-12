@@ -312,6 +312,39 @@ main {
   font-size: 0.9rem;
 }
 
+/* Choix en segments (thème, 2.14.0) : boutons radio côte à côte, qui passent à la ligne
+   quand la place manque */
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.segments label {
+  display: inline-flex;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.segments label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-doux);
+  font-weight: 600;
+}
+.segments label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.segments input {
+  margin: 0;
+  accent-color: var(--accent-fort);
+}
+
 /* IA préférées : blocs ordonnés, déplaçables */
 .ia-ordre {
   display: grid;
@@ -745,14 +778,16 @@ dialog .ligne {
   }
 }
 
-/* Panneau centré : toute la fenêtre moins une marge de 24 px (12 px sur une petite
-   fenêtre), au plus 1500 x 1100 */
+/* Panneau centré (2.14.0, mise en page adaptative) : toute la fenêtre moins une marge
+   qui grandit avec elle (12 px sur une petite fenêtre, 48 px sur un très grand écran),
+   sans largeur maximale : sur un grand écran, les cartes se rangent en plus de colonnes */
 .integre .panneau {
+  --marge-panneau: clamp(12px, 1.6vw, 48px);
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(calc(100vw - 48px), 1500px);
-  height: min(calc(100vh - 48px), 1100px);
+  width: calc(100vw - 2 * var(--marge-panneau));
+  height: calc(100vh - 2 * clamp(12px, 2.4vh, 48px));
   display: flex;
   flex-direction: column;
   background: var(--fond);
@@ -764,13 +799,6 @@ dialog .ligne {
   overflow: hidden;
   container: panneau / inline-size;
   animation: montee 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-@media (max-width: 640px), (max-height: 520px) {
-  .integre .panneau {
-    width: calc(100vw - 24px);
-    height: calc(100vh - 24px);
-    border-radius: 14px;
-  }
 }
 .integre body.fermeture .voile {
   animation: disparition 0.13s ease-in both;

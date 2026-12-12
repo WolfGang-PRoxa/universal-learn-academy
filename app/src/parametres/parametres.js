@@ -337,6 +337,45 @@ function carteArrierePlan() {
 
 /* -- Échelle de l'interface ------------------------------------------------------ */
 
+// Thème (2.14.0) : « Selon Windows » (le système), « Clair » ou « Sombre », pour toutes les
+// fenêtres (nativeTheme.themeSource, main.js)
+function choixTheme() {
+  const actuel = (reglages.affichage && reglages.affichage.theme) || 'system';
+  const noms = {
+    system: t(info.plateforme === 'win32' ? 'p.theme.systemeWindows' : 'p.theme.systeme'),
+    light: t('p.theme.clair'),
+    dark: t('p.theme.sombre'),
+  };
+  const option = (valeur) =>
+    h(
+      'label',
+      {},
+      h('input', {
+        type: 'radio',
+        name: 'theme',
+        value: valeur,
+        checked: actuel === valeur,
+        onChange: async () => {
+          const r = await enregistrer({ affichage: { theme: valeur } });
+          note(t('p.theme.note', { nom: noms[(r.affichage && r.affichage.theme) || 'system'] }));
+        },
+      }),
+      h('span', {}, noms[valeur]),
+    );
+  return h(
+    'div',
+    { class: 'champ' },
+    h('span', { id: 'theme-libelle' }, t('p.theme.libelle')),
+    h(
+      'div',
+      { class: 'segments', role: 'radiogroup', 'aria-labelledby': 'theme-libelle' },
+      option('system'),
+      option('light'),
+      option('dark'),
+    ),
+  );
+}
+
 function carteAffichage() {
   const actuelle = (reglages.affichage && reglages.affichage.echelle) || 0;
   const options = [h('option', { value: '0' }, t('p.echelle.auto'))];
@@ -391,6 +430,8 @@ function carteAffichage() {
     'echelle',
     t('p.echelle.titre'),
     t('p.echelle.description'),
+    choixTheme(),
+    h('p', { class: 'aide' }, t('p.theme.aide')),
     h('label', { class: 'champ' }, h('span', {}, t('p.echelle.libelle')), choix),
     h('p', { class: 'aide' }, t('p.echelle.aide')),
     h(
@@ -1789,11 +1830,17 @@ function carteAPropos() {
       'div',
       { class: 'ligne' },
       bouton(t('p.apropos.ouvrirParametres'), { genre: 'leger', onClick: () => api.ouvrirDossier('parametres') }),
+      info.journal
+        ? bouton(t('p.apropos.ouvrirJournal'), { genre: 'leger', onClick: () => api.ouvrirJournal() })
+        : null,
       info.journaux
         ? bouton(t('p.apropos.ouvrirJournaux'), { genre: 'leger', onClick: () => api.ouvrirDossier('journaux') })
         : null,
       bouton(t('p.apropos.redemarrer'), { genre: 'leger', onClick: () => api.redemarrer() }),
     ),
+    // Signaler un problème (2.14.0) : issue préremplie sur le dépôt public, sans compte ici
+    h('p', { class: 'aide' }, t('p.apropos.signalerAide')),
+    h('div', { class: 'ligne' }, bouton(t('p.apropos.signaler'), { onClick: () => api.signaler() })),
   );
 }
 
@@ -1957,15 +2004,16 @@ cartes.append(...SECTIONS.map(([, , fabriquer]) => fabriquer()));
 for (const id of ['fenetre', 'claude-modeles']) document.getElementById(id)?.classList.add('large');
 
 /* Rangement en colonnes, sans trous (même logique que les blocs de l'accueil) :
-   1 colonne sous 860 px de panneau, puis autant de colonnes d'au moins 420 px que
-   la largeur en permet (3 au plus). L'ordre est gardé ; une carte large prend toute
+   1 colonne sous 860 px de panneau, puis autant de colonnes d'au moins 440 px que
+   la largeur en permet (4 au plus, sur un très grand écran : 2.14.0). L'ordre est gardé ; une carte large prend toute
    la ligne, et la dernière petite carte d'une ligne incomplète s'élargit jusqu'au
    bord. Toutes les cartes d'une ligne ont la même hauteur. */
-const LARGEUR_MIN_CARTE = 420;
+const LARGEUR_MIN_CARTE = 440;
+const COLONNES_MAX = 4;
 function colonnes() {
   if (document.getElementById('panneau').clientWidth < 860) return 1;
   const ecart = parseFloat(getComputedStyle(cartes).columnGap) || 16;
-  return Math.max(1, Math.min(3, Math.floor((cartes.clientWidth + ecart) / (LARGEUR_MIN_CARTE + ecart))));
+  return Math.max(1, Math.min(COLONNES_MAX, Math.floor((cartes.clientWidth + ecart) / (LARGEUR_MIN_CARTE + ecart))));
 }
 export function plan(larges, n) {
   // larges : [bool…] dans l'ordre ; renvoie la largeur (en colonnes) de chaque carte

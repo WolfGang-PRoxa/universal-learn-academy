@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* Installe l'application Studies, puis la lance (appelé par lancer-app.bat et
+/* Installe l'application de développement « ULA (dev) », puis la lance (appelé par lancer-app.bat et
    lancer-app.sh).
 
    Electron pèse plus de 300 Mo : il va dans le dossier local de l'outil
@@ -18,8 +18,11 @@ const paquet = require('./package.json');
 
 const WINDOWS = process.platform === 'win32';
 const DOSSIER = dossierLocal('app');
-const SORTIE = path.join(DOSSIER, 'Studies-' + process.platform + '-' + process.arch);
-const EXECUTABLE = path.join(SORTIE, WINDOWS ? 'Studies.exe' : 'Studies');
+const NAME = 'ULA (dev)';
+const SORTIE = path.join(DOSSIER, NAME + '-' + process.platform + '-' + process.arch);
+const EXECUTABLE = path.join(SORTIE, WINDOWS ? NAME + '.exe' : NAME);
+// Jusqu'à la version 1.0.0 de ce programme, la copie s'appelait « Studies » (ancien nom d'ULA)
+const LEGACY_OUTPUT = path.join(DOSSIER, 'Studies-' + process.platform + '-' + process.arch);
 const NOUVELLE = path.join(DOSSIER, 'nouvelle');
 const INSTALLATION = path.join(DOSSIER, 'installation.json');
 const VERSIONS = { app: paquet.version, electron: paquet.dependancesLocales.electron };
@@ -34,7 +37,9 @@ function aJour() {
 }
 
 async function installer() {
-  console.log("Installation de l'application Studies dans " + DOSSIER + ' (Electron, environ 100 Mo à télécharger)…');
+  console.log(
+    "Installation de l'application " + NAME + ' dans ' + DOSSIER + ' (Electron, environ 100 Mo à télécharger)…',
+  );
   const pkg = path.join(DOSSIER, 'package.json');
   if (!fs.existsSync(pkg))
     fs.writeFileSync(pkg, JSON.stringify({ name: 'studies-app-dependances', private: true }, null, 2));
@@ -54,7 +59,7 @@ async function installer() {
   await packager({
     dir: path.join(__dirname, 'amorce'),
     out: NOUVELLE,
-    name: 'Studies',
+    name: NAME,
     appVersion: VERSIONS.app,
     electronVersion: VERSIONS.electron,
     platform: process.platform,
@@ -63,9 +68,10 @@ async function installer() {
     prune: false,
     asar: false,
     quiet: true,
-    win32metadata: { CompanyName: 'Studies', FileDescription: 'Studies', ProductName: 'Studies' },
+    win32metadata: { CompanyName: 'WolfGang-PRoxa', FileDescription: NAME, ProductName: NAME },
   });
   remplacer();
+  removeLegacyCopy();
   fs.writeFileSync(INSTALLATION, JSON.stringify(VERSIONS, null, 2));
 }
 
@@ -79,7 +85,7 @@ function remplacer() {
       fs.renameSync(SORTIE, ancienne);
     } catch (e) {
       fs.rmSync(NOUVELLE, { recursive: true, force: true });
-      throw new Error('Studies est ouvert : le fermer, puis relancer.', { cause: e });
+      throw new Error(NAME + ' est ouvert : le fermer, puis relancer.', { cause: e });
     }
   }
   fs.renameSync(path.join(NOUVELLE, path.basename(SORTIE)), SORTIE);
@@ -87,10 +93,20 @@ function remplacer() {
   fs.rmSync(ancienne, { recursive: true, force: true });
 }
 
+// L'ancienne copie « Studies » (plus de 300 Mo) part une fois la nouvelle installée.
+// Ouverte, Windows refuse : elle partira à la prochaine réinstallation.
+function removeLegacyCopy() {
+  try {
+    fs.rmSync(LEGACY_OUTPUT, { recursive: true, force: true });
+  } catch (e) {
+    console.log("L'ancienne copie Studies est encore ouverte : elle sera retirée la prochaine fois.");
+  }
+}
+
 function lancer(args) {
   fs.writeFileSync(path.join(SORTIE, 'racine.json'), JSON.stringify({ racine: RACINE }, null, 2));
   const env = Object.assign({}, process.env);
-  delete env.ELECTRON_RUN_AS_NODE; // posée par un terminal de VS Code : Studies.exe se prendrait pour Node
+  delete env.ELECTRON_RUN_AS_NODE; // posée par un terminal de VS Code : l'exécutable se prendrait pour Node
   spawn(EXECUTABLE, args, { cwd: DOSSIER, env, detached: true, stdio: 'ignore' }).unref();
 }
 

@@ -51,6 +51,7 @@ const integres = require('./parametres-integres');
 const docIntegree = integres.documentation;
 const doc = require('./documentation');
 const { ID_APP, URL_RELEASES } = require('./depot');
+const logger = require('./logger');
 
 const NOM = 'Universal Learn Academy';
 
@@ -58,6 +59,11 @@ const NOM = 'Universal Learn Academy';
 const essai = process.env.ULA_USER_DATA || process.env.STUDIES_USER_DATA;
 if (essai) app.setPath('userData', essai);
 else migrerParametres();
+
+// Journal (2.14.0) : <userData>\logs\universal-learn-academy.log, et capture des erreurs
+// non prévues (processus principal, fenêtres, processus enfants), voir logger.js
+logger.init();
+logger.capture();
 
 // Jusqu'à la version 1.0.3, l'application s'appelait Studies : ses paramètres étaient
 // dans %APPDATA%\Studies (~/.config/Studies). Ils sont repris une fois.
@@ -125,6 +131,39 @@ function annoncerInfobulle() {
     f.webContents.executeJavaScript(`window.ulaInfobulles && window.ulaInfobulles(${ms})`, false).catch(() => {});
   }
 }
+// Réglage « affichage.theme » (2.14.0) : « system » (selon Windows, par défaut), « light »
+// ou « dark ». nativeTheme.themeSource l'applique à toutes les fenêtres : leurs pages
+// suivent prefers-color-scheme. Le bouton soleil/lune de la barre des cours (cours.js) le
+// change par un message de console « __ula_theme__:dark » ; chaque page reçoit ensuite
+// window.ulaTheme(), qui retire le thème qu'elle avait forcé pour son animation.
+const THEMES = ['system', 'light', 'dark'];
+const MARQUE_THEME = '__ula_theme__:';
+function themeValide(v) {
+  return THEMES.includes(v) ? v : 'system';
+}
+function appliquerTheme() {
+  nativeTheme.themeSource = themeValide((reglages.lire().affichage || {}).theme);
+}
+function annoncerTheme() {
+  appliquerTheme();
+  for (const f of BrowserWindow.getAllWindows()) {
+    if (f.isDestroyed()) continue;
+    f.webContents.executeJavaScript('window.ulaTheme && window.ulaTheme()', false).catch(() => {});
+  }
+}
+function changerTheme(theme) {
+  reglages.modifier({ affichage: { theme: themeValide(theme) } });
+  annoncerTheme();
+}
+app.on('web-contents-created', (e, contenu) => {
+  contenu.on('console-message', (ev, ...anciens) => {
+    const message = ev && ev.message !== undefined ? ev.message : anciens[1];
+    if (typeof message === 'string' && message.startsWith(MARQUE_THEME))
+      changerTheme(message.slice(MARQUE_THEME.length).trim());
+  });
+});
+appliquerTheme();
+
 function facteurEchelle() {
   return (echelleValide((reglages.lire().affichage || {}).echelle) || 100) / 100;
 }
@@ -233,11 +272,12 @@ function signalerDeplacement(r, source, cible) {
       detail: r.message,
     });
   else if (!r.ok)
-    dialog.showMessageBoxSync({
-      type: 'error',
+    logger.showErrorSync({
       title: NOM,
+      scope: 'data',
       message: t('m.deplacement.echec', { source, cible }),
-      detail: t('m.deplacement.raison.' + r.raison, { cible }) + (r.raison === 'copie' ? '\n' + r.message : ''),
+      detail: t('m.deplacement.raison.' + r.raison, { cible }),
+      error: r.message ? new Error(r.message) : null,
     });
 }
 
@@ -274,12 +314,13 @@ async function dossierDesDonnees() {
         try {
           await synchroniserOutils(donnees.dossierOutilsLocal());
         } catch (e) {
-          dialog.showErrorBox(
-            NOM,
-            t('m.preparation.echec', {
-              message: e.code === 'OUTILS_INTROUVABLES' ? t('m.outilsIntrouvables', { dossier: e.dossier }) : e.message,
-            }),
-          );
+          logger.showErrorSync({
+            title: NOM,
+            scope: 'tools',
+            message: t('m.erreur.preparation'),
+            detail: e.code === 'OUTILS_INTROUVABLES' ? t('m.erreur.outilsIntrouvables') : t('m.erreur.preparationAide'),
+            error: e.code === 'OUTILS_INTROUVABLES' ? new Error(`tools not found: ${e.dossier}`) : e,
+          });
           return null;
         }
       }
@@ -538,6 +579,7 @@ function enregistrerIpc() {
     dossierLocal: donnees.dossierOutilsLocal(),
     dossierParDefaut: donnees.dossierParDefaut(),
     journaux: diagnostic.dossier(),
+    journal: logger.file(),
     zoneNotification: arrierePlan.zone(),
     intervalleMaj: majs.INTERVALLE_MS,
   }));
@@ -553,6 +595,8 @@ function enregistrerIpc() {
     return dossier ? shell.openPath(dossier) : false;
   });
   traiter('app:ouvrir-releases', () => shell.openExternal(URL_RELEASES));
+  traiter('app:ouvrir-journal', () => logger.openLog());
+  traiter('app:signaler', (evenement) => logger.reportProblem(fenetreDe(evenement.sender)));
 
   traiter('reglages:lire', () => reglages.publics());
   traiter('reglages:modifier', (partiel) => {
@@ -569,6 +613,7 @@ function enregistrerIpc() {
       sur.affichage = {};
       if (a.echelle !== undefined) sur.affichage.echelle = echelleValide(a.echelle);
       if (a.infobulle !== undefined) sur.affichage.infobulle = infobulleValide(a.infobulle);
+      if (a.theme !== undefined) sur.affichage.theme = themeValide(a.theme);
     }
     if (sur.arrierePlan) sur.arrierePlan = { fermeture: sur.arrierePlan.fermeture !== false };
     delete sur.synchro;
@@ -576,6 +621,7 @@ function enregistrerIpc() {
     const r = reglages.publics(reglages.modifier(sur));
     if (sur.affichage && sur.affichage.echelle !== undefined) annoncerEchelle();
     if (sur.affichage && sur.affichage.infobulle !== undefined) annoncerInfobulle();
+    if (sur.affichage && sur.affichage.theme !== undefined) annoncerTheme();
     return r;
   });
   traiter('fenetre:ecrans', () => lancement.ecrans());
@@ -851,12 +897,24 @@ async function demarrer() {
     // Bouton « Quitter » de la barre des pages (/_app/quitter, 2.11.0) : ferme vraiment
     // l'application, même quand la croix la garde en arrière-plan
     quitterApplication: () => app.quit(),
+    // Journal et erreurs (2.14.0, logger.js) : le programme des outils note ses erreurs
+    // dans le journal de l'application et affiche la même boîte d'erreur
+    log: { info: logger.info, warn: logger.warn, error: logger.error },
+    showError: (options) => logger.showError(options),
+    reportProblem: () => logger.reportProblem(),
+    logFile: () => logger.file(),
   };
 
   try {
     require(path.join(outils, 'app', 'principal.js'));
   } catch (e) {
-    dialog.showErrorBox(NOM, t('m.outilsEchec', { message: e.message, dossier: outils }));
+    logger.showErrorSync({
+      title: NOM,
+      scope: 'tools',
+      message: t('m.erreur.outils'),
+      detail: t('m.erreur.outilsAide'),
+      error: Object.assign(e, { message: `${e.message} (${outils})` }),
+    });
     return app.quit();
   }
 

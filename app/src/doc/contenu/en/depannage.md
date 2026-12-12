@@ -31,6 +31,10 @@ A downloaded version installs when the application closes: use **Quit** (notific
 
 If the remembered position is no longer visible, the window opens maximised. Otherwise, choose **Large window** in [Settings › Window](parametres:fenetre).
 
+## Reporting a problem
+
+[Settings › About](parametres:a-propos) › **Report a problem** (or the Help menu) opens a prefilled GitHub issue in the browser: application version, system and, if the box stays ticked, the end of the log (`universal-learn-academy.log`, without tokens or keys). Describe what happened, then submit the issue. After an error, **Copy details** and **Open log** give the same information.
+
 ## Scrolling freezes
 
 The application keeps a log of freezes, `gels.log`, in the logs folder ([Settings › About](parametres:a-propos) › Open the logs folder). Attaching it to a report helps find the cause.
