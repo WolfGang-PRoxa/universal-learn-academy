@@ -72,7 +72,7 @@ module.exports = {
   'p.maj.titre': 'Mises à jour',
   'p.maj.description': 'Version installée : {version}',
   'p.maj.recherche': 'Recherche d’une mise à jour…',
-  'p.maj.disponible': 'Version {version} disponible : téléchargement en cours…',
+  'p.maj.disponible': 'Version {version} disponible.',
   'p.maj.telechargement': 'Téléchargement de la mise à jour : {pourcent} %',
   'p.maj.pret':
     'Version {version} prête : elle s’installera à la fermeture de Universal Learn Academy (icône de la zone de notification › Quitter), ou tout de suite avec « Redémarrer et installer ».',
@@ -81,13 +81,32 @@ module.exports = {
   'p.maj.erreur': 'Échec de la recherche : {message}',
   'p.maj.jamais': 'Aucune recherche depuis le lancement.',
   'p.maj.installer': 'Redémarrer et installer',
-  'p.maj.noteActive': 'Mises à jour automatiques activées',
-  'p.maj.noteDesactive': 'Mises à jour automatiques désactivées',
-  'p.maj.auto': 'Rechercher et installer les mises à jour automatiquement',
-  'p.maj.autoAide':
-    'Au démarrage, puis toutes les {duree} et au réveil du PC, même fenêtre fermée. La nouvelle version se télécharge en arrière-plan, une notification l’annonce, et elle s’installe à la fermeture de Universal Learn Academy (ou tout de suite avec « Redémarrer et installer »).',
+  'p.maj.noteActive': '{reglage} : activé',
+  'p.maj.noteDesactive': '{reglage} : désactivé',
+  'p.maj.auto': 'Rechercher les mises à jour automatiquement',
+  'p.maj.autoAide': 'Au démarrage, au réveil du PC, puis à la fréquence choisie ci-dessous, même fenêtre fermée.',
   'p.maj.rechercher': 'Rechercher maintenant',
   'p.maj.versions': 'Voir les versions publiées',
+  'p.maj.frequence': 'Fréquence de la recherche',
+  'p.maj.toutesLes': 'Toutes les {duree}',
+  'p.maj.toutesLesHeures': 'Toutes les heures',
+  'p.maj.noteFrequenceHeure': 'Recherche toutes les heures',
+  'p.maj.noteFrequence': 'Recherche toutes les {duree}',
+  'p.maj.autoTelecharger': 'Télécharger automatiquement',
+  'p.maj.autoTelechargerAide':
+    'La nouvelle version se télécharge en arrière-plan. Sinon, une notification l’annonce et le bouton « Télécharger » la récupère.',
+  'p.maj.installerFermeture': 'Installer à la fermeture',
+  'p.maj.installerFermetureAide':
+    'La version téléchargée s’installe quand on quitte Universal Learn Academy. Sinon, seulement avec « Redémarrer et installer ».',
+  'p.maj.montrerNouveautes': 'Montrer les nouveautés après une mise à jour',
+  'p.maj.montrerNouveautesAide': 'Au premier lancement d’une nouvelle version, une fois.',
+  'p.maj.telecharger': 'Télécharger',
+  'p.maj.voirNouveautes': 'Voir les nouveautés',
+  'p.maj.nouveautesTitre': 'Nouveautés de Universal Learn Academy {version}',
+  'p.maj.nouveautesVersion': 'Nouveautés de la version {version}',
+  'p.maj.aucuneNouveaute': 'Aucune nouveauté notée pour cette version',
+  'p.maj.derniere': 'Dernière recherche : {date}. {resultat}',
+  'p.maj.derniereJamais': 'Aucune recherche pour l’instant.',
   'p.maj.aide':
     'Les versions sont publiées sur GitHub (WolfGang-PRoxa/universal-learn-academy). Tant que ce dépôt est privé, seule une session GitHub CLI connectée (gh auth login) permet de les lire. Aucun jeton n’est enregistré dans l’application.',
 
@@ -122,7 +141,7 @@ module.exports = {
 
   'p.echelle.titre': 'Affichage',
   'p.echelle.description':
-    'Thème, taille des textes, des boutons et des fiches, et infobulles, dans toutes les fenêtres, paramètres compris.',
+    'Thème, taille des textes, des boutons et des fiches, défilement et infobulles, dans toutes les fenêtres, paramètres compris.',
   'p.theme.libelle': 'Thème',
   'p.theme.systemeWindows': 'Selon Windows',
   'p.theme.systeme': 'Selon le système',
@@ -137,6 +156,14 @@ module.exports = {
   'p.echelle.noteAuto': 'Échelle automatique (100 %)',
   'p.echelle.aide':
     'En automatique, les pages s’adaptent seules à la largeur de la fenêtre : les accueils occupent toute la largeur et tout grandit sur un grand écran. Un pourcentage agrandit ou réduit tout en plus, tout de suite et à chaque lancement. Ctrl + et Ctrl − (ou Ctrl et la molette) ajustent en plus, jusqu’à la fermeture ; Ctrl 0 revient à l’échelle choisie ici.',
+
+  'p.scroll.libelle': 'Défilement',
+  'p.scroll.off': 'Désactivé',
+  'p.scroll.default': 'Défaut',
+  'p.scroll.smooth': 'Fluide',
+  'p.scroll.note': 'Défilement : {nom}',
+  'p.scroll.aide':
+    'Désactivé : la molette et les liens déplacent la page d’un coup. Défaut : le défilement habituel. Fluide : la page glisse avec un léger amorti à chaque cran de molette. Le pavé tactile garde son défilement naturel.',
 
   'p.infobulle.libelle': 'Délai d’apparition des infobulles',
   'p.infobulle.valeur': '{s} s',
@@ -649,6 +676,9 @@ module.exports = {
   'm.maj.titre': 'Universal Learn Academy {version} est prête',
   'm.maj.texte':
     'Elle s’installera à la fermeture de l’application (icône de la zone de notification › Quitter), ou tout de suite : Paramètres › Mises à jour › Redémarrer et installer.',
+  'm.maj.texteManuel': 'Pour l’installer : Paramètres › Mises à jour › Redémarrer et installer.',
+  'm.maj.titreDisponible': 'Universal Learn Academy {version} est disponible',
+  'm.maj.texteDisponible': 'Pour la télécharger : Paramètres › Mises à jour › Télécharger.',
   'm.icone.ouvrir': 'Ouvrir {nom}',
   'm.icone.installer': 'Redémarrer et installer la version {version}',
   'm.icone.maj': 'Rechercher les mises à jour',

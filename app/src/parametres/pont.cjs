@@ -82,6 +82,8 @@ contextBridge.exposeInMainWorld('studies', {
     verifier: () => appeler('maj:verifier'),
     statut: () => appeler('maj:statut'),
     installer: () => appeler('maj:installer'),
+    telecharger: () => appeler('maj:telecharger'),
+    nouveautes: () => appeler('maj:nouveautes'),
     surStatut: ecouter('maj:statut'),
   },
 

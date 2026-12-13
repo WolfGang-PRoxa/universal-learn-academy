@@ -67,7 +67,7 @@ module.exports = {
   'p.maj.titre': 'Updates',
   'p.maj.description': 'Installed version: {version}',
   'p.maj.recherche': 'Checking for updates…',
-  'p.maj.disponible': 'Version {version} available: downloading…',
+  'p.maj.disponible': 'Version {version} available.',
   'p.maj.telechargement': 'Downloading the update: {pourcent} %',
   'p.maj.pret':
     'Version {version} is ready: it will be installed when Universal Learn Academy closes (notification area icon › Quit), or right away with “Restart and install”.',
@@ -76,13 +76,33 @@ module.exports = {
   'p.maj.erreur': 'Check failed: {message}',
   'p.maj.jamais': 'No check since launch.',
   'p.maj.installer': 'Restart and install',
-  'p.maj.noteActive': 'Automatic updates on',
-  'p.maj.noteDesactive': 'Automatic updates off',
-  'p.maj.auto': 'Check for and install updates automatically',
+  'p.maj.noteActive': '{reglage}: on',
+  'p.maj.noteDesactive': '{reglage}: off',
+  'p.maj.auto': 'Check for updates automatically',
   'p.maj.autoAide':
-    'At startup, then every {duree} and when the PC wakes up, even with the window closed. The new version downloads in the background, a notification announces it, and it is installed when Universal Learn Academy closes (or right away with “Restart and install”).',
+    'At startup, when the PC wakes up, then at the frequency chosen below, even with the window closed.',
   'p.maj.rechercher': 'Check now',
   'p.maj.versions': 'See published versions',
+  'p.maj.frequence': 'Check frequency',
+  'p.maj.toutesLes': 'Every {duree}',
+  'p.maj.toutesLesHeures': 'Every hour',
+  'p.maj.noteFrequenceHeure': 'Checking every hour',
+  'p.maj.noteFrequence': 'Checking every {duree}',
+  'p.maj.autoTelecharger': 'Download automatically',
+  'p.maj.autoTelechargerAide':
+    'The new version downloads in the background. Otherwise, a notification announces it and the “Download” button fetches it.',
+  'p.maj.installerFermeture': 'Install on quit',
+  'p.maj.installerFermetureAide':
+    'The downloaded version is installed when Universal Learn Academy quits. Otherwise, only with “Restart and install”.',
+  'p.maj.montrerNouveautes': 'Show what’s new after an update',
+  'p.maj.montrerNouveautesAide': 'On the first launch of a new version, once.',
+  'p.maj.telecharger': 'Download',
+  'p.maj.voirNouveautes': 'See what’s new',
+  'p.maj.nouveautesTitre': 'What’s new in Universal Learn Academy {version}',
+  'p.maj.nouveautesVersion': 'What’s new in version {version}',
+  'p.maj.aucuneNouveaute': 'No changes noted for this version',
+  'p.maj.derniere': 'Last check: {date}. {resultat}',
+  'p.maj.derniereJamais': 'No check yet.',
   'p.maj.aide':
     'Versions are published on GitHub (WolfGang-PRoxa/universal-learn-academy). While this repository is private, only a signed-in GitHub CLI session (gh auth login) can read them. No token is stored in the application.',
 
@@ -116,7 +136,8 @@ module.exports = {
   'p.arriere.noteQuitte': 'The close button will quit Universal Learn Academy',
 
   'p.echelle.titre': 'Display',
-  'p.echelle.description': 'Theme, size of text, buttons and cards, and tooltips, in every window, settings included.',
+  'p.echelle.description':
+    'Theme, size of text, buttons and cards, scrolling and tooltips, in every window, settings included.',
   'p.theme.libelle': 'Theme',
   'p.theme.systemeWindows': 'Match Windows',
   'p.theme.systeme': 'Match system',
@@ -131,6 +152,14 @@ module.exports = {
   'p.echelle.noteAuto': 'Automatic scale (100 %)',
   'p.echelle.aide':
     'On automatic, pages adapt to the window width by themselves: home pages use the full width and everything grows on a large screen. A percentage enlarges or shrinks everything on top of that, at once and at every launch. Ctrl + and Ctrl − (or Ctrl and the mouse wheel) adjust further until the window closes; Ctrl 0 returns to the scale chosen here.',
+
+  'p.scroll.libelle': 'Scrolling',
+  'p.scroll.off': 'Off',
+  'p.scroll.default': 'Default',
+  'p.scroll.smooth': 'Smooth',
+  'p.scroll.note': 'Scrolling: {nom}',
+  'p.scroll.aide':
+    'Off: the mouse wheel and links move the page at once. Default: the usual scrolling. Smooth: the page glides with a light easing at each wheel notch. The touchpad keeps its natural scrolling.',
 
   'p.infobulle.libelle': 'Tooltip delay',
   'p.infobulle.valeur': '{s} s',
@@ -633,6 +662,9 @@ module.exports = {
   'm.maj.titre': 'Universal Learn Academy {version} is ready',
   'm.maj.texte':
     'It will be installed when the application closes (notification area icon › Quit), or right away: Settings › Updates › Restart and install.',
+  'm.maj.texteManuel': 'To install it: Settings › Updates › Restart and install.',
+  'm.maj.titreDisponible': 'Universal Learn Academy {version} is available',
+  'm.maj.texteDisponible': 'To download it: Settings › Updates › Download.',
   'm.icone.ouvrir': 'Open {nom}',
   'm.icone.installer': 'Restart and install version {version}',
   'm.icone.maj': 'Check for updates',

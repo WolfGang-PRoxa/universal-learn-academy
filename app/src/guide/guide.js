@@ -88,6 +88,12 @@ const ou = (section, cleNav) =>
 
 /* -- Étapes ------------------------------------------------------------------------ */
 
+// Mises à jour automatiques (2.14.1) : la recherche est le réglage principal ; le détail
+// (fréquence, téléchargement, installation, nouveautés) se règle dans les paramètres
+function majAuto() {
+  return ((reglages && reglages.updates) || {}).autoCheck !== false;
+}
+
 const ETAPES = [
   {
     id: 'bienvenue',
@@ -468,11 +474,11 @@ const ETAPES = [
         h(
           'div',
           { class: 'choix' },
-          option('maj', 'auto', reglages.miseAJourAuto !== false, t('g.maj.auto'), t('g.maj.autoAide'), () =>
-            enregistrer({ miseAJourAuto: true }),
+          option('maj', 'auto', majAuto(), t('g.maj.auto'), t('g.maj.autoAide'), () =>
+            enregistrer({ updates: { autoCheck: true, autoDownload: true, installOnQuit: true } }),
           ),
-          option('maj', 'manuel', reglages.miseAJourAuto === false, t('g.maj.manuel'), t('g.maj.manuelAide'), () =>
-            enregistrer({ miseAJourAuto: false }),
+          option('maj', 'manuel', !majAuto(), t('g.maj.manuel'), t('g.maj.manuelAide'), () =>
+            enregistrer({ updates: { autoCheck: false, autoDownload: false, installOnQuit: false } }),
           ),
         ),
         info.installee ? null : h('p', { class: 'aide' }, t('g.maj.dev')),
@@ -622,7 +628,7 @@ const ETAPES = [
               t(reglages.arrierePlan.fermeture !== false ? 'g.arriere.garder' : 'g.arriere.quitter'),
             )
           : null,
-        ligne('p.nav.maj', t(reglages.miseAJourAuto !== false ? 'g.maj.auto' : 'g.maj.manuel')),
+        ligne('p.nav.maj', t(majAuto() ? 'g.maj.auto' : 'g.maj.manuel')),
         ligne('p.nav.donnees', (reglages.donnees && reglages.donnees.dossier) || info.dossierParDefaut),
         synchro && synchro.visible
           ? ligne('p.nav.synchro', t(synchro.auto === true ? 'g.synchro.oui' : 'g.synchro.non'))

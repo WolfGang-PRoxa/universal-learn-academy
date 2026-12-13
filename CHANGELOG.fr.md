@@ -6,6 +6,22 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+### Ajouts
+
+- Paramètres › Mises à jour : fréquence de la recherche (de toutes les 30 minutes à toutes les 24 heures, toutes les heures par défaut), téléchargement automatique, installation à la fermeture et nouveautés après une mise à jour se règlent chacun, et la carte affiche la dernière recherche. L’ancienne case unique est reprise : décochée, toutes les options automatiques restent désactivées.
+- Après une mise à jour, le premier lancement montre les nouveautés de la version (ce journal) ; « Voir les nouveautés » les remontre.
+- Paramètres › Affichage : défilement « Désactivé », « Défaut » ou « Fluide » (molette amortie), dans toutes les fenêtres, appliqué tout de suite.
+- Mon cursus : les blocs (L1, L2, L3…) se réordonnent en glissant leur en-tête ou par leur menu « ⋯ » (Afficher avant, Afficher après). Affichage seulement, gardé dans le profil.
+
+### Modifications
+
+- Listes déroulantes : la liste ouverte est dessinée par l’application, arrondie comme le reste de l’interface et exactement de la largeur de la liste fermée ; l’option choisie est teintée.
+- Catalogue : un cursus exemple ou un pack déjà dans le cursus affiche « Dans mon cursus » au lieu de proposer de l’ajouter à nouveau, « Compléter mon cursus (n cours) » s’il en manque une partie, et une coche sur chacun de ses cours déjà dans le cursus.
+
+### Corrections
+
+- Paramètres : les boutons de connexion à Claude, ChatGPT et Gemini ne touchent plus le message au-dessus d’eux ; de même pour le cadre personnalisé de la fenêtre.
+
 ## [2.14.0] - 2026-12-12
 
 ### Ajouts

@@ -12,15 +12,30 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAUT = {
-  // Recherche et installation des mises à jour au lancement
-  miseAJourAuto: true,
+  // Mises à jour de l'application (2.14.1, comme IMP et Lantern) : recherche au démarrage,
+  // au réveil du PC et toutes les intervalMinutes (30, 60, 180, 360, 720 ou 1440),
+  // téléchargement, installation à la fermeture, nouveautés montrées une fois après une
+  // mise à jour. lastCheck : dernière recherche { at, state, version?, message? } ;
+  // lastVersion : version lancée la dernière fois (pour les nouveautés). Remplace
+  // « miseAJourAuto » (jusqu'à 2.14.0), repris dans lire().
+  updates: {
+    autoCheck: true,
+    intervalMinutes: 60,
+    autoDownload: true,
+    installOnQuit: true,
+    showNotes: true,
+    lastCheck: null,
+    lastVersion: null,
+  },
   // Fenêtre au lancement : « agrandie » (par défaut) ou « personnalisee » (bornes)
   fenetre: { mode: 'agrandie', bornes: { x: 120, y: 80, width: 1400, height: 900 } },
   // Échelle de l'interface, en % : 0 pour « Automatique » (100 %, la page s'adapte
   // seule à la largeur de la fenêtre), sinon de 50 à 200 par pas de 10
   // infobulle : délai d'apparition des infobulles des pages, en ms (0 à 2500, pas de 100)
   // theme (2.14.0) : « system » (selon Windows), « light » ou « dark », pour toutes les fenêtres
-  affichage: { echelle: 0, infobulle: 0, theme: 'system' },
+  // scroll (2.14.1) : défilement « off » (désactivé), « default » (celui de Chromium) ou
+  // « smooth » (fluide, amorti à la molette), dans toutes les pages (smooth-scroll.js)
+  affichage: { echelle: 0, infobulle: 0, theme: 'system', scroll: 'default' },
   // Fermer la fenêtre la cache et garde l'application en arrière-plan (icône de la
   // zone de notification, comme Modding Manager) ; bulle d'explication déjà montrée ?
   arrierePlan: { fermeture: true, bulleMontree: false },
@@ -82,7 +97,13 @@ function lire() {
   } catch (e) {
     /* absent ou illisible */
   }
-  return fusion(DEFAUT, brut);
+  const r = fusion(DEFAUT, brut);
+  // Ancienne case « Rechercher et installer automatiquement » décochée : toutes les
+  // options automatiques restent désactivées (la clé disparaît à la prochaine écriture)
+  if (estObjet(brut) && !estObjet(brut.updates) && brut.miseAJourAuto === false)
+    Object.assign(r.updates, { autoCheck: false, autoDownload: false, installOnQuit: false, showNotes: false });
+  delete r.miseAJourAuto;
+  return r;
 }
 
 /** Écriture atomique : fichier temporaire puis renommage. */

@@ -346,6 +346,8 @@ function arbre(racine, nomProfil) {
   };
   const a = parcourir(p.dossier, 0);
   a.type = 'profil';
+  // Blocs de la racine dans l'ordre choisi sur l'accueil (blockOrder), les autres ensuite
+  a.enfants = sortByBlockOrder(a.enfants, blockOrder(p));
   // Un dossier sans aucun cours dans son sous-arbre (documents, travaux…) est montré
   // replié : seuls les dossiers du cursus se déplient
   (function elaguer(n) {
@@ -359,6 +361,58 @@ function arbre(racine, nomProfil) {
   })(a);
   cache = { cle, date: Date.now(), arbre: a };
   return a;
+}
+
+/* -- Ordre des blocs du cursus (2.14.1) --------------------------------------
+   Présentation seulement : l'ordre des dossiers de la racine de l'espace (L1, L2,
+   L3…) tel que l'utilisateur l'a choisi sur l'accueil. Il est gardé dans la fiche
+   du profil (ula-profil.json, blockOrder : noms de dossiers), qui suit la
+   synchronisation git de l'espace. Un dossier absent de la liste vient après les
+   autres, dans l'ordre alphabétique ; les fichiers et dossiers ne bougent pas. */
+
+function blockOrder(p) {
+  const order = p && p.fiche && p.fiche.blockOrder;
+  return Array.isArray(order) ? order.filter((n) => typeof n === 'string') : [];
+}
+
+function sortByBlockOrder(children, order) {
+  const rank = new Map(order.map((name, i) => [name, i]));
+  return children
+    .map((child, i) => ({ child, i }))
+    .sort((x, y) => {
+      const rx = rank.has(x.child.nom) ? rank.get(x.child.nom) : Infinity;
+      const ry = rank.has(y.child.nom) ? rank.get(y.child.nom) : Infinity;
+      return rx === ry ? x.i - y.i : rx - ry;
+    })
+    .map((x) => x.child);
+}
+
+/** Enregistre l'ordre des blocs de la racine de l'espace ; renvoie la liste gardée. */
+function setBlockOrder(racine, nomProfil, names) {
+  const p = profil(racine, nomProfil);
+  if (!p) throw new Error(tr(`Profil introuvable : ${nomProfil}`, `Profile not found: ${nomProfil}`));
+  if (!Array.isArray(names)) throw new Error(tr('Ordre des blocs invalide.', 'Invalid block order.'));
+  const existing = new Set(
+    fs
+      .readdirSync(p.dossier, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name),
+  );
+  const order = [...new Set(names.map(String))].filter((n) => existing.has(n));
+  const fiche = Object.assign({}, p.fiche, { blockOrder: order });
+  if (!order.length) delete fiche.blockOrder;
+  ecrireJson(path.join(p.dossier, FICHE_PROFIL), fiche);
+  oublierCache();
+  return order;
+}
+
+/** Un dossier de la racine change de nom : il garde sa place dans l'ordre des blocs. */
+function renameInBlockOrder(p, oldName, newName) {
+  const order = blockOrder(p);
+  const i = order.indexOf(oldName);
+  if (i < 0) return;
+  order[i] = newName;
+  ecrireJson(path.join(p.dossier, FICHE_PROFIL), Object.assign({}, p.fiche, { blockOrder: order }));
 }
 
 /** Liens d'un profil vers les cours : [{ cours, chemin }] (chemin relatif à la racine) */
@@ -473,6 +527,8 @@ function renommer(racine, nomProfil, chemin, nom) {
   if (fs.existsSync(cible) && cible.toLowerCase() !== abs.toLowerCase())
     throw new Error(tr('Un dossier porte déjà ce nom.', 'A folder already has this name.'));
   fs.renameSync(abs, cible);
+  if (path.resolve(path.dirname(abs)) === path.resolve(p.dossier))
+    renameInBlockOrder(p, path.basename(abs), path.basename(cible));
   oublierCache();
   return rel(racine, cible);
 }
@@ -577,6 +633,7 @@ module.exports = {
   profilActif,
   choisirProfil,
   arbre,
+  setBlockOrder,
   liens,
   lienDuCours,
   ajouterCours,

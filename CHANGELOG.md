@@ -6,6 +6,22 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+### Added
+
+- Settings › Updates: check frequency (every 30 minutes to every 24 hours, every hour by default), automatic download, install on quit and “what’s new” after an update can each be turned on or off, and the card shows the last check. The former single box is carried over: unchecked, every automatic option stays off.
+- After an update, the first launch shows what’s new in the version (this changelog); “See what’s new” shows it again.
+- Settings › Display: scrolling “Off”, “Default” or “Smooth” (eased mouse wheel), in every window, applied at once.
+- My curriculum: blocks (L1, L2, L3…) can be reordered by dragging their header or from their “⋯” menu (Show earlier, Show later). Display only, kept in the profile.
+
+### Changed
+
+- Drop-down lists: the open list is drawn by the application, rounded like the rest of the interface and exactly as wide as the closed list; the chosen option is tinted.
+- Catalogue: a sample curriculum or pack already in the curriculum shows “In my curriculum” instead of offering to add it again, “Complete my curriculum (n courses)” when part of it is missing, and a check on each of its courses already in the curriculum.
+
+### Fixed
+
+- Settings: the Claude, ChatGPT and Gemini connection buttons no longer touch the message above them; same for the custom window frame.
+
 ## [2.14.0] - 2026-12-12
 
 ### Added

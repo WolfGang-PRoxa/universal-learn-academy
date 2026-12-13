@@ -219,6 +219,16 @@ main {
   gap: 8px;
   align-items: center;
 }
+/* Blocs qui empilent plusieurs éléments (état d'une connexion puis ses boutons, cadre
+   personnalisé de la fenêtre) : même espacement que dans une carte (2.14.1) */
+.choix-etat,
+.carte-perso {
+  display: grid;
+  gap: 12px;
+}
+.choix-etat:empty {
+  display: none;
+}
 
 .bouton {
   display: inline-flex;
@@ -277,6 +287,7 @@ main {
   cursor: pointer;
 }
 .interrupteur input {
+  flex: none;
   width: 18px;
   height: 18px;
   margin-top: 2px;
@@ -439,6 +450,89 @@ main {
 .saisie::placeholder {
   color: var(--texte-2);
   opacity: 0.8;
+}
+/* Listes déroulantes (2.14.1) : comme celles de la charte (cours.css), la liste ouverte
+   est dessinée par la page (appearance: base-select) au lieu de Windows, qui la faisait
+   carrée : coins arrondis, ombre, options arrondies au survol. */
+select.saisie {
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  select.saisie,
+  select.saisie::picker(select) {
+    appearance: base-select;
+  }
+  select.saisie {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-inline-end: 12px;
+  }
+  select.saisie::picker-icon {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin: 0 2px;
+    border-right: 1.5px solid var(--texte-2);
+    border-bottom: 1.5px solid var(--texte-2);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 0.15s ease;
+  }
+  select.saisie:open::picker-icon {
+    transform: translateY(25%) rotate(225deg);
+  }
+  select.saisie:open {
+    border-color: var(--accent);
+  }
+  select.saisie::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--bordure-forte);
+    border-radius: var(--rayon);
+    background: var(--surface);
+    color: var(--texte);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    max-height: min(22rem, 60vh);
+    /* Exactement la largeur de la case (Romain, 2.14.1) */
+    box-sizing: border-box;
+    inline-size: anchor-size(inline);
+    min-inline-size: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bordure-forte) transparent;
+  }
+  /* Option choisie : teintée plutôt que cochée, pour que le texte des options tombe sous
+     celui de la case et tienne dans la même largeur */
+  select.saisie option {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-height: 32px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  select.saisie option::checkmark {
+    display: none;
+  }
+  select.saisie option:hover,
+  select.saisie option:focus-visible {
+    outline: none;
+    background: var(--surface-2);
+  }
+  select.saisie option:checked {
+    background: var(--accent-doux);
+    color: var(--accent-fort);
+    font-weight: 600;
+  }
+  select.saisie option:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  select.saisie::picker-icon {
+    transition: none;
+  }
 }
 /* Champs côte à côte (Profil) : chacun prend sa part, ils passent l'un sous l'autre
    dans une carte étroite ; « avec-bouton » aligne un bouton sur le bas du champ */
@@ -724,7 +818,8 @@ dialog .ligne {
 }
 
 /* Échelle de l'interface : liste de la largeur de son contenu */
-#affichage select.saisie {
+#affichage select.saisie,
+#mises-a-jour select.saisie {
   width: auto;
   min-width: 12rem;
   justify-self: start;
@@ -1044,4 +1139,38 @@ dialog .ligne {
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--texte-2);
+}
+
+/* Nouveautés après une mise à jour (2.14.1) */
+dialog.nouveautes {
+  max-width: min(640px, calc(100vw - 48px));
+  width: 100%;
+}
+.nouveautes-corps {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  margin-top: 8px;
+  padding-right: 6px;
+  font-size: 0.93rem;
+}
+.nouveautes-corps h3 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+.nouveautes-corps h4 {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+  color: var(--texte-2);
+}
+.nouveautes-corps ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 6px;
+}
+.nouveautes-corps code {
+  font-size: 0.88em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
 }

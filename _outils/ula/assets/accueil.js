@@ -899,19 +899,114 @@
       });
   }
 
-  // Bloc d'un dossier du cursus : ses cours en grille de boutons, puis ses sous-dossiers
-  function blocDossier(n, sous) {
+  /* -- Ordre des blocs de « Mon cursus » (2.14.1) -----------------------------------------
+     Présentation seulement : un bloc de la racine se glisse par son en-tête, ou se déplace
+     par son menu « ⋯ » (Afficher avant, Afficher après). L'ordre est gardé dans la fiche
+     du profil (POST cursus/order) ; les dossiers ne bougent pas sur le disque. */
+  function blocsOrdonnables(grille) {
+    return Array.prototype.filter.call(grille.children, function (b) {
+      return b.dataset.nom !== undefined;
+    });
+  }
+  function enregistrerOrdre(grille) {
+    repartir(grille);
+    var noms = blocsOrdonnables(grille).map(function (b) {
+      return b.dataset.nom;
+    });
+    return api('POST', 'ula/cursus/order', { names: noms }).then(charger);
+  }
+  function actionsOrdre(bloc, place) {
+    var b = [];
+    if (!place.premier)
+      b.push(
+        bouton(T('cursus.afficherAvant'), null, function () {
+          var grille = bloc.parentNode;
+          var liste = blocsOrdonnables(grille);
+          var i = liste.indexOf(bloc);
+          if (i > 0) grille.insertBefore(bloc, liste[i - 1]);
+          return enregistrerOrdre(grille);
+        }),
+      );
+    if (!place.dernier)
+      b.push(
+        bouton(T('cursus.afficherApres'), null, function () {
+          var grille = bloc.parentNode;
+          var liste = blocsOrdonnables(grille);
+          var i = liste.indexOf(bloc);
+          if (i >= 0 && i < liste.length - 1) grille.insertBefore(bloc, liste[i + 1].nextSibling);
+          return enregistrerOrdre(grille);
+        }),
+      );
+    return b;
+  }
+  var blocGlisse = null;
+  function rendreDeplacable(bloc, tete, nom) {
+    bloc.dataset.nom = nom;
+    tete.draggable = true;
+    tete.classList.add('ula-poignee');
+    tete.title = T('cursus.glisserBloc');
+    tete.addEventListener('dragstart', function (e) {
+      if (e.target.closest && e.target.closest('.ula-menu')) return e.preventDefault();
+      blocGlisse = bloc;
+      bloc.classList.add('ula-glisse');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', nom);
+      try {
+        e.dataTransfer.setDragImage(bloc, 24, 18);
+      } catch (err) {
+        /* image par défaut */
+      }
+    });
+    tete.addEventListener('dragend', function () {
+      bloc.classList.remove('ula-glisse');
+      blocGlisse = null;
+      document.querySelectorAll('.ula-depot-avant, .ula-depot-apres').forEach(function (x) {
+        x.classList.remove('ula-depot-avant', 'ula-depot-apres');
+      });
+    });
+    // Côté du dépôt : la moitié haute-gauche du bloc visé place avant, l'autre après
+    function avant(e) {
+      var r = bloc.getBoundingClientRect();
+      return (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height < 1;
+    }
+    bloc.addEventListener('dragover', function (e) {
+      if (!blocGlisse || blocGlisse === bloc || blocGlisse.parentNode !== bloc.parentNode) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      var a = avant(e);
+      bloc.classList.toggle('ula-depot-avant', a);
+      bloc.classList.toggle('ula-depot-apres', !a);
+    });
+    bloc.addEventListener('dragleave', function (e) {
+      if (!bloc.contains(e.relatedTarget)) bloc.classList.remove('ula-depot-avant', 'ula-depot-apres');
+    });
+    bloc.addEventListener('drop', function (e) {
+      if (!blocGlisse || blocGlisse === bloc || blocGlisse.parentNode !== bloc.parentNode) return;
+      e.preventDefault();
+      var glisse = blocGlisse;
+      var grille = bloc.parentNode;
+      bloc.classList.remove('ula-depot-avant', 'ula-depot-apres');
+      grille.insertBefore(glisse, avant(e) ? bloc : bloc.nextSibling);
+      enregistrerOrdre(grille).catch(afficherErreur);
+    });
+  }
+
+  // Bloc d'un dossier du cursus : ses cours en grille de boutons, puis ses sous-dossiers.
+  // place (blocs de la racine) : { premier, dernier } pour l'ordre des blocs (2.14.1)
+  function blocDossier(n, sous, place) {
     var bloc = el(sous ? 'div' : 'li', sous ? 'ula-sous-bloc' : 'ula-bloc');
     var k = nombreCours(n);
     if (!sous) bloc.dataset.cours = k;
-    bloc.appendChild(
-      teteBloc(
-        sous ? 'h4' : 'h3',
-        n.nom,
-        Tn('cursus.nbCours', k),
-        menuActions(actionsNoeud(n), T('cursus.actionsDossier', { nom: n.nom })),
-      ),
+    var actions = actionsNoeud(n);
+    if (place) actions = actions.concat(actionsOrdre(bloc, place));
+    var tete = teteBloc(
+      sous ? 'h4' : 'h3',
+      n.nom,
+      Tn('cursus.nbCours', k),
+      menuActions(actions, T('cursus.actionsDossier', { nom: n.nom })),
     );
+    bloc.appendChild(tete);
+    if (place) rendreDeplacable(bloc, tete, n.nom);
     var enfants = n.enfants || [];
     var cours = enfants.filter(function (e) {
       return e.type !== 'dossier';
@@ -961,14 +1056,19 @@
       // Un dossier sans aucun cours mais qui contient des fichiers (papiers, logiciel…)
       // n'est pas une partie du cursus : il ne prend pas de bloc, juste un bouton discret
       var autres = [];
+      var dossiers = [];
       a.enfants
         .filter(function (e) {
           return e.type === 'dossier';
         })
         .forEach(function (d) {
           if (!nombreCours(d) && (d.fichiers || d.sousDossiers || (d.enfants || []).length)) autres.push(d);
-          else blocs.appendChild(blocDossier(d, false));
+          else dossiers.push(d);
         });
+      // Dans l'ordre choisi par l'utilisateur (le serveur range a.enfants d'après le profil)
+      dossiers.forEach(function (d, i) {
+        blocs.appendChild(blocDossier(d, false, { premier: i === 0, dernier: i === dossiers.length - 1 }));
+      });
       if (blocs.childNodes.length) {
         s.appendChild(blocs);
         ajusterBlocs(blocs);
@@ -1754,6 +1854,17 @@
     return dejaLa;
   }
 
+  // Cours d'une liste (pack, cursus exemple) qui ne sont pas encore dans le cursus (2.14.1) :
+  // un pack ou un cursus déjà rangé n'est plus proposé à l'ajout, un rangé en partie se complète
+  function manquantsAuCursus(ids, dejaLa) {
+    var vus = {};
+    return ids.filter(function (id) {
+      if (vus[id] || dejaLa[id]) return false;
+      vus[id] = true;
+      return true;
+    });
+  }
+
   function remplirCours(s, domaine) {
     var cours = etat.cours.filter(function (c) {
       return !domaine || c.domaine === domaine;
@@ -1948,29 +2059,48 @@
       );
       if (c.description) li.appendChild(el('p', 'ula-note', c.description));
       var act = el('div', 'ula-actions');
-      if (etat.profil)
+      var idsCursus = [].concat.apply(
+        [],
+        c.packs.map(function (x) {
+          return x.cours || [];
+        }),
+      );
+      var manquantsCursus = manquantsAuCursus(idsCursus, coursDejaDansCursus());
+      if (etat.profil && idsCursus.length && !manquantsCursus.length)
+        act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
+      else if (etat.profil)
         act.appendChild(
-          bouton(T('explorer.ajouter'), 'principal', function () {
-            return demander({
-              titre: T('catalogue.cursus', { titre: c.titre }),
-              texte: T('catalogue.cursusTexte', {
-                dossiers: c.packs
-                  .map(function (x) {
-                    return x.dossier;
-                  })
-                  .join(', '),
-              }),
-              champs: [{ nom: 'telecharger', libelle: T('profil.telecharger'), case: true, valeur: !catalogue.source }],
-              ok: T('cursus.ajouter'),
-            }).then(function (r) {
-              if (r)
-                return api('POST', 'ula/cursus/appliquer', { id: c.id, telecharger: r.telecharger }).then(function (x) {
-                  return charger().then(function () {
-                    return compteRenduCursus(x);
-                  });
-                });
-            });
-          }),
+          bouton(
+            manquantsCursus.length < idsCursus.length
+              ? Tn('catalogue.completer', manquantsCursus.length)
+              : T('explorer.ajouter'),
+            'principal',
+            function () {
+              return demander({
+                titre: T('catalogue.cursus', { titre: c.titre }),
+                texte: T('catalogue.cursusTexte', {
+                  dossiers: c.packs
+                    .map(function (x) {
+                      return x.dossier;
+                    })
+                    .join(', '),
+                }),
+                champs: [
+                  { nom: 'telecharger', libelle: T('profil.telecharger'), case: true, valeur: !catalogue.source },
+                ],
+                ok: T('cursus.ajouter'),
+              }).then(function (r) {
+                if (r)
+                  return api('POST', 'ula/cursus/appliquer', { id: c.id, telecharger: r.telecharger }).then(
+                    function (x) {
+                      return charger().then(function () {
+                        return compteRenduCursus(x);
+                      });
+                    },
+                  );
+              });
+            },
+          ),
         );
       li.appendChild(act);
       ul.appendChild(li);
@@ -1988,6 +2118,7 @@
     catalogue.cours.forEach(function (c) {
       parId[c.id] = c;
     });
+    var dejaLa = coursDejaDansCursus();
     var ul = el('ul', 'ula-blocs ula-packs ula-adaptatif');
     catalogue.packs.forEach(function (p) {
       var li = el('li', 'ula-bloc');
@@ -2013,11 +2144,20 @@
             return installerPack(p, zone);
           }),
         );
-      if (etat.profil)
+      var manquantsPack = manquantsAuCursus(p.cours, dejaLa);
+      if (etat.profil && p.cours.length && !manquantsPack.length)
+        act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
+      else if (etat.profil)
         act.appendChild(
-          bouton(T('catalogue.rangerPack'), p.etat === 'installe' ? 'principal' : null, function () {
-            return rangerPack(p);
-          }),
+          bouton(
+            manquantsPack.length < p.cours.length
+              ? Tn('catalogue.completer', manquantsPack.length)
+              : T('catalogue.rangerPack'),
+            p.etat === 'installe' ? 'principal' : null,
+            function () {
+              return rangerPack(p);
+            },
+          ),
         );
       if (act.childNodes.length) li.appendChild(act);
       var grille = el('ul', 'ula-boutons');
@@ -2025,6 +2165,13 @@
         var c = parId[id] || { id: id, titre: id, etat: 'absent', taille: 0 };
         var local = coursInstalle(id);
         var item = el('li', 'ula-item');
+        if (etat.profil && dejaLa[id]) {
+          item.classList.add('dans-cursus');
+          var coche = el('span', 'ula-coche');
+          coche.title = T('explorer.dansCursus');
+          coche.setAttribute('aria-label', T('explorer.dansCursus'));
+          item.appendChild(coche);
+        }
         if (local) {
           item.appendChild(
             boutonCours({

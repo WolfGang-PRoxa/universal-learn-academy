@@ -34,17 +34,22 @@ Golden rule: nothing the user produces is written in `explore/`. A Git repositor
 
 A missing key takes its default value.
 
-| Key                     | Default    | Role                                                                        |
-| ----------------------- | ---------- | --------------------------------------------------------------------------- |
-| `langue`                | `null`     | `fr` or `en`; `null` until chosen (the choice window then opens at startup) |
-| `miseAJourAuto`         | `true`     | Automatic search and installation of updates                                |
-| `fenetre.mode`          | `agrandie` | `agrandie` (maximised) or `personnalisee` (with `fenetre.bornes`)           |
-| `affichage.echelle`     | `0`        | Scale in % (0: automatic)                                                   |
-| `arrierePlan.fermeture` | `true`     | The close button hides the window instead of quitting                       |
-| `donnees.dossier`       | empty      | Data folder (empty: default folder)                                         |
-| `claude.mode`           | `compte`   | `compte` (account) or `cle` (key); the key is encrypted by the system       |
-| `synchro.auto`          | `null`     | Automatic sync; `null` until the question has been answered                 |
-| `raccourcis.dossiers`   | `[]`       | Folders where a shortcut was requested                                      |
+| Key                       | Default    | Role                                                                        |
+| ------------------------- | ---------- | --------------------------------------------------------------------------- |
+| `langue`                  | `null`     | `fr` or `en`; `null` until chosen (the choice window then opens at startup) |
+| `updates.autoCheck`       | `true`     | Automatic update checks (startup, wake-up, chosen frequency)                |
+| `updates.intervalMinutes` | `60`       | Check frequency: 30, 60, 180, 360, 720 or 1440 minutes                      |
+| `updates.autoDownload`    | `true`     | Automatic download of the version found                                     |
+| `updates.installOnQuit`   | `true`     | Installation of the downloaded version on quit                              |
+| `updates.showNotes`       | `true`     | What's new shown once after an update                                       |
+| `fenetre.mode`            | `agrandie` | `agrandie` (maximised) or `personnalisee` (with `fenetre.bornes`)           |
+| `affichage.echelle`       | `0`        | Scale in % (0: automatic)                                                   |
+| `affichage.scroll`        | `default`  | Scrolling: `off`, `default` or `smooth`                                     |
+| `arrierePlan.fermeture`   | `true`     | The close button hides the window instead of quitting                       |
+| `donnees.dossier`         | empty      | Data folder (empty: default folder)                                         |
+| `claude.mode`             | `compte`   | `compte` (account) or `cle` (key); the key is encrypted by the system       |
+| `synchro.auto`            | `null`     | Automatic sync; `null` until the question has been answered                 |
+| `raccourcis.dossiers`     | `[]`       | Folders where a shortcut was requested                                      |
 
 ## Logs
 

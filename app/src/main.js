@@ -28,7 +28,17 @@
    l'installation. Textes de l'hôte : src/i18n (français et anglais).
    ========================================================================== */
 
-const { app, BrowserWindow, Notification, dialog, ipcMain, nativeTheme, session, shell } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  Notification,
+  dialog,
+  ipcMain,
+  nativeTheme,
+  session,
+  shell,
+  webContents,
+} = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -52,6 +62,8 @@ const docIntegree = integres.documentation;
 const doc = require('./documentation');
 const { ID_APP, URL_RELEASES } = require('./depot');
 const logger = require('./logger');
+const smoothScroll = require('./smooth-scroll');
+const whatsNew = require('./whats-new');
 
 const NOM = 'Universal Learn Academy';
 
@@ -163,6 +175,14 @@ app.on('web-contents-created', (e, contenu) => {
   });
 });
 appliquerTheme();
+
+// Réglage « affichage.scroll » (2.14.1) : défilement désactivé, par défaut ou fluide, dans
+// toutes les pages de l'application, vues intégrées comprises (smooth-scroll.js)
+const defilement = smoothScroll.create(() => (reglages.lire().affichage || {}).scroll);
+defilement.install(app);
+function annoncerDefilement() {
+  defilement.announce(webContents.getAllWebContents());
+}
 
 function facteurEchelle() {
   return (echelleValide((reglages.lire().affichage || {}).echelle) || 100) / 100;
@@ -581,7 +601,7 @@ function enregistrerIpc() {
     journaux: diagnostic.dossier(),
     journal: logger.file(),
     zoneNotification: arrierePlan.zone(),
-    intervalleMaj: majs.INTERVALLE_MS,
+    intervallesMaj: majs.INTERVALLES_MIN,
   }));
   traiter('app:redemarrer', () => redemarrer());
   traiter('app:ouvrir-dossier', (quoi) => {
@@ -614,14 +634,25 @@ function enregistrerIpc() {
       if (a.echelle !== undefined) sur.affichage.echelle = echelleValide(a.echelle);
       if (a.infobulle !== undefined) sur.affichage.infobulle = infobulleValide(a.infobulle);
       if (a.theme !== undefined) sur.affichage.theme = themeValide(a.theme);
+      if (a.scroll !== undefined) sur.affichage.scroll = smoothScroll.validMode(a.scroll);
     }
     if (sur.arrierePlan) sur.arrierePlan = { fermeture: sur.arrierePlan.fermeture !== false };
+    // Mises à jour (2.14.1) : seulement les choix de l'utilisateur, pas l'historique
+    if (sur.updates) {
+      const u = sur.updates;
+      sur.updates = {};
+      for (const k of ['autoCheck', 'autoDownload', 'installOnQuit', 'showNotes'])
+        if (u[k] !== undefined) sur.updates[k] = u[k] !== false;
+      if (u.intervalMinutes !== undefined) sur.updates.intervalMinutes = majs.intervalleValide(u.intervalMinutes);
+    }
+    delete sur.miseAJourAuto;
     delete sur.synchro;
     delete sur.langue;
     const r = reglages.publics(reglages.modifier(sur));
     if (sur.affichage && sur.affichage.echelle !== undefined) annoncerEchelle();
     if (sur.affichage && sur.affichage.infobulle !== undefined) annoncerInfobulle();
     if (sur.affichage && sur.affichage.theme !== undefined) annoncerTheme();
+    if (sur.affichage && sur.affichage.scroll !== undefined) annoncerDefilement();
     return r;
   });
   traiter('fenetre:ecrans', () => lancement.ecrans());
@@ -763,6 +794,17 @@ function enregistrerIpc() {
   traiter('maj:verifier', () => majs.verifier());
   traiter('maj:statut', () => majs.statut());
   traiter('maj:installer', () => majs.installerMaintenant());
+  traiter('maj:telecharger', () => majs.telecharger());
+  // Nouveautés : celles qui attendent depuis le démarrage (une fois), sinon celles de la
+  // version installée
+  traiter('maj:nouveautes', () => {
+    const plage = nouveautesEnAttente || { from: null, to: app.getVersion() };
+    const enAttente = Boolean(nouveautesEnAttente);
+    nouveautesEnAttente = null;
+    let sections = whatsNew.notesBetween(whatsNew.readChangelog(i18n.langue()), plage.from, plage.to);
+    if (!enAttente) sections = sections.slice(0, 1);
+    return { enAttente, from: plage.from, to: plage.to, sections };
+  });
 }
 
 /* -- Démarrage --------------------------------------------------------------------- */
@@ -793,18 +835,40 @@ function fenetreCachee() {
   }
 }
 
-// Une seule notification par version prête
-let versionAnnoncee = null;
+// Nouveautés de la version lancée, montrées une fois dans les paramètres (whats-new.js)
+let nouveautesEnAttente = null;
+
+// Résultat de la dernière recherche, gardé dans les réglages et affiché dans la carte
+const ETATS_FINAUX = ['a-jour', 'disponible', 'erreur', 'indisponible'];
+function noterRecherche(statut) {
+  if (!ETATS_FINAUX.includes(statut.etat)) return;
+  const lastCheck = { at: statut.a || new Date().toISOString(), state: statut.etat };
+  if (statut.version) lastCheck.version = statut.version;
+  if (statut.message) lastCheck.message = statut.message;
+  try {
+    reglages.modifier({ updates: { lastCheck } });
+  } catch (e) {
+    /* notée à la prochaine recherche */
+  }
+}
+
+// Une seule notification par version prête (ou trouvée, sans téléchargement automatique)
+const versionsAnnoncees = new Set();
 function surStatutMaj(statut) {
   for (const f of BrowserWindow.getAllWindows()) if (!f.isDestroyed()) f.webContents.send('maj:statut', statut);
   integres.envoyer('maj:statut', statut);
   arrierePlan.rafraichir();
-  if (statut.etat !== 'pret' || !statut.version || versionAnnoncee === statut.version) return;
-  versionAnnoncee = statut.version;
+  noterRecherche(statut);
+  const u = reglages.lire().updates || {};
+  const aTelecharger = statut.etat === 'disponible' && u.autoDownload === false;
+  if ((statut.etat !== 'pret' && !aTelecharger) || !statut.version) return;
+  const cle = statut.etat + ':' + statut.version;
+  if (versionsAnnoncees.has(cle)) return;
+  versionsAnnoncees.add(cle);
   if (!Notification.isSupported()) return;
   const n = new Notification({
-    title: t('m.maj.titre', { version: statut.version }),
-    body: t('m.maj.texte'),
+    title: t(aTelecharger ? 'm.maj.titreDisponible' : 'm.maj.titre', { version: statut.version }),
+    body: t(aTelecharger ? 'm.maj.texteDisponible' : u.installOnQuit === false ? 'm.maj.texteManuel' : 'm.maj.texte'),
   });
   n.on('click', () => {
     montrerFenetre();
@@ -816,7 +880,7 @@ function surStatutMaj(statut) {
 async function demarrer() {
   diagnostic.demarrer();
   enregistrerIpc();
-  majs.init(surStatutMaj);
+  majs.init(surStatutMaj, () => reglages.lire().updates);
 
   // Premier écran après l'installation : le choix de la langue
   if (!i18n.choisie()) await choixLangue.demander();
@@ -934,8 +998,14 @@ async function demarrer() {
     })
     .catch((e) => diagnostic.noter('icône de la zone de notification impossible : ' + e.message));
 
-  if (reglages.lire().miseAJourAuto) setTimeout(() => majs.verifier(), 4000);
-  majs.demarrerPeriodique({ actif: () => reglages.lire().miseAJourAuto !== false, journal: diagnostic.noter });
+  if ((reglages.lire().updates || {}).autoCheck !== false) setTimeout(() => majs.verifier(), 4000);
+  majs.demarrerPeriodique({
+    actif: () => (reglages.lire().updates || {}).autoCheck !== false,
+    journal: diagnostic.noter,
+  });
+  // Première ouverture d'une nouvelle version : ses nouveautés, une fois
+  nouveautesEnAttente = whatsNew.checkAtStartup(reglages);
+  if (nouveautesEnAttente) setTimeout(() => ouvrirParametres('mises-a-jour'), 2500);
 
   // Dépôt d'ula de l'auteur du catalogue : seule la progression est committée seule ;
   // dossier des données devenu dépôt : tout, sauf le catalogue

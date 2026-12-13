@@ -34,17 +34,22 @@ Règle d’or : rien de ce que l’utilisateur produit n’est écrit dans `expl
 
 Une clé absente prend sa valeur par défaut.
 
-| Clé                     | Valeur par défaut | Rôle                                                                                                  |
-| ----------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| `langue`                | `null`            | `fr` ou `en` ; `null` tant qu’elle n’est pas choisie (la fenêtre de choix s’ouvre alors au lancement) |
-| `miseAJourAuto`         | `true`            | Recherche et installation automatiques des mises à jour                                               |
-| `fenetre.mode`          | `agrandie`        | `agrandie` ou `personnalisee` (avec `fenetre.bornes`)                                                 |
-| `affichage.echelle`     | `0`               | Échelle en % (0 : automatique)                                                                        |
-| `arrierePlan.fermeture` | `true`            | La croix cache la fenêtre au lieu de quitter                                                          |
-| `donnees.dossier`       | vide              | Dossier des données (vide : dossier par défaut)                                                       |
-| `claude.mode`           | `compte`          | `compte` ou `cle` ; la clé est chiffrée par le système                                                |
-| `synchro.auto`          | `null`            | Synchronisation automatique ; `null` tant que la question n’a pas reçu de réponse                     |
-| `raccourcis.dossiers`   | `[]`              | Dossiers où un raccourci a été demandé                                                                |
+| Clé                       | Valeur par défaut | Rôle                                                                                                  |
+| ------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `langue`                  | `null`            | `fr` ou `en` ; `null` tant qu’elle n’est pas choisie (la fenêtre de choix s’ouvre alors au lancement) |
+| `updates.autoCheck`       | `true`            | Recherche automatique des mises à jour (démarrage, réveil, fréquence choisie)                         |
+| `updates.intervalMinutes` | `60`              | Fréquence de la recherche : 30, 60, 180, 360, 720 ou 1440 minutes                                     |
+| `updates.autoDownload`    | `true`            | Téléchargement automatique de la version trouvée                                                      |
+| `updates.installOnQuit`   | `true`            | Installation de la version téléchargée à la fermeture                                                 |
+| `updates.showNotes`       | `true`            | Nouveautés montrées une fois après une mise à jour                                                    |
+| `fenetre.mode`            | `agrandie`        | `agrandie` ou `personnalisee` (avec `fenetre.bornes`)                                                 |
+| `affichage.echelle`       | `0`               | Échelle en % (0 : automatique)                                                                        |
+| `affichage.scroll`        | `default`         | Défilement : `off` (désactivé), `default` ou `smooth` (fluide)                                        |
+| `arrierePlan.fermeture`   | `true`            | La croix cache la fenêtre au lieu de quitter                                                          |
+| `donnees.dossier`         | vide              | Dossier des données (vide : dossier par défaut)                                                       |
+| `claude.mode`             | `compte`          | `compte` ou `cle` ; la clé est chiffrée par le système                                                |
+| `synchro.auto`            | `null`            | Synchronisation automatique ; `null` tant que la question n’a pas reçu de réponse                     |
+| `raccourcis.dossiers`     | `[]`              | Dossiers où un raccourci a été demandé                                                                |
 
 ## Journaux
 

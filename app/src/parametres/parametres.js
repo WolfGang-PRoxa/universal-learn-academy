@@ -144,58 +144,212 @@ export function decrireMaj(s) {
   }
 }
 
-// « 6 heures », « 20 minutes »
-function duree(ms) {
-  const heures = ms / 3600000;
-  if (heures >= 1) return tn('commun.heures', Math.round(heures));
-  return tn('commun.minutes', Math.max(1, Math.round(ms / 60000)));
+// « 1 heure », « 30 minutes »
+function duree(minutes) {
+  if (minutes >= 60) return tn('commun.heures', Math.round(minutes / 60));
+  return tn('commun.minutes', Math.max(1, Math.round(minutes)));
+}
+
+// Texte d'une ligne du journal des modifications : `code` et **gras**, le reste tel quel ;
+// un lien [texte](adresse) garde son texte
+function ligneMarkdown(texte) {
+  const morceaux = [];
+  const motif = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\([^)]*\)/g;
+  let i = 0;
+  let m;
+  while ((m = motif.exec(texte))) {
+    if (m.index > i) morceaux.push(texte.slice(i, m.index));
+    if (m[1] !== undefined) morceaux.push(h('code', {}, m[1]));
+    else if (m[2] !== undefined) morceaux.push(h('strong', {}, m[2]));
+    else morceaux.push(m[3]);
+    i = motif.lastIndex;
+  }
+  if (i < texte.length) morceaux.push(texte.slice(i));
+  return morceaux;
+}
+
+// Section du journal (titres ###, listes « - », paragraphes) en éléments
+function corpsMarkdown(texte) {
+  const blocs = [];
+  let liste = null;
+  for (const brute of String(texte).split('\n')) {
+    const ligne = brute.trim();
+    if (!ligne) {
+      liste = null;
+      continue;
+    }
+    const titre = /^#{3,6}\s+(.*)$/.exec(ligne);
+    const puce = /^[-*]\s+(.*)$/.exec(ligne);
+    if (titre) {
+      liste = null;
+      blocs.push(h('h4', {}, ...ligneMarkdown(titre[1])));
+    } else if (puce) {
+      if (!liste) blocs.push((liste = h('ul', {})));
+      liste.append(h('li', {}, ...ligneMarkdown(puce[1])));
+    } else if (liste && /^\s{2,}/.test(brute)) {
+      liste.lastChild.append(' ', ...ligneMarkdown(ligne));
+    } else {
+      liste = null;
+      blocs.push(h('p', {}, ...ligneMarkdown(ligne)));
+    }
+  }
+  return blocs;
+}
+
+// Nouveautés (2.14.1) : après une mise à jour (une fois) ou sur demande
+async function montrerNouveautes() {
+  const n = await api.maj.nouveautes();
+  if (!n || !n.sections.length) note(t('p.maj.aucuneNouveaute'));
+  else afficherNouveautes(n);
+}
+function afficherNouveautes(n) {
+  const d = h('dialog', { class: 'nouveautes' });
+  const fermer = () => {
+    d.close();
+    d.remove();
+  };
+  d.append(
+    h(
+      'h2',
+      {},
+      n.enAttente ? t('p.maj.nouveautesTitre', { version: n.to }) : t('p.maj.nouveautesVersion', { version: n.to }),
+    ),
+    h(
+      'div',
+      { class: 'nouveautes-corps' },
+      ...n.sections.flatMap((x) => [
+        n.sections.length > 1 ? h('h3', {}, x.version + (x.date ? ` · ${x.date}` : '')) : null,
+        ...corpsMarkdown(x.body),
+      ]),
+    ),
+    h('div', { class: 'ligne' }, bouton(t('commun.fermer'), { genre: 'principal', onClick: fermer })),
+  );
+  d.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    fermer();
+  });
+  document.body.append(d);
+  d.showModal();
 }
 
 function carteMisesAJour() {
+  const u = reglages.updates || {};
   const zone = h('div', {});
+  const derniere = h('p', { class: 'aide' });
   const installer = bouton(t('p.maj.installer'), { genre: 'principal', onClick: () => api.maj.installer() });
+  const telecharger = bouton(t('p.maj.telecharger'), { genre: 'principal', onClick: () => api.maj.telecharger() });
+
+  const quand = (iso) =>
+    new Date(iso).toLocaleString(locale(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  const peindreDerniere = (c) => {
+    if (!c || !c.at) {
+      derniere.textContent = t('p.maj.derniereJamais');
+      return;
+    }
+    const [, texte] = decrireMaj({ etat: c.state, version: c.version, message: c.message });
+    derniere.textContent = t('p.maj.derniere', { date: quand(c.at), resultat: texte });
+  };
+  peindreDerniere(u.lastCheck);
   const peindre = (s) => {
     const [genre, texte] = decrireMaj(s);
     zone.replaceChildren(etat(genre, texte));
     installer.hidden = !s || s.etat !== 'pret';
+    telecharger.hidden = !s || s.etat !== 'disponible' || u.autoDownload !== false;
+    if (s && ['a-jour', 'disponible', 'erreur', 'indisponible'].includes(s.etat))
+      peindreDerniere({ at: s.a, state: s.etat, version: s.version, message: s.message });
   };
   api.maj.statut().then(peindre);
   api.maj.surStatut(peindre);
+  // Première ouverture après une mise à jour : ses nouveautés, une fois
+  api.maj
+    .nouveautes()
+    .then((n) => n && n.enAttente && n.sections.length && afficherNouveautes(n))
+    .catch(() => {});
 
-  const auto = h('input', {
-    type: 'checkbox',
-    checked: reglages.miseAJourAuto,
-    onChange: async (e) => {
-      await enregistrer({ miseAJourAuto: e.target.checked });
-      note(t(e.target.checked ? 'p.maj.noteActive' : 'p.maj.noteDesactive'));
+  // Une case par réglage, enregistrée tout de suite
+  const caseReglage = (cle, titre, aide, apres) => {
+    const c = h('input', {
+      type: 'checkbox',
+      checked: u[cle] !== false,
+      onChange: async (e) => {
+        const r = await enregistrer({ updates: { [cle]: e.target.checked } });
+        Object.assign(u, r.updates || {});
+        note(t(e.target.checked ? 'p.maj.noteActive' : 'p.maj.noteDesactive', { reglage: titre }));
+        if (apres) apres();
+      },
+    });
+    return {
+      entree: c,
+      element: h(
+        'label',
+        { class: 'interrupteur' },
+        c,
+        h('span', {}, h('strong', {}, titre), h('br'), h('span', { class: 'aide' }, aide)),
+      ),
+    };
+  };
+
+  const minutes = info.intervallesMaj || [30, 60, 180, 360, 720, 1440];
+  const frequence = h(
+    'select',
+    {
+      class: 'saisie',
+      id: 'frequence-maj',
+      onChange: async (e) => {
+        const r = await enregistrer({ updates: { intervalMinutes: Number(e.target.value) } });
+        Object.assign(u, r.updates || {});
+        note(
+          u.intervalMinutes === 60
+            ? t('p.maj.noteFrequenceHeure')
+            : t('p.maj.noteFrequence', { duree: duree(u.intervalMinutes) }),
+        );
+      },
     },
+    ...minutes.map((m) =>
+      h(
+        'option',
+        { value: String(m) },
+        m === 60 ? t('p.maj.toutesLesHeures') : t('p.maj.toutesLes', { duree: duree(m) }),
+      ),
+    ),
+  );
+  frequence.value = String(u.intervalMinutes || 60);
+  const champFrequence = h('label', { class: 'champ' }, h('span', {}, t('p.maj.frequence')), frequence);
+  const rechercher = caseReglage('autoCheck', t('p.maj.auto'), t('p.maj.autoAide'), () => {
+    frequence.disabled = !rechercher.entree.checked;
   });
+  frequence.disabled = u.autoCheck === false;
 
   return carte(
     'mises-a-jour',
     'maj',
     t('p.maj.titre'),
     t('p.maj.description', { version: info.version }),
-    h(
-      'label',
-      { class: 'interrupteur' },
-      auto,
-      h(
-        'span',
-        {},
-        h('strong', {}, t('p.maj.auto')),
-        h('br'),
-        h('span', { class: 'aide' }, t('p.maj.autoAide', { duree: duree(info.intervalleMaj || 21600000) })),
-      ),
-    ),
+    rechercher.element,
+    champFrequence,
+    caseReglage('autoDownload', t('p.maj.autoTelecharger'), t('p.maj.autoTelechargerAide'), () =>
+      api.maj.statut().then(peindre),
+    ).element,
+    caseReglage('installOnQuit', t('p.maj.installerFermeture'), t('p.maj.installerFermetureAide')).element,
+    caseReglage('showNotes', t('p.maj.montrerNouveautes'), t('p.maj.montrerNouveautesAide')).element,
     h(
       'div',
       { class: 'ligne' },
       bouton(t('p.maj.rechercher'), { onClick: () => api.maj.verifier() }),
+      telecharger,
       installer,
+      bouton(t('p.maj.voirNouveautes'), { genre: 'leger', onClick: montrerNouveautes }),
       bouton(t('p.maj.versions'), { genre: 'leger', onClick: () => api.ouvrirReleases() }),
     ),
     zone,
+    derniere,
     h('p', { class: 'aide' }, t('p.maj.aide')),
   );
 }
@@ -376,6 +530,45 @@ function choixTheme() {
   );
 }
 
+// Défilement (2.14.1) : « Désactivé », « Défaut » (Chromium) ou « Fluide » (amorti à la
+// molette), dans toutes les fenêtres, tout de suite (smooth-scroll.js, main.js)
+function scrollChoice() {
+  const current = (reglages.affichage && reglages.affichage.scroll) || 'default';
+  const names = {
+    off: t('p.scroll.off'),
+    default: t('p.scroll.default'),
+    smooth: t('p.scroll.smooth'),
+  };
+  const option = (value) =>
+    h(
+      'label',
+      {},
+      h('input', {
+        type: 'radio',
+        name: 'scroll',
+        value,
+        checked: current === value,
+        onChange: async () => {
+          const r = await enregistrer({ affichage: { scroll: value } });
+          note(t('p.scroll.note', { nom: names[(r.affichage && r.affichage.scroll) || 'default'] }));
+        },
+      }),
+      h('span', {}, names[value]),
+    );
+  return h(
+    'div',
+    { class: 'champ' },
+    h('span', { id: 'scroll-label' }, t('p.scroll.libelle')),
+    h(
+      'div',
+      { class: 'segments', role: 'radiogroup', 'aria-labelledby': 'scroll-label' },
+      option('off'),
+      option('default'),
+      option('smooth'),
+    ),
+  );
+}
+
 function carteAffichage() {
   const actuelle = (reglages.affichage && reglages.affichage.echelle) || 0;
   const options = [h('option', { value: '0' }, t('p.echelle.auto'))];
@@ -434,6 +627,8 @@ function carteAffichage() {
     h('p', { class: 'aide' }, t('p.theme.aide')),
     h('label', { class: 'champ' }, h('span', {}, t('p.echelle.libelle')), choix),
     h('p', { class: 'aide' }, t('p.echelle.aide')),
+    scrollChoice(),
+    h('p', { class: 'aide' }, t('p.scroll.aide')),
     h(
       'label',
       { class: 'champ' },

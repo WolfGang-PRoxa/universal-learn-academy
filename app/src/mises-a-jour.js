@@ -17,6 +17,8 @@ const { autoUpdater } = require('electron-updater');
 const { DEPOT } = require('./depot');
 
 let envoyer = () => {};
+// Réglages « updates » (reglages.js), lus à chaque recherche : ils changent sans redémarrer
+let options = () => ({});
 let dernier = { etat: 'repos' };
 let configure = false;
 let viaGh = false;
@@ -35,11 +37,17 @@ function emettre(statut) {
   envoyer(dernier);
 }
 
+// Téléchargement et installation à la fermeture selon les réglages du moment
+function appliquerOptions() {
+  const o = options() || {};
+  autoUpdater.autoDownload = o.autoDownload !== false;
+  autoUpdater.autoInstallOnAppQuit = o.installOnQuit !== false;
+}
+
 function configurer() {
+  appliquerOptions();
   if (configure) return;
   configure = true;
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.logger = null;
   autoUpdater.on('checking-for-update', () => emettre({ etat: 'recherche' }));
   autoUpdater.on('update-available', (info) => emettre({ etat: 'disponible', version: info.version }));
@@ -69,8 +77,9 @@ function jetonGh() {
   });
 }
 
-function init(rappel) {
+function init(rappel, lireOptions) {
   envoyer = rappel;
+  if (lireOptions) options = lireOptions;
 }
 function statut() {
   return dernier;
@@ -130,24 +139,39 @@ async function verifierUneFois() {
 
 /* -- Recherche périodique ------------------------------------------------------
    Comme Modding Manager : fermer la fenêtre laisse l'application en arrière-plan,
-   elle ne se relancerait donc plus et ne verrait jamais de nouvelle version. Toutes
-   les 6 heures (examen tous les quarts d'heure), au réveil du PC et peu après que la
+   elle ne se relancerait donc plus et ne verrait jamais de nouvelle version. À la
+   fréquence choisie dans les paramètres (30 min à 24 h, 1 h par défaut ; examen toutes
+   les 5 minutes), au réveil du PC et peu après que la
    fenêtre se cache, elle relit les releases si le réglage « mises à jour
-   automatiques » est actif. La version trouvée se télécharge en arrière-plan et
+   automatiques » est actif. La version trouvée se télécharge en arrière-plan (ou sur
+   demande, si le téléchargement automatique est désactivé) et
    s'installe en quittant l'application (Quitter dans le menu de l'icône) ou par
    « Redémarrer et installer » ; une notification le dit, une seule fois par version.
    ULA_MAJ_INTERVALLE_MS (essais) raccourcit l'intervalle et l'examen. */
 
-const INTERVALLE_MS = Number(process.env.ULA_MAJ_INTERVALLE_MS) || 6 * 60 * 60000;
-const EXAMEN_MS = Math.min(15 * 60000, Math.max(1000, Math.round(INTERVALLE_MS / 4)));
+// Fréquences proposées (minutes), 1 heure par défaut (2.14.1)
+const INTERVALLES_MIN = [30, 60, 180, 360, 720, 1440];
+const INTERVALLE_DEFAUT_MIN = 60;
+const INTERVALLE_ESSAI_MS = Number(process.env.ULA_MAJ_INTERVALLE_MS) || 0;
+
+function intervalleValide(minutes) {
+  const n = Number(minutes);
+  return INTERVALLES_MIN.includes(n) ? n : INTERVALLE_DEFAUT_MIN;
+}
+/** Intervalle choisi dans les paramètres, en ms. */
+function intervalleMs() {
+  return INTERVALLE_ESSAI_MS || intervalleValide((options() || {}).intervalMinutes) * 60000;
+}
+// Examen régulier : assez fréquent pour le plus court intervalle proposé (30 min)
+const EXAMEN_MS = INTERVALLE_ESSAI_MS ? Math.max(1000, Math.round(INTERVALLE_ESSAI_MS / 4)) : 5 * 60000;
 const BIENTOT_MS = Math.min(60000, EXAMEN_MS);
 
 let periodique = null;
 
 /** Ce qu'un examen décide : rien, ou relire les releases. */
-function etapeSuivante({ derniere, maintenant, pret }) {
+function etapeSuivante({ derniere, maintenant, pret, intervalle = intervalleMs() }) {
   if (pret) return 'attendre'; // déjà téléchargée : elle s'installe en quittant
-  return maintenant - derniere >= INTERVALLE_MS ? 'verifier' : 'attendre';
+  return maintenant - derniere >= intervalle ? 'verifier' : 'attendre';
 }
 
 function demarrerPeriodique({ actif, journal = () => {} }) {
@@ -192,13 +216,19 @@ function demarrerPeriodique({ actif, journal = () => {} }) {
         examiner();
       }, BIENTOT_MS);
     },
-    intervalle: INTERVALLE_MS,
   };
   return periodique;
 }
 
 function bientot() {
   if (periodique) periodique.bientot();
+}
+
+/** Téléchargement automatique désactivé : la version trouvée se télécharge sur demande. */
+function telecharger() {
+  if (dernier.etat !== 'disponible') return false;
+  autoUpdater.downloadUpdate().catch((e) => emettre({ etat: 'erreur', message: messageCourt(e) }));
+  return true;
 }
 
 function installerMaintenant() {
@@ -212,8 +242,11 @@ module.exports = {
   statut,
   verifier,
   installerMaintenant,
+  telecharger,
   demarrerPeriodique,
   bientot,
   etapeSuivante,
-  INTERVALLE_MS,
+  intervalleValide,
+  INTERVALLES_MIN,
+  INTERVALLE_DEFAUT_MIN,
 };

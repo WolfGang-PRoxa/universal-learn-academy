@@ -21,6 +21,7 @@
      POST catalogue/installer { id }   télécharge (ou met à jour) un cours
      POST catalogue/installer-pack { id }  tous les cours d'un pack (reprend les manquants)
      POST cursus/ajouter-pack { cours: [ids], dossier }  range un pack dans un dossier du cursus
+     POST cursus/order { names: [dossiers] }  ordre d'affichage des blocs de « Mon cursus » (2.14.1)
      POST catalogue/supprimer { id }   supprime un cours téléchargé (le travail reste)
      POST proposer { chemin, infos }   archive d'un cours de l'espace + adresse de l'issue
      POST ouvrir { chemin }            ouvre un dossier de la racine dans l'explorateur
@@ -417,7 +418,10 @@ async function api(route, req, res, o) {
       else if (route === 'cursus/retirer') espace.retirer(RACINE, p, b.chemin);
       else if (route === 'cursus/ajouter')
         chemin = espace.ajouterCours(RACINE, p, String(b.cours), b.dossier || p, b.nom || null);
-      else if (route === 'cursus/ajouter-pack') {
+      else if (route === 'cursus/order') {
+        const order = espace.setBlockOrder(RACINE, p, Array.isArray(b.names) ? b.names : []);
+        return ok({ order, arbre: espace.arbre(RACINE, p) });
+      } else if (route === 'cursus/ajouter-pack') {
         const r = espace.ajouterPack(RACINE, p, (Array.isArray(b.cours) ? b.cours : []).map(String), b.dossier);
         return ok(Object.assign(r, { arbre: espace.arbre(RACINE, p) }));
       } else return false;
