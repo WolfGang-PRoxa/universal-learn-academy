@@ -6,6 +6,8 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+## [2.14.1] - 2026-12-13
+
 ### Added
 
 - Settings › Updates: check frequency (every 30 minutes to every 24 hours, every hour by default), automatic download, install on quit and “what’s new” after an update can each be turned on or off, and the card shows the last check. The former single box is carried over: unchecked, every automatic option stays off.
@@ -301,7 +303,8 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 - First installable app, named Studies (Electron, electron-builder, electron-updater): automatic update at startup, configurable window at launch, Desktop, Start menu or chosen-folder shortcuts, connection to Claude through Claude Code or an encrypted API key. NSIS installer and AppImage with their `.blockmap` files, published with the GitHub CLI.
 - Personal data excluded from the executables, with a check that makes the build fail.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.14.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.14.1...HEAD
+[2.14.1]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.1
 [2.14.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.0
 [2.13.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.13.0
 [2.12.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.12.0
