@@ -1,5 +1,6 @@
-/* Documentation intégrée (2.6.0) : sommaire à gauche dès 900 px, page au centre,
-   au style des paramètres (jetons de parametres.css). */
+/* Documentation intégrée (2.6.0) : sommaire à gauche dès 900 px de panneau, page à
+   côté sur toute la largeur restante (2.14.2), au style des paramètres (jetons de
+   parametres.css). */
 html {
   scroll-padding-top: 16px;
 }
@@ -83,42 +84,10 @@ body {
   font-weight: 600;
 }
 
-@media (min-width: 900px) {
-  .corps {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 8px;
-    padding: 0 28px 48px 18px;
-    align-items: start;
-  }
-  .sommaire-doc {
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-    margin: 0;
-  }
-  .sommaire-doc ul {
-    display: grid;
-  }
-  .sommaire-replie .corps {
-    grid-template-columns: minmax(0, 1fr);
-    padding-left: 28px;
-  }
-  .sommaire-replie .page-doc {
-    margin-inline: auto;
-  }
-}
-
 .page-doc {
   display: block;
   grid-area: auto;
-  max-width: 52rem;
-  padding: 26px 32px 30px;
-  background: var(--surface);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  box-shadow: var(--ombre);
+  min-width: 0;
   line-height: 1.6;
 }
 .page-doc:focus {
@@ -126,7 +95,7 @@ body {
 }
 .page-doc h1 {
   font-size: 1.55rem;
-  margin-bottom: 12px;
+  margin: 2px 0 14px;
 }
 .page-doc h2 {
   font-size: 1.18rem;
@@ -142,6 +111,39 @@ body {
   font-size: 0.95rem;
   margin: 16px 0 6px;
   color: var(--texte-2);
+}
+/* Sections en colonnes (2.14.2, mise en page adaptative) : une carte par titre « ## »
+   (doc.js, groupSections), rangées en colonnes dont la largeur suit la fenêtre ; une
+   seule sur une petite fenêtre, deux vers 1600 px, trois sur un écran de 2560 px. */
+.sections-doc {
+  --ecart-doc: clamp(12px, 1.1vw, 22px);
+  columns: clamp(30rem, 24vw, 44rem);
+  column-gap: var(--ecart-doc);
+}
+.section-doc {
+  display: flow-root;
+  break-inside: avoid;
+  margin: 0 0 var(--ecart-doc);
+  padding: clamp(16px, 1.3vw, 24px) clamp(18px, 1.5vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+.section-doc > :first-child {
+  margin-top: 0;
+}
+.section-doc > :last-child {
+  margin-bottom: 0;
+}
+.section-doc h2 {
+  padding-top: 0;
+  border-top: 0;
+}
+.section-doc td code,
+.section-doc li code,
+.section-doc p code {
+  overflow-wrap: anywhere;
 }
 .page-doc p,
 .page-doc ul,
@@ -243,7 +245,7 @@ body {
 .sur-page ul {
   margin: 0;
   padding-left: 1.1rem;
-  columns: 2 14rem;
+  columns: 14rem;
 }
 
 /* Appel au paramétrage guidé (page d'accueil de la documentation) */
@@ -312,6 +314,7 @@ body {
   list-style: none;
   padding: 0 !important;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
   gap: 8px;
 }
 .resultats a {
@@ -360,6 +363,7 @@ mark {
 .integre.doc .sommaire-doc {
   position: static;
   flex: none;
+  align-content: start;
   max-height: 32%;
   overflow-y: auto;
   margin: 0;
@@ -377,7 +381,7 @@ mark {
 @container panneau (min-width: 900px) {
   .integre.doc .corps {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: clamp(210px, 13vw, 320px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: 8px;
@@ -399,7 +403,16 @@ mark {
   .sommaire-replie.integre.doc .defilement {
     padding-left: 28px;
   }
-  .sommaire-replie.integre.doc .page-doc {
-    margin-inline: auto;
-  }
+}
+
+/* Croix toujours en haut à droite (2.14.2) : sur une fenêtre étroite, la recherche et
+   le paramétrage guidé passent sous le titre, la croix reste sur la première ligne */
+.integre.doc .entete {
+  position: relative;
+  padding-right: 64px;
+}
+.integre.doc .bouton-fermer {
+  position: absolute;
+  top: 31px;
+  right: 16px;
 }

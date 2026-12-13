@@ -7,6 +7,11 @@
 //
 // L'étape courante est gardée dans l'adresse (#langue…) : changer de langue
 // recharge la page et le guide reprend au même endroit.
+//
+// Depuis la version 2.14.2, le guide est posé par-dessus la page dans la fenêtre des
+// cours (parametres-integres.js), comme la documentation et les paramètres : la croix,
+// Échap, « Quitter le guide » et un clic sur le voile le referment ; les choix déjà
+// faits restent appliqués.
 
 import {
   h,
@@ -26,6 +31,22 @@ const api = window.studies;
 const textes = await chargerTextes();
 api.i18n.surChangement(() => location.reload());
 document.title = t('g.titreFenetre');
+document.getElementById('panneau').setAttribute('aria-label', t('g.bienvenue.titre'));
+
+let closing = false;
+function close() {
+  if (closing) return;
+  closing = true;
+  document.body.classList.add('fermeture');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => api.aide.fermer(), reduced ? 0 : 130);
+}
+const closeButton = document.getElementById('fermer');
+closeButton.append(icone('x', 20));
+closeButton.setAttribute('aria-label', t('commun.fermer'));
+closeButton.title = t('p.fermerAide');
+closeButton.addEventListener('click', close);
+document.getElementById('voile').addEventListener('click', close);
 
 let info = await api.info();
 let reglages = await api.reglages();
@@ -665,7 +686,7 @@ const suivant = document.getElementById('suivant');
 const quitter = document.getElementById('quitter');
 precedent.textContent = '← ' + t('commun.precedent');
 quitter.textContent = t('g.quitter');
-quitter.addEventListener('click', () => api.aide.fermer());
+quitter.addEventListener('click', close);
 
 await etatProfils();
 const visibles = () => ETAPES.filter(visible);
@@ -721,7 +742,7 @@ async function avancer(pas) {
   try {
     if (pas > 0 && courante.valider) await courante.valider();
     if (pas > 0 && courante.id === 'fin') {
-      api.aide.fermer();
+      close();
       return;
     }
     // Étape visible suivante (ou précédente) dans l'ordre du guide : la liste des
@@ -743,7 +764,10 @@ async function avancer(pas) {
 suivant.addEventListener('click', () => avancer(1));
 precedent.addEventListener('click', () => avancer(-1));
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') api.aide.fermer();
+  if (e.key === 'Escape' && !e.defaultPrevented) {
+    e.preventDefault();
+    close();
+  }
   // Entrée hors d'un champ de saisie : étape suivante
   if (e.key === 'Enter' && !e.target.closest('input[type=text], input[type=password], textarea, button, a, select'))
     avancer(1);

@@ -6,6 +6,16 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation: pages use the whole width of the window. Each section is a card, and the cards flow into one to three columns depending on the space available; the contents column widens with the window.
+- Guided setup: it no longer opens as a separate system window but over the page, inside the course window, like the documentation and the settings. The cross, Esc, “Leave the guide” or a click outside close it; choices already made are kept.
+
+### Fixed
+
+- Documentation: notes (such as the one about languages at the bottom of “Welcome”) were invisible.
+- Documentation: in a narrow window, the close button stays at the top right instead of moving under the search field.
+
 ## [2.14.1] - 2026-12-13
 
 ### Added

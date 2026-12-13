@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Paramètres et documentation dans la fenêtre des cours
+   Paramètres, documentation et paramétrage guidé dans la fenêtre des cours
    --------------------------------------------------------------------------
-   Les paramètres (2.6.2) puis la documentation (2.7.0) ne sont plus des
-   fenêtres du système : comme ceux de Modding Manager, ils s'ouvrent
-   par-dessus la page, dans la fenêtre des cours. Une vue (WebContentsView)
+   Les paramètres (2.6.2), la documentation (2.7.0) puis le paramétrage guidé
+   (2.14.2) ne sont plus des fenêtres du système : comme ceux de Modding
+   Manager, ils s'ouvrent par-dessus la page, dans la fenêtre des cours. Une vue (WebContentsView)
    transparente couvre toute la fenêtre ; la page y dessine un voile sombre et
    un panneau centré (<html class="integre">, parametres.css et doc/doc.css).
    Échap, la croix ou un clic sur le voile la referment.
@@ -189,6 +189,16 @@ function superposition({ page, canalAller }) {
 const vues = new Set();
 const parametres = superposition({ page: 'parametres/index.html', canalAller: 'parametres:section' });
 const documentation = superposition({ page: 'doc/index.html', canalAller: 'doc:aller' });
+// Paramétrage guidé (2.14.2) : panneau de taille moyenne (guide/guide.css) ; il garde son
+// étape dans l'adresse et n'écoute pas canalAller
+const guide = superposition({ page: 'guide/index.html', canalAller: 'guide:aller' });
 
-// Les paramètres restent l'export principal (main.js, synchro.js) ; la documentation à côté
-module.exports = Object.assign({ configurer, documentation }, parametres);
+/** Fenêtre des cours qui porte la vue d'où vient un appel (dialogues du système), ou null. */
+function fenetreDeLaVue(emetteur) {
+  for (const v of vues) if (emetteur && emetteur === v.contenu()) return v.fenetre();
+  return null;
+}
+
+// Les paramètres restent l'export principal (main.js, synchro.js) ; la documentation et
+// le guide à côté
+module.exports = Object.assign({ configurer, documentation, guide, fenetreDeLaVue }, parametres);

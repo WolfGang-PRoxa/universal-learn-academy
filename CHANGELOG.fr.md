@@ -6,6 +6,16 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+### Modifications
+
+- Documentation : les pages occupent toute la largeur de la fenêtre. Chaque section est une carte, et les cartes se rangent sur une à trois colonnes selon la place ; la colonne du sommaire s'élargit avec la fenêtre.
+- Paramétrage guidé : il ne s'ouvre plus dans une fenêtre du système à part, mais par-dessus la page, dans la fenêtre des cours, comme la documentation et les paramètres. La croix, Échap, « Quitter le guide » ou un clic à côté le referment ; les choix déjà faits sont gardés.
+
+### Corrections
+
+- Documentation : les notes (comme celle sur les langues en bas de « Bienvenue ») étaient invisibles.
+- Documentation : dans une fenêtre étroite, la croix de fermeture reste en haut à droite au lieu de passer sous la recherche.
+
 ## [2.14.1] - 2026-12-13
 
 ### Ajouts

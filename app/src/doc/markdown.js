@@ -118,7 +118,7 @@ export function rendre(md) {
         ? 'attention'
         : /^\*\*(Astuce|Tip)/i.test(texte)
           ? 'astuce'
-          : 'note';
+          : 'info';
       sortie.push(`<aside class="encadre ${genre}">${rendre(texte).html}</aside>`);
       continue;
     }

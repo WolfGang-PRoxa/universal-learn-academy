@@ -56,9 +56,9 @@ const arrierePlan = require('./arriere-plan');
 const synchro = require('./synchro');
 const i18n = require('./i18n');
 const choixLangue = require('./choix-langue');
-const annexe = require('./annexe');
 const integres = require('./parametres-integres');
 const docIntegree = integres.documentation;
+const guideIntegre = integres.guide;
 const doc = require('./documentation');
 const { ID_APP, URL_RELEASES } = require('./depot');
 const logger = require('./logger');
@@ -111,8 +111,6 @@ app.on('window-all-closed', () => {});
 
 i18n.brancher(reglages);
 const { t } = i18n;
-
-let fenetreGuide = null;
 
 /* -- Échelle de l'interface ------------------------------------------------------- */
 
@@ -198,6 +196,7 @@ function annoncerEchelle() {
   }
   integres.zoomer(e);
   docIntegree.zoomer(e);
+  guideIntegre.zoomer(e);
 }
 
 let racine = null;
@@ -439,11 +438,9 @@ function ouvrirParametres(section) {
   }
 }
 
-/** Fenêtre d'un appel : celle de la page, ou celle qui porte les paramètres (ou la doc). */
+/** Fenêtre d'un appel : celle de la page, ou celle qui porte les paramètres (la doc, le guide). */
 function fenetreDe(emetteur) {
-  if (emetteur && emetteur === integres.contenu()) return integres.fenetre();
-  if (emetteur && emetteur === docIntegree.contenu()) return docIntegree.fenetre();
-  return BrowserWindow.fromWebContents(emetteur);
+  return integres.fenetreDeLaVue(emetteur) || BrowserWindow.fromWebContents(emetteur);
 }
 
 /* -- Documentation et paramétrage guidé (2.6.0) ------------------------------------- */
@@ -458,27 +455,16 @@ function ouvrirDocumentation(page) {
   }
 }
 
-// Paramétrage guidé (guide/) : fenêtre moyenne, une étape à la fois. Les réglages
-// s'appliquent au fil des étapes, par les mêmes canaux que les paramètres.
+// Paramétrage guidé (guide/) : une étape à la fois. Depuis la version 2.14.2, posé
+// par-dessus la page dans la fenêtre des cours, comme la documentation et les paramètres,
+// dans un panneau de taille moyenne ; ouvert depuis la documentation, il passe devant
+// elle. Les réglages s'appliquent au fil des étapes, par les mêmes canaux que les
+// paramètres.
 function ouvrirGuide() {
-  if (fenetreGuide && !fenetreGuide.isDestroyed()) {
-    if (fenetreGuide.isMinimized()) fenetreGuide.restore();
-    fenetreGuide.show();
-    fenetreGuide.focus();
-    return;
+  if (!guideIntegre.ouvrir()) {
+    montrerFenetre();
+    guideIntegre.ouvrir();
   }
-  fenetreGuide = annexe.creer({
-    page: path.join(__dirname, 'guide', 'index.html'),
-    preload: path.join(__dirname, 'parametres', 'pont.cjs'),
-    titre: t('g.titreFenetre'),
-    largeur: 720,
-    hauteur: 640,
-    min: { width: 520, height: 480 },
-    zoom: facteurEchelle,
-  });
-  fenetreGuide.on('closed', () => {
-    fenetreGuide = null;
-  });
 }
 
 /* -- Langue de l'interface ------------------------------------------------------------ */
@@ -502,7 +488,6 @@ function surLangueChangee(code) {
     if (agentDeBase) f.webContents.setUserAgent(agentUtilisateur());
     if (f.studiesAnnexe) {
       f.webContents.send('i18n:changee', code);
-      if (f === fenetreGuide) f.setTitle(t('g.titreFenetre'));
     } else {
       f.webContents
         .executeJavaScript(`window.ulaLangue && window.ulaLangue(${JSON.stringify(code)})`, false)
@@ -511,6 +496,7 @@ function surLangueChangee(code) {
   }
   integres.envoyer('i18n:changee', code);
   docIntegree.envoyer('i18n:changee', code);
+  guideIntegre.envoyer('i18n:changee', code);
   for (const fn of auditeursLangue) {
     try {
       fn(code);
@@ -781,6 +767,7 @@ function enregistrerIpc() {
   traiter('aide:fermer', (evenement) => {
     if (evenement.sender === integres.contenu()) return integres.fermer();
     if (evenement.sender === docIntegree.contenu()) return docIntegree.fermer();
+    if (evenement.sender === guideIntegre.contenu()) return guideIntegre.fermer();
     const f = BrowserWindow.fromWebContents(evenement.sender);
     if (f && f.studiesAnnexe) f.close();
   });
@@ -825,6 +812,7 @@ function montrerFenetre() {
 function fenetreCachee() {
   integres.fermer();
   docIntegree.fermer();
+  guideIntegre.fermer();
   majs.bientot();
   if ((reglages.lire().arrierePlan || {}).bulleMontree) return;
   arrierePlan.annoncer();

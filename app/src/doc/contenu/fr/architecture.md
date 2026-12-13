@@ -15,15 +15,15 @@ L’hôte publie `global.studiesHote` puis charge le programme des outils. Sans 
 
 ## Fenêtres annexes
 
-Les fenêtres propres à l’application sont des pages locales de `app/src/`, ouvertes par l’hôte, centrées sur la fenêtre des cours (`annexe.js`) :
+Les fenêtres propres à l’application sont des pages locales de `app/src/`, ouvertes par l’hôte. Les paramètres, la documentation et le paramétrage guidé s’ouvrent par-dessus la page, dans la fenêtre des cours (`parametres-integres.js`) : voile sombre et panneau centré, que la croix, Échap ou un clic sur le voile referment. Les deux autres sont des fenêtres du système, centrées sur la fenêtre des cours (`annexe.js`) :
 
-| Dossier        | Fenêtre                                 |
-| -------------- | --------------------------------------- |
-| `parametres/`  | Paramètres                              |
-| `doc/`         | Documentation                           |
-| `guide/`       | Paramétrage guidé                       |
-| `langue/`      | Choix de la langue au premier lancement |
-| `proposition/` | Proposition de synchronisation          |
+| Dossier        | Fenêtre                                 | Ouverture                 |
+| -------------- | --------------------------------------- | ------------------------- |
+| `parametres/`  | Paramètres                              | Dans la fenêtre des cours |
+| `doc/`         | Documentation                           | Dans la fenêtre des cours |
+| `guide/`       | Paramétrage guidé                       | Dans la fenêtre des cours |
+| `langue/`      | Choix de la langue au premier lancement | Fenêtre du système        |
+| `proposition/` | Proposition de synchronisation          | Fenêtre du système        |
 
 Chacune passe par un script de préchargement (`pont.cjs`) qui expose, par `contextBridge`, une API limitée (`window.studies`, `window.choixLangue`…) vers les canaux IPC de l’hôte. Les pages ne chargent que leurs propres scripts (politique de sécurité `script-src 'self'`).
 

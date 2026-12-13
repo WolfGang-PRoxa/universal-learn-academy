@@ -15,15 +15,15 @@ The host publishes `global.studiesHote` then loads the tools program. Without th
 
 ## Secondary windows
 
-The application’s own windows are local pages of `app/src/`, opened by the host and centred on the course window (`annexe.js`):
+The application’s own windows are local pages of `app/src/`, opened by the host. The settings, the documentation and the guided setup open over the page, inside the course window (`parametres-integres.js`): a dark overlay and a centred panel, closed by the cross, Esc or a click on the overlay. The other two are system windows, centred on the course window (`annexe.js`):
 
-| Folder         | Window                          |
-| -------------- | ------------------------------- |
-| `parametres/`  | Settings                        |
-| `doc/`         | Documentation                   |
-| `guide/`       | Guided setup                    |
-| `langue/`      | Language choice at first launch |
-| `proposition/` | Sync proposal                   |
+| Folder         | Window                          | Opens                    |
+| -------------- | ------------------------------- | ------------------------ |
+| `parametres/`  | Settings                        | Inside the course window |
+| `doc/`         | Documentation                   | Inside the course window |
+| `guide/`       | Guided setup                    | Inside the course window |
+| `langue/`      | Language choice at first launch | System window            |
+| `proposition/` | Sync proposal                   | System window            |
 
 Each one goes through a preload script (`pont.cjs`) that exposes, through `contextBridge`, a limited API (`window.studies`, `window.choixLangue`…) to the host’s IPC channels. Pages only load their own scripts (security policy `script-src 'self'`).
 

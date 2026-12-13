@@ -86,6 +86,32 @@ nav.replaceChildren(
 
 let courante = null;
 
+/**
+ * Mise en page adaptative (2.14.2) : le texte d'une page est découpé en sections, une
+ * par titre « ## » (l'introduction avant le premier titre en est une), rangées en
+ * colonnes fluides par doc.css. Le titre, l'appel au paramétrage guidé et « Sur cette
+ * page » restent au-dessus, sur toute la largeur. Les filets « --- » qui séparaient les
+ * sections n'ont plus lieu d'être : chaque section est une carte.
+ */
+function groupSections(page) {
+  const isHead = (el) => el.matches('h1, .appel-guide, .sur-page');
+  const sections = h('div', { class: 'sections-doc' });
+  let current = null;
+  for (const el of [...page.children]) {
+    if (isHead(el)) continue;
+    if (el.tagName === 'HR') {
+      el.remove();
+      continue;
+    }
+    if (el.tagName === 'H2' || !current) {
+      current = h('section', { class: 'section-doc' });
+      sections.append(current);
+    }
+    current.append(el);
+  }
+  if (sections.children.length) page.append(sections);
+}
+
 async function aller(cible, { historique = true } = {}) {
   const [id, ancre] = String(cible || ACCUEIL).split('#');
   const page = ordre.find((p) => p.id === id) ? id : ACCUEIL;
@@ -126,6 +152,7 @@ async function aller(cible, { historique = true } = {}) {
     if (apres) apres.after(sur);
     else zone.prepend(sur);
   }
+  groupSections(zone);
   // Précédent et suivant
   const i = ordre.findIndex((p) => p.id === page);
   const lienPied = (p, classe, libelle) =>
