@@ -17,7 +17,7 @@ Later versions install themselves at startup (see "Updates"). Moving from Studie
 
 ## First launch
 
-A small window in the app's style (`src/langue/`) first asks for the **language**: French or English, with the system language suggested (arrow keys and Enter are enough). Closed without a choice, the system language is used this time and the question comes back at the next launch. Then the home page asks for the user name, prefilled with the Windows or Linux session name: it is the name of the user's space folder. It also offers an example curriculum ("Informatique": L1, L2, L3 folders with all their courses) and to download its courses right away, in the background. Then the home page's "Online catalogue" lists the courses; each downloaded course goes into a folder of the curriculum (see `_outils/ula/README.md`).
+A small window in the app's style (`src/renderer/langue/`) first asks for the **language**: French or English, with the system language suggested (arrow keys and Enter are enough). Closed without a choice, the system language is used this time and the question comes back at the next launch. Then the home page asks for the user name, prefilled with the Windows or Linux session name: it is the name of the user's space folder. It also offers an example curriculum ("Informatique": L1, L2, L3 folders with all their courses) and to download its courses right away, in the background. Then the home page's "Online catalogue" lists the courses; each downloaded course goes into a folder of the curriculum (see `_outils/ula/README.md`).
 
 ```
 <local app data>/Universal Learn Academy/donnees/   data folder (default)
@@ -29,9 +29,9 @@ A small window in the app's style (`src/langue/`) first asks for the **language*
 
 Since version 2.6.0:
 
-- **Language** (`langue` in `parametres.json`, "Language" card in the settings): French or English for the menus, settings, notifications, the top bar of the pages, the home page, the documentation and the guide. The change applies immediately to all windows. Courses, quizzes and TD stay in French for now. Strings: `src/i18n/fr.js` (reference) and `en.js`; `_outils/app/textes.js` (menu, dialogs); `TEXTES_BARRE` in `_outils/charte/assets/cours.js` (top bar); `_outils/ula/assets/textes.js` (home page). The language is announced to the pages in the user agent (`ULA-langue/<code>`) and `window.ulaLangue(code)` notifies them of a change. Without the host (`lancer.bat`, `lancer-app.bat`), everything stays in French.
-- **Built-in documentation** (`src/doc/`, `src/documentation.js`): F1, the "?" button in the page bar, **Help › Documentation** menu, tray icon menu or "Help" card in the settings. A user guide and technical documentation, as Markdown pages per language (`src/doc/contenu/<language>/<id>.md`, order in `sommaire.json`), with search (Ctrl+F) and links to the settings (`parametres:<section>`) or the guide (`guide:`). Since version 2.7.0 it opens like the settings, over the page in the course window (same overlay and centred panel, Esc or the cross close it); a settings link opens the settings on top of it. Since version 2.14.2 the page takes the whole width beside the contents (`clamp()` width): each section (`##` heading) is a card, and the cards flow into fluid columns (one in a small window, two around 1600 px, three at 2560 px).
-- **Guided setup** (`src/guide/`): button in the documentation, **Help › Guided setup…** menu or "Help" card. The settings one by one, with a short explanation and a link to the matching settings card: language, profile (and example curriculum if there is none yet), Claude, scale, window at launch, closing the window, updates, shortcuts, data folder, synchronisation (if the folder is a tracked repository), then a summary. Each choice applies immediately. Since version 2.14.2 it also opens over the page in the course window (same overlay, centred medium-size panel that follows the window; the cross, Esc, “Leave the guide” or a click on the overlay close it); opened from the documentation, it comes on top of it.
+- **Language** (`langue` in `parametres.json`, "Language" card in the settings): French or English for the menus, settings, notifications, the top bar of the pages, the home page, the documentation and the guide. The change applies immediately to all windows. Courses, quizzes and TD stay in French for now. Strings: `src/shared/i18n/fr.ts` (reference) and `en.ts`; `_outils/app/textes.js` (menu, dialogs); `TEXTES_BARRE` in `_outils/charte/assets/cours.js` (top bar); `_outils/ula/assets/textes.js` (home page). The language is announced to the pages in the user agent (`ULA-langue/<code>`) and `window.ulaLangue(code)` notifies them of a change. Without the host (`lancer.bat`, `lancer-app.bat`), everything stays in French.
+- **Built-in documentation** (`src/renderer/doc/`, `src/main/documentation.ts`): F1, the "?" button in the page bar, **Help › Documentation** menu, tray icon menu or "Help" card in the settings. A user guide and technical documentation, as Markdown pages per language (`resources/doc/<language>/<id>.md`, order in `sommaire.json`), with search (Ctrl+F) and links to the settings (`parametres:<section>`) or the guide (`guide:`). Since version 2.7.0 it opens like the settings, over the page in the course window (same overlay and centred panel, Esc or the cross close it); a settings link opens the settings on top of it. Since version 2.14.2 the page takes the whole width beside the contents (`clamp()` width): each section (`##` heading) is a card, and the cards flow into fluid columns (one in a small window, two around 1600 px, three at 2560 px).
+- **Guided setup** (`src/renderer/guide/`): button in the documentation, **Help › Guided setup…** menu or "Help" card. The settings one by one, with a short explanation and a link to the matching settings card: language, profile (and example curriculum if there is none yet), Claude, scale, window at launch, closing the window, updates, shortcuts, data folder, synchronisation (if the folder is a tracked repository), then a summary. Each choice applies immediately. Since version 2.14.2 it also opens over the page in the course window (same overlay, centred medium-size panel that follows the window; the cross, Esc, “Leave the guide” or a click on the overlay close it); opened from the documentation, it comes on top of it.
 
 `npm run check` verifies that each dictionary has the same keys and the same variables in both languages, that every key used exists, and that every page in the table of contents exists in each language with valid links.
 
@@ -39,10 +39,10 @@ Since version 2.6.0:
 
 The gear in the top bar, on every page, or Ctrl+, (**File › App settings…** menu). In the installed app, it replaces the quiz tool's "Settings" gear, whose settings are gathered here; in a browser or with `lancer-app.bat`, the quiz gear stays as before.
 
-Since version 2.6.2, the settings are no longer a system window: like those of Modding Manager, they open inside the course window, over the page (`src/parametres-integres.js`, which also carries the documentation since 2.7.0). A transparent view covers the window; the settings page draws a dark overlay and a centred panel on it (since 2.14.0, the whole window minus a margin that grows with it, from 12 to 48 px, with no maximum size), of which only the content scrolls. The cross, Esc or a click on the overlay close them; reopened from another course window, they move there. From 860 px of panel width, the section navigation moves to the side (current section highlighted) and the cards are laid out in 2 to 4 columns of at least 440 px, without gaps: the order is kept, a wide card (window at launch, Claude models) takes the whole row, the last card of an incomplete row stretches to the edge, and the cards of a row have the same height. Below that, a single column with the navigation at the top.
+Since version 2.6.2, the settings are no longer a system window: like those of Modding Manager, they open inside the course window, over the page (`src/main/parametres-integres.ts`, which also carries the documentation since 2.7.0). A transparent view covers the window; the settings page draws a dark overlay and a centred panel on it (since 2.14.0, the whole window minus a margin that grows with it, from 12 to 48 px, with no maximum size), of which only the content scrolls. The cross, Esc or a click on the overlay close them; reopened from another course window, they move there. From 860 px of panel width, the section navigation moves to the side (current section highlighted) and the cards are laid out in 2 to 4 columns of at least 440 px, without gaps: the order is kept, a wide card (window at launch, Claude models) takes the whole row, the last card of an incomplete row stretches to the edge, and the cards of a row have the same height. Below that, a single column with the navigation at the top.
 
 - **Updates** (on by default): at startup, then every 6 hours (checked every quarter of an hour), when the PC wakes up and shortly after the window is hidden, the app looks for a new version in the GitHub releases, like Modding Manager. It downloads it in the background (differentially, thanks to the `.blockmap` files), announces it with a notification (once per version; a click opens this section) and with the "Restart and install version…" entry of the tray icon menu, and installs it when the app quits. "Restart and install" applies it right away. The setting also turns off the periodic check.
-- **Theme** (2.14.0, Display card): "Match Windows" (default), "Light" or "Dark", applied to every window through `nativeTheme.themeSource` (`affichage.theme`: `system`, `light`, `dark`). The sun or moon button of the course bar changes this setting in the app (console message `__ula_theme__:dark` read by `src/main.js`); in a browser it keeps its own memory.
+- **Theme** (2.14.0, Display card): "Match Windows" (default), "Light" or "Dark", applied to every window through `nativeTheme.themeSource` (`affichage.theme`: `system`, `light`, `dark`). The sun or moon button of the course bar changes this setting in the app (console message `__ula_theme__:dark` read by `src/main/main.ts`); in a browser it keeps its own memory.
 - **Interface scale**: "Automatic" (100 %, default: the home pages take the whole width of the window and the text grows a little on a large screen) or from 50 to 200 %. It applies immediately to all course windows, to the settings (same readability everywhere) and at each launch; Ctrl+Plus, Ctrl+Minus and Ctrl+wheel adjust further until the window is closed, Ctrl+0 returns to the chosen scale.
 - **Background** (on by default): see "Background" below.
 - **Window at launch**: large window (maximised, default) or custom size and position, set in a frame that represents the screens to scale (mouse or keyboard) or with four fields. If the position is no longer visible (screen unplugged), the window opens maximised. Taken from CV Studio.
@@ -74,9 +74,9 @@ In both cases, Claude Code must be installed; without it, courses and quizzes ar
 
 ## Synchronisation between several PCs
 
-Since version 2.5.0, when the data folder is a Git repository whose branch tracks a branch of a remote repository, the app offers once, in a small window in its style centred on the course window (`src/proposition/`), to synchronise it automatically ("Enable", "Later": asked again at the next launch, like the cross or Esc, "No thanks") (`synchro.auto` in `parametres.json`). Once enabled, synchronisation runs at launch (about ten seconds after), every 30 minutes (even with the window closed, since the app stays in the background), when the PC wakes up and when quitting (10 seconds at most). "Synchronise now": cloud button in the page bar (green dot: up to date, blue: in progress, red: problem, a click then opens the settings), tray icon menu, "Synchronisation" card in the settings.
+Since version 2.5.0, when the data folder is a Git repository whose branch tracks a branch of a remote repository, the app offers once, in a small window in its style centred on the course window (`src/renderer/proposition/`), to synchronise it automatically ("Enable", "Later": asked again at the next launch, like the cross or Esc, "No thanks") (`synchro.auto` in `parametres.json`). Once enabled, synchronisation runs at launch (about ten seconds after), every 30 minutes (even with the window closed, since the app stays in the background), when the PC wakes up and when quitting (10 seconds at most). "Synchronise now": cloud button in the page bar (green dot: up to date, blue: in progress, red: problem, a click then opens the settings), tray icon menu, "Synchronisation" card in the settings.
 
-A cycle (`src/synchro-git.js`, verified by `npm run check` on two clones of the same repository):
+A cycle (`src/main/synchro-git.ts`, verified by `npm run check` on two clones of the same repository):
 
 1. nothing if a Git command is in progress (`index.lock`, merge or rebase to finish): new attempt at the next cycle;
 2. commit of what changed in the scope, message "Progression du 16/11/2026 à 15:50 (<PC name>)", with the computer's Git identity;
@@ -155,17 +155,17 @@ Taken from Modding Manager (version 2.4.0). Closing the window (the cross, Ctrl+
 
 ## Log and problem reports
 
-Since 2.14.0 (apps-hub standard "Errors and logs", modelled on CV Studio), `src/logger.js` writes `logs\universal-learn-academy.log` in the settings folder (`%APPDATA%\Universal Learn Academy\logs`): date, level, version and part of the app on each line, 1 MB with 3 rotated files, tokens, API keys and the user's home folder masked (`src/log-core.js`, tested). It records the unexpected errors of the main process (`uncaughtException`, `unhandledRejection`), the windows (errors of the console, failed loads, crashed processes) and the local server's error output. Error messages are written for the user (what happened, what to do) with "Copy details" and "Open log"; the technical cause only goes to the log and the copied details. "Report a problem" (Settings › About, Help menu) opens a prefilled issue on `universal-learn-academy` (`src/report.js`): version, system and, if the box stays ticked, the last 50 lines of the log; nothing is sent until the issue is submitted on GitHub.
+Since 2.14.0 (apps-hub standard "Errors and logs", modelled on CV Studio), `src/main/logger.ts` writes `logs\universal-learn-academy.log` in the settings folder (`%APPDATA%\Universal Learn Academy\logs`): date, level, version and part of the app on each line, 1 MB with 3 rotated files, tokens, API keys and the user's home folder masked (`src/main/log-core.ts`, tested). It records the unexpected errors of the main process (`uncaughtException`, `unhandledRejection`), the windows (errors of the console, failed loads, crashed processes) and the local server's error output. Error messages are written for the user (what happened, what to do) with "Copy details" and "Open log"; the technical cause only goes to the log and the copied details. "Report a problem" (Settings › About, Help menu) opens a prefilled issue on `universal-learn-academy` (`src/main/report.ts`): version, system and, if the box stays ticked, the last 50 lines of the log; nothing is sent until the issue is submitted on GitHub.
 
 ## Scrolling and freeze log
 
 Up to 2.3.0, mouse-wheel scrolling sometimes stopped, on any page, and resumed after a click. Measurements made (wheel events sent through the debugging protocol while the settings, Claude's status, the update check and Ctrl+F followed one another):
 
-- the only long freeze reproduced (6 to 52 s) comes from Chromium's occluded-window calculation on Windows: when it considers the window covered, the page becomes "hidden", stops painting and stops scrolling until a click or a focus change runs it again. This calculation is turned off (`--disable-features=CalculateNativeWinOcclusion`, in `src/main.js`), as VS Code does; no more freezes after that;
-- the main process, through which the wheel and the keyboard go on Windows, was blocked about 0.3 s each time the settings opened (looking for Claude Code with `spawnSync`), up to 20 s per executable if one did not answer, and by `gh auth token` during an update check. All these calls are now asynchronous (`src/claude.js`, `src/mises-a-jour.js`);
+- the only long freeze reproduced (6 to 52 s) comes from Chromium's occluded-window calculation on Windows: when it considers the window covered, the page becomes "hidden", stops painting and stops scrolling until a click or a focus change runs it again. This calculation is turned off (`--disable-features=CalculateNativeWinOcclusion`, in `src/main/main.ts`), as VS Code does; no more freezes after that;
+- the main process, through which the wheel and the keyboard go on Windows, was blocked about 0.3 s each time the settings opened (looking for Claude Code with `spawnSync`), up to 20 s per executable if one did not answer, and by `gh auth token` during an update check. All these calls are now asynchronous (`src/main/claude.ts`, `src/main/mises-a-jour.ts`);
 - the search bar (Ctrl+F) is removed from the window when it closes instead of only being hidden, and closes when the page changes.
 
-`src/diagnostic.js` keeps a short log, `gels.log`, in the app's log folder (`%APPDATA%\Universal Learn Academy\logs`, `~/.config/Universal Learn Academy/logs`; button in Settings › About): each block of the main process longer than 150 ms, with the call in progress, and each page still hidden one second after its window is shown. If scrolling freezes again, this log tells which of the two happens.
+`src/main/diagnostic.ts` keeps a short log, `gels.log`, in the app's log folder (`%APPDATA%\Universal Learn Academy\logs`, `~/.config/Universal Learn Academy/logs`; button in Settings › About): each block of the main process longer than 150 ms, with the call in progress, and each page still hidden one second after its window is shown. If scrolling freezes again, this log tells which of the two happens.
 
 ## Updates
 
@@ -184,7 +184,8 @@ npm start          # start the app (tools from the repository, data folder from 
 npm run check      # prettier --check and eslint, then checks: syntax, rules, trapped package/catalogue/proposal, profiles, tools, shortcuts
 npm run format     # format app/ and ../_outils/ with Prettier (.prettierrc.json and .prettierignore at the root of ula)
 npm run lint       # ESLint only, on app/ and ../_outils/ (eslint.config.js at the root of ula: Node for the main process, scripts, tests and tool servers, browser for the pages)
-npm test           # automated tests (test/*.test.js, run by node --test)
+npm test           # unit tests (test/*.test.ts, vitest)
+npm run typecheck  # TypeScript checks (also part of npm run check)
 npm run test:layout # layout in the real window (test-ui/, Playwright): home and settings from 800 to 2560 px (xvfb-run -a on Linux without a screen)
 npm run dist       # build the Windows installer and the AppImage in dist/ without publishing them (-- --win or -- --linux for only one)
 npm run catalogue  # build the catalogue in app/.catalogue (-- --publier to upload it)
@@ -224,25 +225,36 @@ Courses no longer depend on app versions: a new or corrected course is published
 ```
 app/
   package.json            version, dependencies, electron-builder configuration
-  src/
-    main.js               host: data and tools folders, PGlite, API key, profiles, then loads _outils/app/principal.js
-    donnees.js            data folder (local app folder or repository), local copy of the shipped tools
-    deplacement.js        checked move of the data folder (2.8 migration from Documents/ULA, "Move…")
-    reglages.js           settings (parametres.json)
-    mises-a-jour.js       electron-updater, gh token for a private repository
-    fenetre-lancement.js  window size and position at launch
-    raccourcis.js         Desktop, menu and chosen-folder shortcuts (Windows and Linux)
-    raccourcis-regles.js  detection of an existing shortcut, .desktop files (checked by check.mjs)
-    claude.js             Claude Code (detection, account), encrypted API key
-    depot.js              GitHub repository and app id
-    parametres/           settings page (pont.cjs, index.html, parametres.js, cadre-fenetre.js…)
-    i18n/                 strings of the host, settings, documentation and guide (fr.js, en.js)
-    annexe.js             auxiliary windows in the app's style, centred on the course window
-    choix-langue.js       language choice at first launch (langue/ page)
-    documentation.js      reading the documentation pages (table of contents, page, search)
-    doc/                  documentation, over the page like the settings (markdown.js, doc.js), and its pages (contenu/<language>/)
-    guide/                guided setup
-    assets/icone.png
+  src/                    TypeScript (since 2.15.0), built by electron-vite into out/
+    main/                 main process (CommonJS output)
+      main.ts             host: data and tools folders, PGlite, API key, profiles, then loads _outils/app/principal.js
+      donnees.ts          data folder (local app folder or repository), local copy of the shipped tools
+      deplacement.ts      checked move of the data folder (2.8 migration from Documents/ULA, "Move…")
+      reglages.ts         settings (parametres.json)
+      mises-a-jour.ts     electron-updater, gh token for a private repository
+      fenetre-lancement.ts  window size and position at launch
+      raccourcis.ts       Desktop, menu and chosen-folder shortcuts (Windows and Linux)
+      raccourcis-regles.ts  detection of an existing shortcut, .desktop files (tested)
+      claude.ts, ia.ts    Claude Code, Codex CLI, Gemini CLI (detection, account), encrypted API keys
+      depot.ts            GitHub repository and app id
+      parametres-integres.ts  settings, documentation and guide over the page of the course window
+      annexe.ts           auxiliary windows in the app's style, centred on the course window
+      choix-langue.ts     language choice at first launch
+      documentation.ts    reading the documentation pages (table of contents, page, search)
+      synchro.ts, synchro-git.ts  synchronisation of the data folder
+      logger.ts, log-core.ts, report.ts, diagnostic.ts  log, "Report a problem", freezes
+    preload/              bridges of the windows (window.studies, window.choixLangue, window.proposition)
+    shared/
+      api.ts              contract between the main process and the windows (commands, events, types)
+      i18n/               strings of the host, settings, documentation and guide (fr.ts, en.ts)
+    renderer/             windows, in React 19
+      commun/             shared pieces (texts, icons, buttons, notes, dialogs, tooltips)
+      parametres/         settings page (Parametres.tsx, one component per card in cartes/)
+      doc/                documentation (Doc.tsx, markdown.ts)
+      guide/              guided setup (Guide.tsx)
+      langue/, proposition/  language choice, synchronisation proposal
+      injecte/            script injected into every page (smooth scrolling), compiled to text
+  resources/              shipped as is: documentation pages (doc/<language>/, sommaire.json), icon
   scripts/
     contenu-regles.cjs    re-exports _outils/ula/lib/regles.js (personal data)
     tp-fournis.mjs        rules for published lab files; writes their original version to explore/ and tp-fournis.json
@@ -257,9 +269,10 @@ app/
     release.mjs           publishing with the GitHub CLI (public repository releases)
     exporter-public.mjs   update of the public repository universal-learn-academy
     check.mjs             checks
-  test/                   automated tests (node --test): content rules, catalogue manifests
+  test/                   unit tests (vitest): content rules, catalogue manifests, main-process modules
+  test-ui/                tests in the real window (Playwright): layout, language, proposal, guide, settings
   public/                 front page of the public repository (README.md in English, README.fr.md) and its CI (.github/workflows/ci.yml)
   build/                  installer icons
 ```
 
-The host (`src/main.js`) publishes `global.studiesHote` and `ULA_RACINE` before loading the tools' program (`_outils/app/principal.js`, the same as `lancer-app.bat`): the window at launch, the "Settings" and "Check for updates" menu entries, the app id and the data root come from it. Without the host, the program behaves exactly as before (root = the folder that contains `_outils`).
+The host (`src/main/main.ts`) publishes `global.studiesHote` and `ULA_RACINE` before loading the tools' program (`_outils/app/principal.js`, the same as `lancer-app.bat`): the window at launch, the "Settings" and "Check for updates" menu entries, the app id and the data root come from it. Without the host, the program behaves exactly as before (root = the folder that contains `_outils`).

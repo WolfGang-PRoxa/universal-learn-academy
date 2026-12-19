@@ -1,17 +1,16 @@
 // Vérifications de l'application sans la lancer : `npm run check`.
 // - syntaxe de tous les fichiers JavaScript (app/, _outils/app/, _outils/ula/) ;
-// - langues : mêmes clés et mêmes variables en français et en anglais, aucune clé
-//   utilisée manquante ; documentation : pages du sommaire dans chaque langue, liens valides ;
+// - langues des pages des outils : mêmes clés et mêmes variables en français et en anglais,
+//   aucune clé utilisée manquante ; documentation : pages du sommaire dans chaque langue, liens valides ;
 // - règles de contenu : les données personnelles sont écartées, le catalogue et les outils gardés ;
 // - contrôle du paquet : un paquet qui contient un cours ou une donnée personnelle est refusé ;
 // - contrôle du catalogue : une archive de cours piégée (tentatives, TP hors liste ou
 //   modifié, adresse électronique, espace d'un profil) est refusée ;
 // - « Proposer ce cours » : une proposition piégée (sources d'enseignants, chemin local,
 //   nom du profil) est refusée, une propre est acceptée ;
-// - espaces des profils : le travail s'écrit dans l'espace du profil, jamais dans explore/ ;
-// - mise à jour de la copie locale des outils (fichiers modifiés préservés) ;
-// - synchronisation Git (deux clones d'un même dépôt : progression, fusion, conflits) ;
-// - règles des raccourcis (Windows et .desktop de Linux).
+// - espaces des profils : le travail s’écrit dans l’espace du profil, jamais dans explore/.
+// La copie locale des outils, la synchronisation Git, les règles des raccourcis et les textes de
+// l'hôte sont vérifiés par les tests unitaires (npm test, test/*.test.ts) depuis la 2.15.0.
 //
 // Options :
 //   --paquet              contrôle aussi le paquet construit (dist/win-unpacked)
@@ -73,8 +72,8 @@ for (const d of ['src', 'scripts']) parcourir(path.join(app, d));
 parcourir(path.join(racine, '_outils', 'app'));
 parcourir(path.join(racine, '_outils', 'ula'));
 for (const f of fichiersJs) {
-  // Pages des fenêtres annexes écrites en modules ES (paramètres, documentation, guide)
-  const module = f.endsWith('.mjs') || /[\\/](parametres|doc|guide)[\\/][^\\/]+\.js$/.test(f);
+  // Pages des fenêtres (modules ES, construites par Vite : src/renderer)
+  const module = f.endsWith('.mjs') || /[\\/]renderer[\\/]/.test(f);
   try {
     if (module)
       execFileSync(process.execPath, ['--input-type=module', '--check'], {
@@ -127,7 +126,7 @@ const gardes = [
 ];
 for (const c of gardes) verifier(!regles.exclusion(c), `Fichier écarté à tort : ${c} (${regles.exclusion(c)?.raison})`);
 for (const c of [
-  'app/src/main.js',
+  'app/src/main/main.ts',
   '.gitignore',
   'lancer.bat',
   'explore/x/.DS_Store',
@@ -424,275 +423,6 @@ const zip = require('../../_outils/ula/lib/zip.js');
   verifier(!y.ajoutes.length, 'Pack rangé deux fois en double.');
 }
 
-/* -- Mise à jour de la copie locale des outils ---------------------------------------- */
-const donnees = require('../src/donnees.js');
-{
-  const livre = path.join(temp, 'livre');
-  const local = path.join(temp, 'local-outils');
-  const livrer = (fichiers, version) => {
-    fs.rmSync(livre, { recursive: true, force: true });
-    const manifeste = { version, commit: 'x', cree: '', fichiers: {} };
-    for (const [c, contenu] of Object.entries(fichiers)) {
-      const f = path.join(livre, ...c.split('/'));
-      fs.mkdirSync(path.dirname(f), { recursive: true });
-      fs.writeFileSync(f, contenu);
-      manifeste.fichiers[c] = { taille: contenu.length, empreinte: sha(contenu) };
-    }
-    fs.writeFileSync(path.join(livre, donnees.MANIFESTE), JSON.stringify(manifeste));
-  };
-  const lire = (c) => {
-    try {
-      return fs.readFileSync(path.join(local, ...c.split('/')), 'utf8');
-    } catch {
-      return null;
-    }
-  };
-  const ecrire = (c, t) => {
-    const f = path.join(local, ...c.split('/'));
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, t);
-  };
-
-  livrer(
-    { '_outils/quiz/serveur/serveur.js': 'v1', '_outils/quiz/reglages.exemple.json': 'v1', '_outils/vieux.js': 'v1' },
-    'v1',
-  );
-  let r = donnees.synchroniser(livre, local);
-  verifier(r.copies === 3 && lire('_outils/quiz/serveur/serveur.js') === 'v1', 'Première copie des outils incomplète.');
-  verifier(donnees.synchroniser(livre, local).aJour, 'Copie à jour recopiée inutilement.');
-  ecrire('_outils/quiz/reglages.json', 'réglages de l’utilisateur');
-  await new Promise((res) => setTimeout(res, 20));
-  ecrire('_outils/quiz/reglages.exemple.json', 'modifié');
-  livrer(
-    { '_outils/quiz/serveur/serveur.js': 'v2', '_outils/quiz/reglages.exemple.json': 'v2', '_outils/nouveau.js': 'v2' },
-    'v2',
-  );
-  r = donnees.synchroniser(livre, local);
-  verifier(lire('_outils/quiz/serveur/serveur.js') === 'v2', 'Outil livré non mis à jour.');
-  verifier(lire('_outils/nouveau.js') === 'v2', 'Nouvel outil non copié.');
-  verifier(lire('_outils/vieux.js') === null, 'Outil retiré non supprimé.');
-  verifier(
-    lire('_outils/quiz/reglages.exemple.json') === 'modifié' &&
-      r.conserves.includes('_outils/quiz/reglages.exemple.json'),
-    'Fichier modifié par l’utilisateur écrasé.',
-  );
-  verifier(lire('_outils/quiz/reglages.json') === 'réglages de l’utilisateur', 'Réglages de l’utilisateur touchés.');
-}
-
-// Installation de Studies 1.x en « dossier studies » : le dépôt renommé « ula » est retrouvé
-{
-  const prog = path.join(temp, 'Prog');
-  for (const f of [
-    '_outils/app/principal.js',
-    '_outils/quiz/serveur/serveur.js',
-    'explore/informatique/x/ula-cours.json',
-  ]) {
-    const abs = path.join(prog, 'ula', ...f.split('/'));
-    fs.mkdirSync(path.dirname(abs), { recursive: true });
-    fs.writeFileSync(abs, '');
-  }
-  const r = donnees.resoudre({
-    cours: { mode: 'dossier', dossier: path.join(prog, 'studies') },
-    donnees: { dossier: '' },
-  });
-  verifier(
-    r.racine === path.join(prog, 'ula') && r.mode === 'depot',
-    `Dépôt renommé non retrouvé : ${JSON.stringify(r)}`,
-  );
-}
-
-/* -- Synchronisation Git (synchro-git.js) ----------------------------------------------- */
-// Deux clones d'un même dépôt distant : la progression part seule, les ateliers d'un TD
-// modifié sur les deux postes sont fusionnés, le travail en cours est préservé, un conflit
-// hors progression arrête la fusion (mode « progression ») ou garde les deux versions
-// (mode « tout »), une opération Git en cours ou un dépôt injoignable sont signalés.
-const sg = require('../src/synchro-git.js');
-if (await sg.versionGit()) {
-  const t = path.join(temp, 'synchro');
-  fs.mkdirSync(t, { recursive: true });
-  const g = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: 'pipe' }).toString();
-  const w = (r, c, x) => {
-    const f = path.join(r, ...c.split('/'));
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, typeof x === 'string' ? x : JSON.stringify(x, null, 2));
-  };
-  // Fins de ligne ramenées à \n : Git for Windows (core.autocrlf=true) réécrit en \r\n les fichiers qu'il remet en place
-  const lis = (r, c) => {
-    try {
-      return fs.readFileSync(path.join(r, ...c.split('/')), 'utf8').replace(/\r\n/g, '\n');
-    } catch {
-      return null;
-    }
-  };
-  const td = (q1, q2) => ({
-    format: 'studies-atelier/travail-1',
-    ateliers: { q1: { v: q1[0], maj: q1[1] }, q2: { v: q2[0], maj: q2[1] } },
-    maj: q1[1] > q2[1] ? q1[1] : q2[1],
-  });
-  const TD = 'moi/L3/BDD/td_results/td1.json';
-  const A = path.join(t, 'A'),
-    B = path.join(t, 'B');
-  g(t, 'init', '-q', '--bare', '--initial-branch=main', 'distant.git');
-  g(t, 'clone', '-q', 'distant.git', 'A');
-  for (const [k, v] of [
-    ['user.name', 'Essai'],
-    ['user.email', 'essai@example.org'],
-  ])
-    g(A, 'config', k, v);
-  g(A, 'checkout', '-q', '-B', 'main');
-  w(A, '_outils/app/principal.js', '');
-  w(A, 'explore/x/ula-cours.json', '{}');
-  w(A, TD, td(['a0', '2026-11-16T10:00:00Z'], ['b0', '2026-11-16T10:00:00Z']));
-  w(A, 'moi/TODO.md', 'v0\n');
-  g(A, 'add', '-A');
-  g(A, 'commit', '-qm', 'départ');
-  g(A, 'push', '-q', '-u', 'origin', 'main');
-  g(t, 'clone', '-q', 'distant.git', 'B');
-  for (const [k, v] of [
-    ['user.name', 'Essai'],
-    ['user.email', 'essai@example.org'],
-  ])
-    g(B, 'config', k, v);
-
-  w(A, TD, td(['a1', '2026-11-16T11:00:00Z'], ['b0', '2026-11-16T10:00:00Z']));
-  w(A, 'moi/L3/BDD/quiz_results/qz/t1.json', { id: 't1', enregistre: '2026-11-16T11:00:00Z' });
-  w(A, 'moi/TODO.md', 'travail en cours A\n');
-  w(A, 'explore/x/nouveau.html', '');
-  let r = await sg.cycle(A, { poste: 'PC-A' });
-  verifier(
-    r.etat === 'synchronise' && r.commits === 1 && r.envoyes === 1,
-    `Synchro : progression non envoyée (${JSON.stringify(r)}).`,
-  );
-  const restant = g(A, 'status', '--porcelain').split('\n').filter(Boolean).sort().join('|');
-  verifier(
-    restant === ' M moi/TODO.md|?? explore/x/nouveau.html',
-    `Synchro : fichier hors progression committé (${restant}).`,
-  );
-
-  w(B, TD, td(['a0', '2026-11-16T10:00:00Z'], ['b2', '2026-11-16T12:00:00Z']));
-  w(B, 'moi/TODO.md', 'travail en cours B\n');
-  r = await sg.cycle(B, { poste: 'PC-B' });
-  const fusion = JSON.parse(lis(B, TD) || '{}').ateliers || {};
-  verifier(
-    r.etat === 'synchronise' && r.conflits.length === 1 && fusion.q1?.v === 'a1' && fusion.q2?.v === 'b2',
-    `Synchro : ateliers mal fusionnés (${JSON.stringify(r.conflits)}, ${JSON.stringify(fusion)}).`,
-  );
-  verifier(
-    lis(B, 'moi/TODO.md') === 'travail en cours B\n' && lis(B, 'moi/L3/BDD/quiz_results/qz/t1.json'),
-    'Synchro : travail en cours perdu ou tentative non reçue.',
-  );
-  r = await sg.cycle(A, { poste: 'PC-A' });
-  verifier(
-    r.recus.includes(TD) && JSON.parse(lis(A, TD)).ateliers.q2.v === 'b2',
-    'Synchro : fusion non reçue par l’autre poste.',
-  );
-
-  g(A, 'commit', '-qam', 'TODO A');
-  g(B, 'commit', '-qam', 'TODO B');
-  await sg.cycle(A, {});
-  r = await sg.cycle(B, {});
-  verifier(
-    r.etat === 'manuel' && !fs.existsSync(path.join(B, '.git', 'MERGE_HEAD')),
-    `Synchro : conflit hors progression non arrêté (${r.etat}).`,
-  );
-  r = await sg.cycle(B, { mode: 'tout' });
-  const copie = r.conflits[0] && r.conflits[0].copie;
-  verifier(
-    r.etat === 'synchronise' &&
-      copie &&
-      lis(B, copie) === 'travail en cours A\n' &&
-      lis(B, 'moi/TODO.md') === 'travail en cours B\n',
-    `Synchro : conflit sans copie des deux versions (${JSON.stringify(r.conflits)}).`,
-  );
-  verifier((await sg.cycle(B, {})).etat === 'a-jour', 'Synchro : dépôt à jour mal reconnu.');
-
-  fs.writeFileSync(path.join(B, '.git', 'index.lock'), '');
-  verifier((await sg.cycle(B, {})).etat === 'bloque', 'Synchro : opération Git en cours ignorée.');
-  fs.rmSync(path.join(B, '.git', 'index.lock'));
-  g(B, 'remote', 'set-url', 'origin', path.join(t, 'absent.git'));
-  verifier(['hors-ligne', 'erreur'].includes((await sg.cycle(B, {})).etat), 'Synchro : dépôt injoignable non signalé.');
-  verifier(
-    (await sg.cycle(path.join(t, 'distant.git'), {})).etat === 'indisponible',
-    'Synchro : dossier sans dépôt suivi non reconnu.',
-  );
-
-  verifier(
-    sg.dansPerimetre('moi/L1/Algo/quiz_results/q/1.json', 'progression') &&
-      !sg.dansPerimetre('moi/L1/Algo/TP/main.c', 'progression') &&
-      !sg.dansPerimetre('explore/a/td_results/x.json', 'tout') &&
-      sg.dansPerimetre('moi/TP/main.c', 'tout') &&
-      !sg.dansPerimetre('moi/x.json.tmp', 'tout'),
-    'Synchro : périmètre incorrect.',
-  );
-  verifier(
-    sg.adresseSure('https://ghu_secret@github.com/a/b.git') === 'https://github.com/a/b.git',
-    'Synchro : identifiants de l’adresse du dépôt affichés.',
-  );
-} else {
-  console.warn('Git introuvable : synchronisation non vérifiée.');
-}
-
-/* -- Raccourcis ------------------------------------------------------------------------ */
-const sc = require('../src/raccourcis-regles.js');
-{
-  verifier(
-    sc.fichierRaccourci('win32') === 'Universal Learn Academy.lnk' &&
-      sc.fichierRaccourci('linux') === 'universal-learn-academy.desktop',
-    'Nom des raccourcis inattendu.',
-  );
-  const appli = { target: 'C:\\Users\\r\\AppData\\Local\\Programs\\studies\\Universal Learn Academy.exe', args: '' };
-  const classer = (primary, extra = {}) => sc.classer({ primary, ...extra }, appli, 'win32');
-  verifier(classer(null) === 'missing', 'Raccourci absent mal détecté.');
-  verifier(classer(null, { others: ['Mes cours.lnk'] }) === 'other-name', 'Raccourci sous un autre nom non détecté.');
-  verifier(
-    classer({ target: appli.target.toUpperCase().replace(/\\/g, '/') }) === 'ok',
-    'Raccourci valide non reconnu (casse, séparateurs).',
-  );
-  verifier(
-    classer({ target: 'D:\\Ancien\\Universal Learn Academy.exe' }, { primaryTargetExists: false }) === 'broken',
-    'Raccourci cassé non détecté.',
-  );
-  verifier(
-    classer({ target: 'C:\\Windows\\notepad.exe' }) === 'foreign',
-    'Raccourci vers un autre programme non détecté.',
-  );
-  verifier(classer({ error: 'illisible' }) === 'foreign', 'Fichier illisible non signalé.');
-  verifier(
-    ['missing', 'outdated', 'broken', 'foreign', 'ok'].map(sc.actionPrevue).join() ===
-      'create,repair,repair,replace,none',
-    'Actions prévues incorrectes.',
-  );
-  verifier(!sc.supprimable('foreign') && sc.supprimable('broken'), 'Règle de suppression incorrecte.');
-
-  // Linux : .desktop écrit puis relu, AppImage d'une autre version reconnue comme copie
-  const image = '/home/r/Applications/Universal-Learn-Academy-2.1.0.AppImage';
-  const texte = sc.ecrireDesktop({
-    target: image,
-    args: '',
-    icon: '/home/r/.local/share/icons/universal-learn-academy.png',
-    description: 'Cours',
-  });
-  const relu = sc.lireDesktop(texte);
-  verifier(relu.target === image && relu.args === '', `.desktop relu incorrectement : ${JSON.stringify(relu)}`);
-  verifier(
-    sc.classer({ primary: relu }, { target: image, args: '' }, 'linux') === 'ok',
-    '.desktop valide non reconnu.',
-  );
-  verifier(
-    sc.classer(
-      { primary: { target: '/home/r/Universal-Learn-Academy-2.0.0.AppImage' } },
-      { target: image },
-      'linux',
-    ) === 'outdated',
-    'Ancienne AppImage non reconnue.',
-  );
-  const espaces = sc.lireDesktop(
-    sc.ecrireDesktop({ target: '/home/r/Mes apps/ULA.AppImage', args: '', icon: 'x', description: 'x' }),
-  );
-  verifier(espaces.target === '/home/r/Mes apps/ULA.AppImage', 'Chemin avec espaces mal relu dans le .desktop.');
-  verifier(sc.lireDesktop('pas un raccourci').error, 'Fichier .desktop invalide non signalé.');
-}
-
 /* -- Langues et documentation ----------------------------------------------------------- */
 // Chaque dictionnaire a les mêmes clés et les mêmes {variables} en français et en
 // anglais ; toute clé utilisée existe ; chaque page du sommaire de la documentation
@@ -726,22 +456,7 @@ const sc = require('../src/raccourcis-regles.js');
     return r;
   };
 
-  // Hôte : app/src/i18n
-  const { DICTIONNAIRES } = require('../src/i18n/index.js');
-  comparer('app/src/i18n', DICTIONNAIRES);
-  const utilisees = new Set();
-  for (const f of tousLesJs(path.join(app, 'src'), /[\\/]i18n$/)) {
-    const x = fs.readFileSync(f, 'utf8');
-    for (const m of x.matchAll(/["'`]((?:commun|p|g|d|l|m|s|c|r|u)\.[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)["'`]/g))
-      utilisees.add(m[1]);
-    for (const m of x.matchAll(/\btn\(\s*["']([\w.]+)["']/g)) {
-      utilisees.delete(m[1]);
-      utilisees.add(m[1] + '.un');
-      utilisees.add(m[1] + '.plusieurs');
-    }
-  }
-  for (const k of utilisees)
-    if (!(k in DICTIONNAIRES.fr)) echecs.push(`app/src : clé « ${k} » utilisée mais absente de i18n/fr.js`);
+  // Hôte : textes de src/shared/i18n vérifiés par TypeScript et test/i18n.test.ts
 
   // Programme des outils : _outils/app/textes.js
   const textesApp = require('../../_outils/app/textes.js').TEXTES;
@@ -791,54 +506,7 @@ const sc = require('../src/raccourcis-regles.js');
         if (!(k in textesQuiz.fr))
           echecs.push(`${path.relative(racine, f)} : clé « ${k} » absente de quiz/assets/js/textes.js`);
   }
-
-  // Documentation
-  // markdown.js est un module ES dans un paquet CommonJS : importé depuis son texte
-  const { ancre } = await import(
-    'data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(app, 'src', 'doc', 'markdown.js'), 'utf8'))
-  );
-  const contenu = path.join(app, 'src', 'doc', 'contenu');
-  const sommaire = JSON.parse(fs.readFileSync(path.join(contenu, 'sommaire.json'), 'utf8'));
-  const ids = sommaire.groupes.flatMap((g) => g.pages);
-  const sections = new Set(
-    [
-      ...fs
-        .readFileSync(path.join(app, 'src', 'parametres', 'parametres.js'), 'utf8')
-        .matchAll(/\['([a-z-]+)', 'p\.nav\./g),
-    ].map((m) => m[1]),
-  );
-  for (const langue of Object.keys(DICTIONNAIRES)) {
-    for (const g of sommaire.groupes)
-      if (!g.titre[langue]) echecs.push(`Documentation : groupe « ${g.id} » sans titre en ${langue}`);
-    const ancres = {};
-    const textes = {};
-    for (const id of ids) {
-      const f = path.join(contenu, langue, id + '.md');
-      if (!fs.existsSync(f)) {
-        echecs.push(`Documentation : page ${langue}/${id}.md absente`);
-        continue;
-      }
-      textes[id] = fs.readFileSync(f, 'utf8');
-      if (!/^#\s+\S/m.test(textes[id])) echecs.push(`Documentation : ${langue}/${id}.md sans titre « # »`);
-      ancres[id] = new Set([...textes[id].matchAll(/^#{1,4}\s+(.+)$/gm)].map((m) => ancre(m[1])));
-    }
-    for (const [id, md] of Object.entries(textes)) {
-      for (const m of md.matchAll(/\]\(([a-z]+):([^)\s]*)\)/g)) {
-        const [, genre, cible] = m;
-        if (genre === 'page') {
-          const [page, a] = cible.split('#');
-          if (!ids.includes(page))
-            echecs.push(`Documentation : ${langue}/${id}.md renvoie à une page inconnue (${cible})`);
-          else if (a && ancres[page] && !ancres[page].has(a))
-            echecs.push(`Documentation : ${langue}/${id}.md renvoie à une ancre inconnue (${cible})`);
-        } else if (genre === 'parametres') {
-          if (cible && !sections.has(cible))
-            echecs.push(`Documentation : ${langue}/${id}.md renvoie à une section de paramètres inconnue (${cible})`);
-        } else if (genre !== 'guide' && genre !== 'https')
-          echecs.push(`Documentation : ${langue}/${id}.md, lien non reconnu (${genre}:${cible})`);
-      }
-    }
-  }
+  // Documentation (pages, liens, ancres, sections des paramètres) : test/documentation.test.ts
 }
 
 fs.rmSync(temp, { recursive: true, force: true });
@@ -848,5 +516,5 @@ if (echecs.length) {
   process.exit(1);
 }
 console.log(
-  `✓ ${fichiersJs.length} fichiers JavaScript, langues et documentation, règles de contenu, paquet, catalogue et proposition piégés refusés, espaces des profils, copie des outils, synchronisation Git et raccourcis vérifiés.`,
+  `✓ ${fichiersJs.length} fichiers JavaScript, langues et documentation, règles de contenu, paquet, catalogue et proposition piégés refusés, espaces des profils vérifiés.`,
 );

@@ -262,7 +262,7 @@ describe('mise en page adaptative', { timeout: 300_000 }, () => {
   test('paramètres : cartes de largeur lisible, plus de colonnes sur grand écran', () => {
     const columns = (m) => new Set(m.cards.filter((card) => !card.large).map((card) => card.left)).size;
     // Largeur d'une colonne : la plus petite carte (la dernière carte d'une ligne incomplète
-    // s'élargit jusqu'au bord, parametres.js)
+    // s'élargit jusqu'au bord, Parametres.tsx)
     for (const [width] of WIDTHS) {
       const m = results[`settings@${width}`];
       const column = Math.min(...m.cards.filter((c) => !c.large).map((c) => c.width));

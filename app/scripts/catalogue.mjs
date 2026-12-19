@@ -34,7 +34,9 @@ const require = createRequire(import.meta.url);
 const regles = require('./contenu-regles.cjs');
 const zip = require('../../_outils/ula/lib/zip.js');
 const { verifierPack, verifierCursus } = require('../../_outils/ula/lib/catalogue.js');
-const { DEPOT_PUBLIC } = require('../src/depot.js');
+// Dépôt public : celui des releases (build.publish de package.json, comme src/main/depot.ts)
+const [publication] = require('../package.json').build.publish;
+const DEPOT_PUBLIC = { proprietaire: publication.owner, nom: publication.repo };
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const racine = path.resolve(app, '..');

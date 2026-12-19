@@ -17,7 +17,7 @@ Les versions suivantes s'installent d'elles-mêmes au démarrage (voir « Mises 
 
 ## Premier lancement
 
-Une petite fenêtre au style de l'application (`src/langue/`) demande d'abord la **langue** : français ou anglais, celle du système proposée (flèches et Entrée suffisent). Fermée sans choix, la langue du système sert pour cette fois et la question revient au lancement suivant. Ensuite, l'accueil demande le nom d'utilisateur, prérempli avec celui de la session Windows ou Linux : c'est le nom du dossier de son espace. Il propose aussi un cursus exemple (« Informatique » : dossiers L1, L2, L3 avec tous leurs cours) et de télécharger ses cours tout de suite, en arrière-plan. Puis le « Catalogue en ligne » de l'accueil propose les cours ; chaque cours téléchargé se range dans un dossier de son cursus (voir `_outils/ula/README.md`).
+Une petite fenêtre au style de l'application (`src/renderer/langue/`) demande d'abord la **langue** : français ou anglais, celle du système proposée (flèches et Entrée suffisent). Fermée sans choix, la langue du système sert pour cette fois et la question revient au lancement suivant. Ensuite, l'accueil demande le nom d'utilisateur, prérempli avec celui de la session Windows ou Linux : c'est le nom du dossier de son espace. Il propose aussi un cursus exemple (« Informatique » : dossiers L1, L2, L3 avec tous leurs cours) et de télécharger ses cours tout de suite, en arrière-plan. Puis le « Catalogue en ligne » de l'accueil propose les cours ; chaque cours téléchargé se range dans un dossier de son cursus (voir `_outils/ula/README.md`).
 
 ```
 <données locales>/Universal Learn Academy/donnees/   dossier des données (par défaut)
@@ -29,9 +29,9 @@ Une petite fenêtre au style de l'application (`src/langue/`) demande d'abord la
 
 Depuis la version 2.6.0 :
 
-- **Langue** (`langue` dans `parametres.json`, carte « Langue » des paramètres) : français ou anglais pour les menus, les paramètres, les notifications, la barre du haut des pages, l'accueil, la documentation et le guide. Le changement s'applique tout de suite à toutes les fenêtres. Les cours, les quiz et les TD restent en français pour le moment. Textes : `src/i18n/fr.js` (référence) et `en.js` ; `_outils/app/textes.js` (menu, dialogues) ; `TEXTES_BARRE` de `_outils/charte/assets/cours.js` (barre du haut) ; `_outils/ula/assets/textes.js` (accueil). La langue est annoncée aux pages dans l'agent utilisateur (`ULA-langue/<code>`) et `window.ulaLangue(code)` les prévient d'un changement. Sans hôte (`lancer.bat`, `lancer-app.bat`), tout reste en français.
-- **Documentation intégrée** (`src/doc/`, `src/documentation.js`) : F1, bouton « ? » de la barre des pages, menu **Aide › Documentation**, menu de l'icône ou carte « Aide » des paramètres. Un guide d'utilisation et une documentation technique, en pages Markdown par langue (`src/doc/contenu/<langue>/<id>.md`, ordre dans `sommaire.json`), avec recherche (Ctrl+F) et liens vers les paramètres (`parametres:<section>`) ou le guide (`guide:`). Depuis la version 2.7.0, elle s'ouvre comme les paramètres, par-dessus la page dans la fenêtre des cours (même voile et panneau centré, Échap ou la croix la referment) ; un lien vers les paramètres les ouvre par-dessus elle. Depuis la version 2.14.2, la page occupe toute la largeur à côté du sommaire (largeur en `clamp()`) : chaque section (titre `##`) est une carte, et les cartes se rangent en colonnes fluides (une sur une petite fenêtre, deux vers 1600 px, trois à 2560 px).
-- **Paramétrage guidé** (`src/guide/`) : bouton de la documentation, menu **Aide › Paramétrage guidé…** ou carte « Aide ». Les réglages un par un, avec une courte explication et le lien vers la carte des paramètres correspondante : langue, profil (et cursus exemple s'il n'y en a pas encore), Claude, échelle, fenêtre au lancement, fermeture de la fenêtre, mises à jour, raccourcis, dossier des données, synchronisation (si le dossier est un dépôt suivi), puis un récapitulatif. Chaque choix s'applique tout de suite. Depuis la version 2.14.2, il s'ouvre lui aussi par-dessus la page dans la fenêtre des cours (même voile, panneau centré de taille moyenne qui suit la fenêtre ; la croix, Échap, « Quitter le guide » ou un clic sur le voile le referment) ; ouvert depuis la documentation, il passe devant elle.
+- **Langue** (`langue` dans `parametres.json`, carte « Langue » des paramètres) : français ou anglais pour les menus, les paramètres, les notifications, la barre du haut des pages, l'accueil, la documentation et le guide. Le changement s'applique tout de suite à toutes les fenêtres. Les cours, les quiz et les TD restent en français pour le moment. Textes : `src/shared/i18n/fr.ts` (référence) et `en.ts` ; `_outils/app/textes.js` (menu, dialogues) ; `TEXTES_BARRE` de `_outils/charte/assets/cours.js` (barre du haut) ; `_outils/ula/assets/textes.js` (accueil). La langue est annoncée aux pages dans l'agent utilisateur (`ULA-langue/<code>`) et `window.ulaLangue(code)` les prévient d'un changement. Sans hôte (`lancer.bat`, `lancer-app.bat`), tout reste en français.
+- **Documentation intégrée** (`src/renderer/doc/`, `src/main/documentation.ts`) : F1, bouton « ? » de la barre des pages, menu **Aide › Documentation**, menu de l'icône ou carte « Aide » des paramètres. Un guide d'utilisation et une documentation technique, en pages Markdown par langue (`resources/doc/<langue>/<id>.md`, ordre dans `sommaire.json`), avec recherche (Ctrl+F) et liens vers les paramètres (`parametres:<section>`) ou le guide (`guide:`). Depuis la version 2.7.0, elle s'ouvre comme les paramètres, par-dessus la page dans la fenêtre des cours (même voile et panneau centré, Échap ou la croix la referment) ; un lien vers les paramètres les ouvre par-dessus elle. Depuis la version 2.14.2, la page occupe toute la largeur à côté du sommaire (largeur en `clamp()`) : chaque section (titre `##`) est une carte, et les cartes se rangent en colonnes fluides (une sur une petite fenêtre, deux vers 1600 px, trois à 2560 px).
+- **Paramétrage guidé** (`src/renderer/guide/`) : bouton de la documentation, menu **Aide › Paramétrage guidé…** ou carte « Aide ». Les réglages un par un, avec une courte explication et le lien vers la carte des paramètres correspondante : langue, profil (et cursus exemple s'il n'y en a pas encore), Claude, échelle, fenêtre au lancement, fermeture de la fenêtre, mises à jour, raccourcis, dossier des données, synchronisation (si le dossier est un dépôt suivi), puis un récapitulatif. Chaque choix s'applique tout de suite. Depuis la version 2.14.2, il s'ouvre lui aussi par-dessus la page dans la fenêtre des cours (même voile, panneau centré de taille moyenne qui suit la fenêtre ; la croix, Échap, « Quitter le guide » ou un clic sur le voile le referment) ; ouvert depuis la documentation, il passe devant elle.
 
 `npm run check` vérifie que chaque dictionnaire a les mêmes clés et les mêmes variables dans les deux langues, que toute clé utilisée existe, et que chaque page du sommaire existe dans chaque langue avec des liens valides.
 
@@ -39,10 +39,10 @@ Depuis la version 2.6.0 :
 
 La roue dentée de la barre du haut, sur toutes les pages, ou Ctrl+, (menu **Fichier › Paramètres de l'application…**). Dans l'application installée, elle remplace la roue « Réglages » de l'outil de quiz, dont les réglages sont réunis ici ; dans un navigateur ou avec `lancer-app.bat`, la roue des quiz reste celle d'avant.
 
-Depuis la version 2.6.2, les paramètres ne sont plus une fenêtre du système : comme ceux de Modding Manager, ils s'ouvrent dans la fenêtre des cours, par-dessus la page (`src/parametres-integres.js`, qui porte aussi la documentation depuis la 2.7.0). Une vue transparente couvre la fenêtre ; la page des paramètres y dessine un voile sombre et un panneau centré (depuis la 2.14.0, toute la fenêtre moins une marge qui grandit avec elle, de 12 à 48 px, sans taille maximale), dont seul le contenu défile. La croix, Échap ou un clic sur le voile les referment ; rouverts depuis une autre fenêtre de cours, ils y passent. Dès 860 px de panneau, la navigation des sections passe sur le côté (section courante surlignée) et les cartes se rangent en 2 à 4 colonnes d'au moins 440 px, sans trous : l'ordre est gardé, une carte large (fenêtre au lancement, modèles de Claude) prend toute la ligne, la dernière carte d'une ligne incomplète s'élargit jusqu'au bord, et les cartes d'une ligne ont la même hauteur. En dessous, une seule colonne et la navigation en haut.
+Depuis la version 2.6.2, les paramètres ne sont plus une fenêtre du système : comme ceux de Modding Manager, ils s'ouvrent dans la fenêtre des cours, par-dessus la page (`src/main/parametres-integres.ts`, qui porte aussi la documentation depuis la 2.7.0). Une vue transparente couvre la fenêtre ; la page des paramètres y dessine un voile sombre et un panneau centré (depuis la 2.14.0, toute la fenêtre moins une marge qui grandit avec elle, de 12 à 48 px, sans taille maximale), dont seul le contenu défile. La croix, Échap ou un clic sur le voile les referment ; rouverts depuis une autre fenêtre de cours, ils y passent. Dès 860 px de panneau, la navigation des sections passe sur le côté (section courante surlignée) et les cartes se rangent en 2 à 4 colonnes d'au moins 440 px, sans trous : l'ordre est gardé, une carte large (fenêtre au lancement, modèles de Claude) prend toute la ligne, la dernière carte d'une ligne incomplète s'élargit jusqu'au bord, et les cartes d'une ligne ont la même hauteur. En dessous, une seule colonne et la navigation en haut.
 
 - **Mises à jour** (activées par défaut) : au démarrage, puis toutes les 6 heures (examen tous les quarts d'heure), au réveil du PC et peu après que la fenêtre se cache, l'application cherche une nouvelle version dans les releases GitHub, comme Modding Manager. Elle la télécharge en arrière-plan (en différentiel, grâce aux fichiers `.blockmap`), le signale par une notification (une fois par version ; un clic ouvre cette section) et par l'entrée « Redémarrer et installer la version… » du menu de l'icône, et l'installe quand on quitte l'application. « Redémarrer et installer » l'applique tout de suite. Le réglage désactive aussi la recherche périodique.
-- **Thème** (2.14.0, carte Affichage) : « Selon Windows » (par défaut), « Clair » ou « Sombre », appliqué à toutes les fenêtres par `nativeTheme.themeSource` (`affichage.theme` : `system`, `light`, `dark`). Dans l'application, le bouton soleil ou lune de la barre des cours change ce réglage (message de console `__ula_theme__:dark` lu par `src/main.js`) ; dans un navigateur, il garde sa propre mémoire.
+- **Thème** (2.14.0, carte Affichage) : « Selon Windows » (par défaut), « Clair » ou « Sombre », appliqué à toutes les fenêtres par `nativeTheme.themeSource` (`affichage.theme` : `system`, `light`, `dark`). Dans l'application, le bouton soleil ou lune de la barre des cours change ce réglage (message de console `__ula_theme__:dark` lu par `src/main/main.ts`) ; dans un navigateur, il garde sa propre mémoire.
 - **Échelle de l'interface** : « Automatique » (100 %, par défaut : les accueils occupent toute la largeur de la fenêtre et le texte grandit un peu sur un grand écran) ou de 50 à 200 %. Elle s'applique tout de suite à toutes les fenêtres de cours, aux paramètres (même lisibilité partout) et à chaque lancement ; Ctrl+Plus, Ctrl+Moins et Ctrl+molette ajustent en plus jusqu'à la fermeture, Ctrl+0 revient à l'échelle choisie.
 - **Arrière-plan** (activé par défaut) : voir « Arrière-plan » ci-dessous.
 - **Fenêtre au lancement** : grande fenêtre (agrandie, par défaut) ou taille et position personnalisées, réglées dans un cadre qui représente les écrans à l'échelle (souris ou clavier) ou par quatre champs. Si l'emplacement n'est plus visible (écran débranché), la fenêtre s'ouvre agrandie. Repris de CV Studio.
@@ -74,9 +74,9 @@ Dans les deux cas, Claude Code doit être installé ; sans lui, les cours et les
 
 ## Synchronisation entre plusieurs PC
 
-Depuis la version 2.5.0, quand le dossier des données est un dépôt Git dont la branche suit une branche d'un dépôt distant, l'application propose une fois, dans une petite fenêtre à son style centrée sur la fenêtre des cours (`src/proposition/`), de le synchroniser automatiquement (« Activer », « Plus tard » : redemandé au prochain lancement, comme la croix ou Échap, « Non merci ») (`synchro.auto` dans `parametres.json`). Activée, la synchro tourne au lancement (une dizaine de secondes après), toutes les 30 minutes (même fenêtre fermée, puisque l'application reste en arrière-plan), au réveil du PC et en quittant (10 secondes au plus). « Synchroniser maintenant » : bouton nuage de la barre des pages (pastille verte : à jour, bleue : en cours, rouge : problème, un clic ouvre alors les paramètres), menu de l'icône de la zone de notification, carte « Synchronisation » des paramètres.
+Depuis la version 2.5.0, quand le dossier des données est un dépôt Git dont la branche suit une branche d'un dépôt distant, l'application propose une fois, dans une petite fenêtre à son style centrée sur la fenêtre des cours (`src/renderer/proposition/`), de le synchroniser automatiquement (« Activer », « Plus tard » : redemandé au prochain lancement, comme la croix ou Échap, « Non merci ») (`synchro.auto` dans `parametres.json`). Activée, la synchro tourne au lancement (une dizaine de secondes après), toutes les 30 minutes (même fenêtre fermée, puisque l'application reste en arrière-plan), au réveil du PC et en quittant (10 secondes au plus). « Synchroniser maintenant » : bouton nuage de la barre des pages (pastille verte : à jour, bleue : en cours, rouge : problème, un clic ouvre alors les paramètres), menu de l'icône de la zone de notification, carte « Synchronisation » des paramètres.
 
-Un cycle (`src/synchro-git.js`, vérifié par `npm run check` sur deux clones d'un même dépôt) :
+Un cycle (`src/main/synchro-git.ts`, vérifié par `npm run check` sur deux clones d'un même dépôt) :
 
 1. rien si une commande Git est en cours (`index.lock`, fusion ou rebase à terminer) : nouvel essai au cycle suivant ;
 2. commit de ce qui a changé dans le périmètre, message « Progression du 16/11/2026 à 15:50 (<nom du PC>) », avec l'identité Git du poste ;
@@ -155,17 +155,17 @@ Repris de Modding Manager (version 2.4.0). Fermer la fenêtre (la croix, Ctrl+W)
 
 ## Journal et signalement d'un problème
 
-Depuis la 2.14.0 (standard « Erreurs et logs » d'apps-hub, sur le modèle de CV Studio), `src/logger.js` écrit `logs\universal-learn-academy.log` dans le dossier des paramètres (`%APPDATA%\Universal Learn Academy\logs`) : date, niveau, version et partie de l'application sur chaque ligne, 1 Mo et 3 fichiers en rotation, jetons, clés d'API et dossier personnel masqués (`src/log-core.js`, testé). Il note les erreurs non prévues du processus principal (`uncaughtException`, `unhandledRejection`), des fenêtres (erreurs de la console, chargements échoués, processus tombés) et la sortie d'erreur du serveur local. Les messages d'erreur sont écrits pour l'utilisateur (ce qui s'est passé, quoi faire), avec « Copier les détails » et « Ouvrir le journal » ; la cause technique ne va que dans le journal et les détails copiés. « Signaler un problème » (Paramètres › À propos, menu Aide) ouvre une issue préremplie sur `universal-learn-academy` (`src/report.js`) : version, système et, si la case reste cochée, les 50 dernières lignes du journal ; rien n'est envoyé avant la validation de l'issue sur GitHub.
+Depuis la 2.14.0 (standard « Erreurs et logs » d'apps-hub, sur le modèle de CV Studio), `src/main/logger.ts` écrit `logs\universal-learn-academy.log` dans le dossier des paramètres (`%APPDATA%\Universal Learn Academy\logs`) : date, niveau, version et partie de l'application sur chaque ligne, 1 Mo et 3 fichiers en rotation, jetons, clés d'API et dossier personnel masqués (`src/main/log-core.ts`, testé). Il note les erreurs non prévues du processus principal (`uncaughtException`, `unhandledRejection`), des fenêtres (erreurs de la console, chargements échoués, processus tombés) et la sortie d'erreur du serveur local. Les messages d'erreur sont écrits pour l'utilisateur (ce qui s'est passé, quoi faire), avec « Copier les détails » et « Ouvrir le journal » ; la cause technique ne va que dans le journal et les détails copiés. « Signaler un problème » (Paramètres › À propos, menu Aide) ouvre une issue préremplie sur `universal-learn-academy` (`src/main/report.ts`) : version, système et, si la case reste cochée, les 50 dernières lignes du journal ; rien n'est envoyé avant la validation de l'issue sur GitHub.
 
 ## Défilement et journal des gels
 
 Jusqu'à la 2.3.0, le défilement à la molette s'interrompait parfois, sur n'importe quelle page, et reprenait après un clic. Mesures faites (molette envoyée par le protocole de débogage pendant que les paramètres, l'état de Claude, la recherche de mise à jour et Ctrl+F s'enchaînaient) :
 
-- le seul gel long reproduit (6 à 52 s) vient du calcul des fenêtres masquées de Chromium sous Windows : quand il juge la fenêtre couverte, la page passe « cachée », ne se dessine plus et ne défile plus jusqu'à ce qu'un clic ou un changement de focus le refasse. Ce calcul est désactivé (`--disable-features=CalculateNativeWinOcclusion`, dans `src/main.js`), comme le fait VS Code ; plus aucun gel ensuite ;
-- le processus principal, par où passent la molette et le clavier sous Windows, était bloqué environ 0,3 s à chaque ouverture des paramètres (recherche de Claude Code par `spawnSync`), jusqu'à 20 s par exécutable si l'un ne répondait pas, et par `gh auth token` lors d'une recherche de mise à jour. Tous ces appels sont désormais asynchrones (`src/claude.js`, `src/mises-a-jour.js`) ;
+- le seul gel long reproduit (6 à 52 s) vient du calcul des fenêtres masquées de Chromium sous Windows : quand il juge la fenêtre couverte, la page passe « cachée », ne se dessine plus et ne défile plus jusqu'à ce qu'un clic ou un changement de focus le refasse. Ce calcul est désactivé (`--disable-features=CalculateNativeWinOcclusion`, dans `src/main/main.ts`), comme le fait VS Code ; plus aucun gel ensuite ;
+- le processus principal, par où passent la molette et le clavier sous Windows, était bloqué environ 0,3 s à chaque ouverture des paramètres (recherche de Claude Code par `spawnSync`), jusqu'à 20 s par exécutable si l'un ne répondait pas, et par `gh auth token` lors d'une recherche de mise à jour. Tous ces appels sont désormais asynchrones (`src/main/claude.ts`, `src/main/mises-a-jour.ts`) ;
 - la barre de recherche (Ctrl+F) est retirée de la fenêtre à sa fermeture au lieu d'être seulement masquée, et se ferme quand on change de page.
 
-`src/diagnostic.js` tient un journal court, `gels.log`, dans le dossier des journaux de l'application (`%APPDATA%\Universal Learn Academy\logs`, `~/.config/Universal Learn Academy/logs` ; bouton dans Paramètres › À propos) : chaque blocage du processus principal de plus de 150 ms, avec l'appel en cours, et chaque page encore cachée une seconde après alors que sa fenêtre est affichée. Si le défilement se fige encore, ce journal dit lequel des deux se produit.
+`src/main/diagnostic.ts` tient un journal court, `gels.log`, dans le dossier des journaux de l'application (`%APPDATA%\Universal Learn Academy\logs`, `~/.config/Universal Learn Academy/logs` ; bouton dans Paramètres › À propos) : chaque blocage du processus principal de plus de 150 ms, avec l'appel en cours, et chaque page encore cachée une seconde après alors que sa fenêtre est affichée. Si le défilement se fige encore, ce journal dit lequel des deux se produit.
 
 ## Mises à jour
 
@@ -184,7 +184,8 @@ npm start          # lance l'application (outils du dépôt, dossier des donnée
 npm run check      # prettier --check et eslint, puis vérifications : syntaxe, règles, paquet/catalogue/proposition piégés, profils, outils, raccourcis
 npm run format     # formate app/ et ../_outils/ avec Prettier (.prettierrc.json et .prettierignore à la racine d'ula)
 npm run lint       # ESLint seul, sur app/ et ../_outils/ (eslint.config.js à la racine d'ula : Node pour le processus principal, les scripts, les tests et les serveurs des outils, navigateur pour les pages)
-npm test           # tests automatisés (test/*.test.js, lancés par node --test)
+npm test           # tests unitaires (test/*.test.ts, vitest)
+npm run typecheck  # vérification des types TypeScript (comprise dans npm run check)
 npm run test:layout # mise en page dans la vraie fenêtre (test-ui/, Playwright) : accueil et paramètres de 800 à 2560 px (xvfb-run -a sous Linux sans écran)
 npm run dist       # construit installeur Windows et AppImage dans dist/ sans les publier (-- --win ou -- --linux pour un seul)
 npm run catalogue  # construit le catalogue dans app/.catalogue (-- --publier pour l'envoyer)
@@ -224,25 +225,36 @@ Les cours ne dépendent plus des versions de l'application : un cours nouveau ou
 ```
 app/
   package.json            version, dépendances, configuration d'electron-builder
-  src/
-    main.js               hôte : dossier des données et des outils, PGlite, clé d'API, profils, puis charge _outils/app/principal.js
-    donnees.js            dossier des données (dossier local de l'application ou dépôt), copie locale des outils livrés
-    deplacement.js        déplacement vérifié du dossier des données (migration 2.8 depuis Documents/ULA, « Déplacer… »)
-    reglages.js           paramètres (parametres.json)
-    mises-a-jour.js       electron-updater, jeton de gh pour un dépôt privé
-    fenetre-lancement.js  taille et position de la fenêtre au lancement
-    raccourcis.js         raccourcis Bureau, menu, dossiers choisis (Windows et Linux)
-    raccourcis-regles.js  détection d'un raccourci existant, fichiers .desktop (vérifiés par check.mjs)
-    claude.js             Claude Code (détection, compte), clé d'API chiffrée
-    depot.js              dépôt GitHub et identifiant de l'application
-    parametres/           page des paramètres (pont.cjs, index.html, parametres.js, cadre-fenetre.js…)
-    i18n/                 textes de l'hôte, des paramètres, de la documentation et du guide (fr.js, en.js)
-    annexe.js             fenêtres annexes au style de l'application, centrées sur la fenêtre des cours
-    choix-langue.js       choix de la langue au premier lancement (page langue/)
-    documentation.js      lecture des pages de la documentation (sommaire, page, recherche)
-    doc/                  documentation, par-dessus la page comme les paramètres (markdown.js, doc.js), et ses pages (contenu/<langue>/)
-    guide/                paramétrage guidé
-    assets/icone.png
+  src/                    TypeScript (depuis 2.15.0), construit par electron-vite dans out/
+    main/                 processus principal (sortie CommonJS)
+      main.ts             hôte : dossier des données et des outils, PGlite, clé d'API, profils, puis charge _outils/app/principal.js
+      donnees.ts          dossier des données (dossier local de l'application ou dépôt), copie locale des outils livrés
+      deplacement.ts      déplacement vérifié du dossier des données (migration 2.8 depuis Documents/ULA, « Déplacer… »)
+      reglages.ts         paramètres (parametres.json)
+      mises-a-jour.ts     electron-updater, jeton de gh pour un dépôt privé
+      fenetre-lancement.ts  taille et position de la fenêtre au lancement
+      raccourcis.ts       raccourcis Bureau, menu, dossiers choisis (Windows et Linux)
+      raccourcis-regles.ts  détection d'un raccourci existant, fichiers .desktop (testés)
+      claude.ts, ia.ts    Claude Code, Codex CLI, Gemini CLI (détection, compte), clés d'API chiffrées
+      depot.ts            dépôt GitHub et identifiant de l'application
+      parametres-integres.ts  paramètres, documentation et guide par-dessus la page de la fenêtre des cours
+      annexe.ts           fenêtres annexes au style de l'application, centrées sur la fenêtre des cours
+      choix-langue.ts     choix de la langue au premier lancement
+      documentation.ts    lecture des pages de la documentation (sommaire, page, recherche)
+      synchro.ts, synchro-git.ts  synchronisation du dossier des données
+      logger.ts, log-core.ts, report.ts, diagnostic.ts  journal, « Signaler un problème », gels
+    preload/              ponts des fenêtres (window.studies, window.choixLangue, window.proposition)
+    shared/
+      api.ts              contrat entre le processus principal et les fenêtres (commandes, messages, types)
+      i18n/               textes de l'hôte, des paramètres, de la documentation et du guide (fr.ts, en.ts)
+    renderer/             fenêtres, en React 19
+      commun/             pièces partagées (textes, icônes, boutons, notes, dialogues, infobulles)
+      parametres/         page des paramètres (Parametres.tsx, un composant par carte dans cartes/)
+      doc/                documentation (Doc.tsx, markdown.ts)
+      guide/              paramétrage guidé (Guide.tsx)
+      langue/, proposition/  choix de la langue, proposition de synchronisation
+      injecte/            script injecté dans toutes les pages (défilement fluide), compilé en texte
+  resources/              livré tel quel : pages de la documentation (doc/<langue>/, sommaire.json), icône
   scripts/
     contenu-regles.cjs    reprend _outils/ula/lib/regles.js (données personnelles)
     tp-fournis.mjs        règles des fichiers de TP publiés ; écrit leur version d'origine dans explore/ et tp-fournis.json
@@ -257,9 +269,10 @@ app/
     release.mjs           publication par la GitHub CLI (releases du dépôt public)
     exporter-public.mjs   mise à jour du dépôt public universal-learn-academy
     check.mjs             vérifications
-  test/                   tests automatisés (node --test) : règles de contenu, manifestes du catalogue
+  test/                   tests unitaires (vitest) : règles de contenu, manifestes du catalogue, modules du processus principal
+  test-ui/                tests dans la vraie fenêtre (Playwright) : mise en page, langue, proposition, guide, paramètres
   public/                 page d'accueil du dépôt public (README.md en anglais, README.fr.md) et sa CI (.github/workflows/ci.yml)
   build/                  icônes de l'installeur
 ```
 
-L'hôte (`src/main.js`) publie `global.studiesHote` et `ULA_RACINE` avant de charger le programme des outils (`_outils/app/principal.js`, le même que `lancer-app.bat`) : la fenêtre au lancement, l'entrée « Paramètres » et « Rechercher une mise à jour » du menu, l'identifiant de l'application et la racine des données en viennent. Sans hôte, le programme se comporte exactement comme avant (racine = le dossier qui contient `_outils`).
+L'hôte (`src/main/main.ts`) publie `global.studiesHote` et `ULA_RACINE` avant de charger le programme des outils (`_outils/app/principal.js`, le même que `lancer-app.bat`) : la fenêtre au lancement, l'entrée « Paramètres » et « Rechercher une mise à jour » du menu, l'identifiant de l'application et la racine des données en viennent. Sans hôte, le programme se comporte exactement comme avant (racine = le dossier qui contient `_outils`).

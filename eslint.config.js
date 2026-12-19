@@ -4,10 +4,12 @@
 // Règles recommandées de @eslint/js, avec l'environnement de chaque partie :
 // - Node : processus principal, scripts et tests de app/, programme des outils
 //   (_outils/app), serveurs et outils en ligne de commande de _outils ;
-// - navigateur : pages des fenêtres annexes de app/ (modules ES pour paramètres,
-//   documentation et guide ; scripts classiques pour le choix de la langue et la proposition
-//   de synchro), scripts des pages des outils (quiz, atelier, charte, accueil, suivi) ;
-// - ponts (preload) : Node et navigateur.
+// - navigateur : pages des fenêtres de app/ (modules ES, construites par Vite :
+//   app/src/renderer), scripts des pages des outils (quiz, atelier, charte, accueil, suivi) ;
+// - ponts (preload) : Node et navigateur ;
+// - TypeScript (conversion progressive, standard du 21/11/2026) : règles recommandées de
+//   typescript-eslint, sur les fichiers .ts et .tsx seulement ; règles des hooks de React sur
+//   les fenêtres de app/ (.tsx).
 
 const { createRequire } = require('node:module');
 const path = require('node:path');
@@ -15,6 +17,8 @@ const path = require('node:path');
 const requireApp = createRequire(path.join(__dirname, 'app', 'package.json'));
 const js = requireApp('@eslint/js');
 const globals = requireApp('globals');
+const tseslint = requireApp('typescript-eslint');
+const reactHooks = requireApp('eslint-plugin-react-hooks');
 
 // Scripts classiques des pages des outils : ils partagent des globales entre fichiers
 // (window.QuizApp, window.Atelier…), et certains s'exportent aussi pour Node (tests, vm).
@@ -57,19 +61,34 @@ module.exports = [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
   },
   {
-    files: ['app/src/parametres/*.js', 'app/src/doc/*.js', 'app/src/guide/*.js'],
+    files: ['app/src/renderer/**/*.js'],
     languageOptions: { sourceType: 'module', globals: { ...globals.browser } },
   },
   {
-    files: ['app/src/langue/*.js', 'app/src/proposition/*.js'],
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser } },
-  },
-  {
-    files: ['app/src/**/pont.cjs', '_outils/app/recherche-pont.js', '_outils/app/secours.js'],
+    files: ['app/src/preload/*', '_outils/app/recherche-pont.js', '_outils/app/secours.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     files: pagesOutils,
     languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...globals.commonjs } },
+  },
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.ts', '**/*.tsx'] })),
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    languageOptions: { sourceType: 'module' },
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none', ignoreRestSiblings: true }],
+    },
+  },
+  {
+    files: ['app/src/renderer/**/*.tsx'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
+  },
+  {
+    // Tests : les modules encore en JavaScript qu'ils exercent n'ont pas de types (phase B)
+    files: ['app/test/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
 ];

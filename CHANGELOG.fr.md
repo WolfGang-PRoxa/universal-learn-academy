@@ -6,6 +6,19 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-19
+
+### Modifications
+
+- Le code de l'application est désormais écrit en TypeScript, et ses fenêtres (paramètres, documentation, paramétrage guidé, choix de la langue, proposition de synchronisation) sont faites avec React. Elles gardent la même apparence et le même fonctionnement.
+
+### Corrections
+
+- Paramètres : sans profil actif, la carte Profil affichait un « null » égaré.
+- Paramètres : après un défilement, la section courante n'était plus surlignée dans le menu de côté.
+- Paramétrage guidé : un raccourci absent était décrit « à réparer ou à remplacer » au lieu de « Pas de raccourci ».
+- Paramètres : changer l'échelle n'écrit plus une fausse erreur (« ResizeObserver loop ») dans le journal.
+
 ## [2.14.2] - 2026-12-18
 
 ### Modifications
@@ -315,7 +328,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 - Première application installable, nommée Studies (Electron, electron-builder, electron-updater) : mise à jour automatique au démarrage, fenêtre au lancement réglable, raccourcis Bureau, menu Démarrer ou dossier choisi, connexion à Claude par Claude Code ou par une clé d'API chiffrée. Installeur NSIS et AppImage avec leurs fichiers `.blockmap`, publiés par la GitHub CLI.
 - Données personnelles exclues des exécutables, avec un contrôle qui fait échouer la construction.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.14.2...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.15.0...HEAD
+[2.15.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.15.0
 [2.14.2]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.2
 [2.14.1]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.1
 [2.14.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.0

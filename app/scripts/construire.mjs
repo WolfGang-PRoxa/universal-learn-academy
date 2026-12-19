@@ -1,7 +1,8 @@
 // Construit les exécutables sans les publier : `npm run dist` (Windows et Linux),
 // `npm run dist -- --win` ou `-- --linux` pour un seul.
 //
-// 1. Prépare les outils (preparer-contenu.mjs) : les cours ne sont plus livrés (catalogue.mjs).
+// 1. Construit l'application (electron-vite, dans out/) et prépare les outils
+//    (preparer-contenu.mjs) : les cours ne sont plus livrés (catalogue.mjs).
 // 2. Windows : installeur NSIS x64, sa carte de blocs (.blockmap) et latest.yml.
 // 3. Linux : AppImage x64, latest-linux.yml, et sa carte de blocs mise à part
 //    (carte-appimage.mjs). Depuis Windows, l'AppImage se construit dans WSL
@@ -50,6 +51,9 @@ export function construire({ win = true, linux = true } = {}) {
   const version = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).version;
   const fichiers = fichiersAttendus(version, { win, linux });
   for (const n of fichiers) fs.rmSync(path.join(dist, n), { force: true });
+
+  console.log('\n▸ Construction de l’application (out/)');
+  lancer(process.execPath, [path.join(app, 'node_modules', 'electron-vite', 'bin', 'electron-vite.js'), 'build']);
 
   console.log('\n▸ Préparation des outils');
   preparer();
