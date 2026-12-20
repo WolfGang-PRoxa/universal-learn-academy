@@ -32,4 +32,4 @@ Ni l’installeur, ni le catalogue, ni le dépôt public ne contiennent de donn�
    le service de soumission (`ula.romainpiau.dev`) reçoit seulement l’archive, le manifeste et une clé d’installation tirée au hasard ; l’adresse IP n’y est gardée que sous forme d’empreinte salée, le temps de limiter le débit ;
 5. `npm run check` vérifie que des paquets, archives et propositions piégés sont bien refusés.
 
-Les règles sont dans `_outils/ula/lib/regles.js`.
+Les règles sont dans `_outils/ula/lib/regles.ts`.

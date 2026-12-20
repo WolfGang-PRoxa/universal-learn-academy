@@ -1,3 +1,5 @@
+// Fichier généré depuis processus.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « processus » : arbre de processus (logique)
    --------------------------------------------------------------------------
@@ -13,30 +15,36 @@
    ordre (true : l'ordre des fils compte), organigramme (WBS, PBS : mêmes
    lignes, dessinées en colonnes, avec le vocabulaire d'un organigramme).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
 
   function lire(texte, options) {
-    var erreurs = [],
+    const erreurs = [],
       noeuds = [],
       pile = [];
     S.lignes(texte).forEach(function (l) {
-      var i = S.indexHors(l.texte, ':');
-      var nom = (i >= 0 ? l.texte.slice(0, i) : l.texte).trim().replace(/^[-*•]\s*/, '');
-      var etiquette = i >= 0 ? l.texte.slice(i + 1).trim() : '';
+      const i = S.indexHors(l.texte, ':');
+      const nom = (i >= 0 ? l.texte.slice(0, i) : l.texte).trim().replace(/^[-*•]\s*/, '');
+      const etiquette = i >= 0 ? l.texte.slice(i + 1).trim() : '';
       if (!nom) {
         erreurs.push(S.erreur(l.num, 'Nom manquant.'));
         return;
       }
       while (pile.length && pile[pile.length - 1].indent >= l.indent) pile.pop();
-      var parent = pile.length ? pile[pile.length - 1].noeud : null;
-      var n = { id: 'p' + noeuds.length, nom: nom, etiquette: etiquette, parent: parent ? parent.id : null };
+      const parent = pile.length ? pile[pile.length - 1].noeud : null;
+      const n = {
+        id: 'p' + noeuds.length,
+        nom: nom,
+        etiquette: etiquette,
+        parent: parent ? parent.id : null,
+      };
       noeuds.push(n);
       pile.push({ indent: l.indent, noeud: n });
     });
@@ -54,7 +62,7 @@
 
   function ecrire(m) {
     if (!m) return '';
-    var t = [];
+    const t = [];
     (function parcourir(liste, niveau) {
       liste.forEach(function (n) {
         t.push('  '.repeat(niveau) + n.nom + (n.etiquette ? ' : ' + n.etiquette : ''));
@@ -67,10 +75,10 @@
   function controler(m) {
     if (!m || !m.noeuds.length)
       return [msg('info', tr("L'arbre est vide pour l'instant.", 'The tree is empty for now.'))];
-    var res = [],
+    const res = [],
       vus = {};
     m.noeuds.forEach(function (n) {
-      var k = n.nom.toLowerCase();
+      const k = n.nom.toLowerCase();
       if (vus[k])
         res.push(
           msg(
@@ -113,7 +121,7 @@
 
   // Forme canonique d'un sous-arbre (fils triés, sauf si l'ordre compte)
   function canonique(m, n, options) {
-    var fils = enfants(m, n.id).map(function (f) {
+    const fils = enfants(m, n.id).map(function (f) {
       return canonique(m, f, options);
     });
     if (!options.ordre) fils.sort();
@@ -124,7 +132,7 @@
     return m.noeuds.length;
   }
   function profondeur(m) {
-    var p = 0;
+    let p = 0;
     (function parcourir(liste, d) {
       liste.forEach(function (n) {
         p = Math.max(p, d);
@@ -137,18 +145,18 @@
   // Nombre de nœuds appariés entre deux sous-arbres (appariement glouton des fils)
   function communs(m1, a, m2, b, options) {
     if (options.etiquettes && N.cle(a.etiquette) !== N.cle(b.etiquette)) return 0;
-    var f1 = enfants(m1, a.id),
-      f2 = enfants(m2, b.id).slice(),
-      total = 1;
+    const f1 = enfants(m1, a.id),
+      f2 = enfants(m2, b.id).slice();
+    let total = 1;
     if (options.ordre) {
-      for (var i = 0; i < Math.min(f1.length, f2.length); i++) total += communs(m1, f1[i], m2, f2[i], options);
+      for (let i = 0; i < Math.min(f1.length, f2.length); i++) total += communs(m1, f1[i], m2, f2[i], options);
       return total;
     }
     f1.forEach(function (x) {
-      var meilleur = -1,
+      let meilleur = -1,
         score = 0;
       f2.forEach(function (y, k) {
-        var s = communs(m1, x, m2, y, options);
+        const s = communs(m1, x, m2, y, options);
         if (s > score) {
           score = s;
           meilleur = k;
@@ -165,7 +173,7 @@
   function comparer(m, sol, options) {
     if (!sol) return null;
     options = options || {};
-    var re = racines(m),
+    const re = racines(m),
       rs = racines(sol),
       ecarts = [];
     function compte(n) {
@@ -179,13 +187,13 @@
         ecarts: [ecart('manque', tr("L'arbre est vide.", 'The tree is empty.'))],
         resume: tr('Arbre vide.', 'Empty tree.'),
       };
-    var cm = re
+    const cm = re
       .map(function (n) {
         return canonique(m, n, options);
       })
       .sort()
       .join('');
-    var cs = rs
+    const cs = rs
       .map(function (n) {
         return canonique(sol, n, options);
       })
@@ -200,8 +208,8 @@
           'Same tree as the solution (' + compte(taille(sol)) + ').',
         ),
       };
-    var nc = communs(m, re[0], sol, rs[0] || re[0], options);
-    var score = (2 * nc) / (taille(m) + taille(sol));
+    const nc = communs(m, re[0], sol, rs[0] || re[0], options);
+    const score = (2 * nc) / (taille(m) + taille(sol));
     if (taille(m) !== taille(sol))
       ecarts.push(
         ecart(
@@ -226,7 +234,7 @@
           ),
         ),
       );
-    var fs = enfants(sol, (rs[0] || {}).id).length,
+    const fs = enfants(sol, (rs[0] || {}).id).length,
       fe = enfants(m, re[0].id).length;
     if (fs !== fe)
       ecarts.push(

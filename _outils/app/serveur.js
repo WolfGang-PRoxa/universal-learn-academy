@@ -1,3 +1,5 @@
+// Fichier généré depuis serveur.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Le serveur local vu par l'application : le même programme que lancer.bat,
    sur la racine des données (ULA_RACINE si l'hôte l'a posée, sinon le dossier
@@ -8,12 +10,16 @@
    executer.js n'a rien à savoir de l'application. Si un serveur tourne déjà
    (lancer.bat), on s'y raccorde sans y toucher. */
 
-const { fork } = require('child_process');
+const childProcess = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { RACINE, QUIZ, dossierLocal } = require('../quiz/serveur/lib/chemins');
+const chemins = require('../quiz/serveur/lib/chemins');
 const reglages = require('../quiz/serveur/lib/reglages');
-const { t } = require('./textes');
+const textes = require('./textes');
+
+const { fork } = childProcess;
+const { RACINE, QUIZ, dossierLocal } = chemins;
+const { t } = textes;
 
 const JOURNAL = path.join(dossierLocal('app'), 'serveur.log');
 const ATTENTE_MAX = 6 * 60 * 1000; // le premier lancement installe PGlite
@@ -49,25 +55,26 @@ async function repond() {
 
 function lancer(journal, surArret) {
   const trace = fs.createWriteStream(JOURNAL);
-  enfant = fork(path.join(QUIZ, 'serveur', 'serveur.js'), ['--port', String(port)], {
+  const lance = fork(path.join(QUIZ, 'serveur', 'serveur.js'), ['--port', String(port)], {
     cwd: RACINE,
     silent: true,
     windowsHide: true,
     env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
   });
+  enfant = lance;
   const lire = (morceau) => {
     trace.write(morceau);
     for (const l of morceau.split('\n')) if (l.trim()) journal(l.trim());
   };
-  enfant.stdout.setEncoding('utf8').on('data', lire);
-  enfant.stderr.setEncoding('utf8').on('data', (morceau) => {
+  lance.stdout.setEncoding('utf8').on('data', lire);
+  lance.stderr.setEncoding('utf8').on('data', (morceau) => {
     lire(morceau);
     // Erreurs du serveur : aussi dans le journal de l'application installée (2.14.0)
     const hote = global.studiesHote;
     if (hote && hote.log)
       for (const l of morceau.split('\n')) if (l.trim()) hote.log.warn('server', l.trim().slice(0, 2000));
   });
-  enfant.on('exit', (code) => {
+  lance.on('exit', (code) => {
     const hote = global.studiesHote;
     if (hote && hote.log && code) hote.log.warn('server', `local server exited (code ${code})`);
     const enService = pret;
@@ -145,7 +152,7 @@ function surveillerTaches(surFin) {
     }
     premier = false;
   };
-  verifier();
+  void verifier();
   surveillance = setInterval(verifier, PERIODE_TACHES);
 }
 

@@ -1,3 +1,5 @@
+// Fichier généré depuis soumission.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Soumission d'un cours de l'espace d'un profil (« Soumettre ce cours ») :
    --------------------------------------------------------------------------
@@ -26,14 +28,18 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
-const { tr, langue } = require('../../quiz/serveur/lib/langue');
-const { OUTILS, VERSION } = require('../../quiz/serveur/lib/chemins');
+const childProcess = require('child_process');
+const langueModule = require('../../quiz/serveur/lib/langue');
+const chemins = require('../../quiz/serveur/lib/chemins');
 const journal = require('../../quiz/serveur/lib/journal');
 const espace = require('./espace');
 const proposition = require('./proposition');
 const sortes = require('./sortes');
 const zip = require('./zip');
+
+const { spawn } = childProcess;
+const { tr, langue } = langueModule;
+const { OUTILS, VERSION } = chemins;
 
 const DOSSIER = 'soumissions';
 const TAILLE_MAX = 25 * 1024 * 1024;
@@ -186,7 +192,7 @@ function apercu(racine, nomProfil, chemin) {
 
 /**
  * Crée une soumission et lance sa vérification.
- * @param {object} b { chemin, infos: {titre, domaine, niveau, origine, description},
+ * @param b { chemin, infos: {titre, domaine, niveau, origine, description},
  *                     declare: {outil, modele, effort, duree, ressources, notes},
  *                     pseudonyme, licence }
  */
@@ -228,7 +234,7 @@ function creer(racine, nomProfil, b, options = {}) {
   };
   noter(s, 'creee', tr(`Soumission de « ${fiche.titre} » créée.`, `Submission of “${fiche.titre}” created.`));
   ecrire(racine, s);
-  verifier(racine, id, options);
+  void verifier(racine, id, options);
   return s;
 }
 
@@ -294,7 +300,7 @@ function creerListe(racine, nomProfil, b, options = {}) {
       : tr(`Proposition du cursus « ${fiche.titre} » créée.`, `Proposal of the curriculum “${fiche.titre}” created.`),
   );
   ecrire(racine, s);
-  verifier(racine, s.id, options);
+  void verifier(racine, s.id, options);
   return s;
 }
 
@@ -423,7 +429,9 @@ function pythonDisponible(executer) {
  */
 function verifier(racine, id, options = {}) {
   const s = lire(racine, id);
-  const executer = options.executer || require('../../quiz/serveur/lib/executer');
+  const executer =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+    options.executer || require('../../quiz/serveur/lib/executer');
   s.etat = 'verification';
   s.suspension = null;
   s.cadre = true;
@@ -504,7 +512,7 @@ function verifier(racine, id, options = {}) {
     ecrire(racine, x);
     return x;
   });
-  if (options.surFin) promesse.then(options.surFin);
+  if (options.surFin) void promesse.then(options.surFin);
   return promesse;
 
   async function etapesCours() {
@@ -573,7 +581,7 @@ function verifier(racine, id, options = {}) {
           ),
         ]);
       const r = await lancerScript(commande, [path.join(OUTILS, ...script), ...dossiersPages], racine, env);
-      const lignes = lignesUtiles(r.sortie, racine, s.chemin);
+      const lignes = lignesUtiles(r.sortie, racine, String(s.chemin));
       finir(et, r.code === 0 ? (avertissements(r.sortie) ? 'avertissement' : 'ok') : 'echec', lignes);
     };
     await lancerVerif('charte', python, ['charte', 'outils', 'verifier.py']);
@@ -655,10 +663,10 @@ async function etapesListe(racine, s, commencer, finir, options) {
   });
   if (a.contenu) s.contenu = a.contenu;
   const resume = tr(
-    `${sortes.idsCours(s.contenu).length} cours du catalogue` +
-      (s.type === 'cursus' ? `, ${(s.contenu.packs || []).length} pack(s).` : '.'),
-    `${sortes.idsCours(s.contenu).length} catalogue course(s)` +
-      (s.type === 'cursus' ? `, ${(s.contenu.packs || []).length} pack(s).` : '.'),
+    `${sortes.idsCours(s.contenu ?? null).length} cours du catalogue` +
+      (s.type === 'cursus' ? `, ${(s.contenu?.packs || []).length} pack(s).` : '.'),
+    `${sortes.idsCours(s.contenu ?? null).length} catalogue course(s)` +
+      (s.type === 'cursus' ? `, ${(s.contenu?.packs || []).length} pack(s).` : '.'),
   );
   finir(e, a.problemes.length ? 'echec' : a.avertissements.length ? 'avertissement' : 'ok', [
     resume,
@@ -669,7 +677,9 @@ async function etapesListe(racine, s, commencer, finir, options) {
   e = commencer('catalogue');
   let connus;
   try {
-    const c = options.catalogue ? await options.catalogue() : await require('./catalogue').lister(racine);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+    const catalogue = () => require('./catalogue').lister(racine);
+    const c = options.catalogue ? await options.catalogue() : await catalogue();
     connus = new Map(c.cours.map((x) => [x.id, x.titre]));
   } catch (err) {
     finir(e, 'non_faite', [
@@ -680,8 +690,8 @@ async function etapesListe(racine, s, commencer, finir, options) {
     ]);
   }
   if (connus) {
-    const inconnus = sortes.idsCours(s.contenu).filter((id) => !connus.has(id));
-    s.titres = Object.fromEntries(sortes.idsCours(s.contenu).map((id) => [id, connus.get(id) || id]));
+    const inconnus = sortes.idsCours(s.contenu ?? null).filter((id) => !connus.has(id));
+    s.titres = Object.fromEntries(sortes.idsCours(s.contenu ?? null).map((id) => [id, connus.get(id) || id]));
     if (inconnus.length)
       finir(
         e,
@@ -708,7 +718,8 @@ function etapesSources(racine, s, commencer, finir) {
   const dossier = path.join(dossierDe(racine, s.id), 'sources');
   let e = commencer('fichiers');
   s.fichiers = sortes.fichiersSources(dossier);
-  const c = sortes.controlerSources(s.fichiers);
+  const fichiers = s.fichiers;
+  const c = sortes.controlerSources(fichiers);
   finir(
     e,
     c.problemes.length ? 'echec' : 'ok',
@@ -716,8 +727,8 @@ function etapesSources(racine, s, commencer, finir) {
       ? c.problemes
       : [
           tr(
-            `${s.fichiers.length} fichier(s), ${Math.max(1, Math.round(c.total / 1024))} Ko.`,
-            `${s.fichiers.length} file(s), ${Math.max(1, Math.round(c.total / 1024))} KB.`,
+            `${fichiers.length} fichier(s), ${Math.max(1, Math.round(c.total / 1024))} Ko.`,
+            `${fichiers.length} file(s), ${Math.max(1, Math.round(c.total / 1024))} KB.`,
           ),
         ],
   );
@@ -744,7 +755,7 @@ function etapesSources(racine, s, commencer, finir) {
   const [etat, detail] = ecrireArchive(
     racine,
     s,
-    s.fichiers.map((f) => ({ nom: 'sources/' + f.nom, fichier: path.join(dossier, f.nom) })),
+    fichiers.map((f) => ({ nom: 'sources/' + f.nom, fichier: path.join(dossier, f.nom) })),
     sortes.TAILLE_MAX_SOURCES,
   );
   finir(e, etat, detail);
@@ -825,7 +836,7 @@ function agir(racine, id, action, options = {}) {
   if (action === 'verifier') {
     if (s.etat !== 'brouillon')
       throw new Error(tr('Cette soumission est déjà vérifiée.', 'This submission has already been checked.'));
-    verifier(racine, id, options);
+    void verifier(racine, id, options);
     return lire(racine, id);
   }
   if (action === 'annuler') {
@@ -849,7 +860,7 @@ function agir(racine, id, action, options = {}) {
       );
     noter(s, 'choix', tr('Corrigée à la main : nouvelle vérification.', 'Fixed by hand: new check.'));
     ecrire(racine, s);
-    verifier(racine, id, options);
+    void verifier(racine, id, options);
     return lire(racine, id);
   }
   if (action === 'corriger-ia') {
@@ -864,7 +875,9 @@ function agir(racine, id, action, options = {}) {
           'Only Python is missing: install it (python.org), then run the check again.',
         ),
       );
-    const claude = options.claude || require('../../quiz/serveur/lib/claude');
+    const claude =
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+      options.claude || require('../../quiz/serveur/lib/claude');
     s.etat = 'correction';
     s.cadre = true;
     s.correction = { debut: new Date().toISOString(), journal: [] };
@@ -897,8 +910,9 @@ function agir(racine, id, action, options = {}) {
     appel.promesse
       .then((r) => {
         const x = lire(racine, id);
-        x.correction.fin = new Date().toISOString();
-        x.correction.fournisseur = r.fournisseur || null;
+        const correction = x.correction;
+        correction.fin = new Date().toISOString();
+        correction.fournisseur = r.fournisseur || null;
         x.etat = 'suspendue';
         noter(
           x,
@@ -906,7 +920,7 @@ function agir(racine, id, action, options = {}) {
           tr('Correction par l’IA terminée : ', 'AI fix finished: ') + String(r.texte || '').slice(-400),
         );
         ecrire(racine, x);
-        verifier(racine, id, options);
+        void verifier(racine, id, options);
       })
       .catch((err) => {
         const x = lire(racine, id);

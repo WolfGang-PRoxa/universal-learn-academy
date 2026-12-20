@@ -1,3 +1,5 @@
+// Fichier généré depuis extensions.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Extensions du serveur local : les autres outils de _outils/ peuvent
    ajouter leurs routes à l'API sans modifier le serveur. Au démarrage,
@@ -16,32 +18,34 @@
 
 const fs = require('fs');
 const path = require('path');
-const { OUTILS } = require('./chemins');
+const chemins = require('./chemins');
+const { OUTILS } = chemins;
 
 let liste = null;
 
 function charger(journal) {
-  liste = [];
+  const chargees = (liste = []);
   let dossiers;
 
   try {
     dossiers = fs.readdirSync(OUTILS, { withFileTypes: true }).filter((d) => d.isDirectory());
   } catch (e) {
-    return liste;
+    return chargees;
   }
   for (const d of dossiers) {
     const f = path.join(OUTILS, d.name, 'serveur', 'extension.js');
     if (!fs.existsSync(f)) continue;
     try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- extension trouvée à l'exécution
       const x = require(f);
       if (!x || !x.nom || typeof x.api !== 'function') throw new Error('nom ou api manquant');
-      liste.push(x);
+      chargees.push(x);
       if (journal) journal('Extension chargée : ' + x.nom + ' (' + d.name + ')');
     } catch (e) {
       if (journal) journal('Extension ignorée (' + d.name + ') : ' + e.message);
     }
   }
-  return liste;
+  return chargees;
 }
 
 function lister() {

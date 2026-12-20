@@ -1,3 +1,5 @@
+// Fichier généré depuis graphe.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « graphe » : graphes et automates (logique)
    --------------------------------------------------------------------------
@@ -22,30 +24,31 @@
      { "acceptes": ["ab", "aab"], "rejetes": ["", "ba"] }
    La comparaison de deux automates teste l'égalité des langages.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
-  var NOEUD = "[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·{}]+";
-  var RE_ARC = new RegExp('^(' + NOEUD + ')\\s*(<->|->|<-|--)\\s*(' + NOEUD + ')\\s*(?::\\s*(.*))?$');
-  var RE_ETAPE = new RegExp('^[ée]tape\\s+(' + NOEUD + ')(?:\\s+(\\S+)\\s+(\\S+))?$', 'i');
-  var EPS = /^(ε|eps|epsilon)$/i;
+  const NOEUD = "[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·{}]+";
+  const RE_ARC = new RegExp('^(' + NOEUD + ')\\s*(<->|->|<-|--)\\s*(' + NOEUD + ')\\s*(?::\\s*(.*))?$');
+  const RE_ETAPE = new RegExp('^[ée]tape\\s+(' + NOEUD + ')(?:\\s+(\\S+)\\s+(\\S+))?$', 'i');
+  const EPS = /^(ε|eps|epsilon)$/i;
 
   /* Lecture ------------------------------------------------------------------- */
 
   function lire(texte, options) {
-    var pert = Boolean(options && options.pert);
-    var erreurs = [],
-      m = { oriente: true, automate: false, pert: pert, noeuds: [], arcs: [] },
-      orientation = null,
+    const pert = Boolean(options && options.pert);
+    const erreurs = [],
+      m = { oriente: true, automate: false, pert: pert, noeuds: [], arcs: [] };
+    let orientation = null,
       tirets = 0,
       fleches = 0;
     function noeud(nom) {
-      var n = m.noeuds.find(function (x) {
+      let n = m.noeuds.find(function (x) {
         return x.nom === nom;
       });
       if (!n) {
@@ -59,8 +62,8 @@
       return n;
     }
     S.lignes(texte).forEach(function (l) {
-      var t = l.texte,
-        x;
+      const t = l.texte;
+      let x;
       if (/^non[\s-]+orient[ée]$/i.test(t)) {
         orientation = false;
         return;
@@ -75,13 +78,13 @@
         return;
       }
       if (pert && (x = t.match(RE_ETAPE))) {
-        var e = noeud(x[1]);
+        const e = noeud(x[1]);
         e.tot = x[2] && x[2] !== '?' ? x[2] : '';
         e.tard = x[3] && x[3] !== '?' ? x[3] : '';
         return;
       }
       if ((x = t.match(/^(initial|initiaux|final|finaux|finals|noeuds?|nœuds?|etats?|états?|sommets?)\s+(.+)$/i))) {
-        var mot = x[1].toLowerCase();
+        const mot = x[1].toLowerCase();
         x[2]
           .split(/[\s,]+/)
           .filter(Boolean)
@@ -92,7 +95,7 @@
               );
               return;
             }
-            var n = noeud(nom);
+            const n = noeud(nom);
             if (/^initi/.test(mot)) {
               n.initial = true;
               m.automate = true;
@@ -104,7 +107,7 @@
         return;
       }
       if ((x = t.match(RE_ARC))) {
-        var a = x[1],
+        const a = x[1],
           op = x[2],
           b = x[3],
           et = (x[4] || '').trim();
@@ -145,7 +148,7 @@
 
   function ecrire(m) {
     if (!m) return '';
-    var t = [];
+    const t = [];
     if (m.pert) {
       m.noeuds.forEach(function (n) {
         t.push('etape ' + n.nom + (n.tot || n.tard ? ' ' + (n.tot || '?') + ' ' + (n.tard || '?') : ''));
@@ -157,14 +160,14 @@
     }
     if (m.automate) t.push('automate');
     else if (!m.oriente) t.push('non oriente');
-    var ini = m.noeuds
+    const ini = m.noeuds
       .filter(function (n) {
         return n.initial;
       })
       .map(function (n) {
         return n.nom;
       });
-    var fin = m.noeuds
+    const fin = m.noeuds
       .filter(function (n) {
         return n.final;
       })
@@ -173,12 +176,12 @@
       });
     if (ini.length) t.push('initial ' + ini.join(' '));
     if (fin.length) t.push('final ' + fin.join(' '));
-    var relies = new Set();
+    const relies = new Set();
     m.arcs.forEach(function (x) {
       relies.add(x.a);
       relies.add(x.b);
     });
-    var seuls = m.noeuds
+    const seuls = m.noeuds
       .filter(function (n) {
         return !relies.has(n.nom) && !n.initial && !n.final;
       })
@@ -195,7 +198,7 @@
   function fusionner(nouveau, ancien) {
     if (!ancien) return nouveau;
     nouveau.noeuds.forEach(function (n) {
-      var v = ancien.noeuds.find(function (x) {
+      const v = ancien.noeuds.find(function (x) {
         return x.nom === n.nom;
       });
       if (v) {
@@ -221,7 +224,7 @@
   }
   function alphabet(m, options) {
     if (options && options.alphabet) return options.alphabet.slice();
-    var a = new Set();
+    const a = new Set();
     m.arcs.forEach(function (x) {
       symboles(x.etiquette).forEach(function (s) {
         if (s !== 'ε') a.add(s);
@@ -241,10 +244,10 @@
     return mot.trim() ? mot.trim().split(/\s+/) : [];
   }
   function fermeture(m, etats) {
-    var pile = Array.from(etats),
+    const pile = Array.from(etats),
       vus = new Set(etats);
     while (pile.length) {
-      var e = pile.pop();
+      const e = pile.pop();
       m.arcs.forEach(function (x) {
         if (x.a === e && symboles(x.etiquette).indexOf('ε') >= 0 && !vus.has(x.b)) {
           vus.add(x.b);
@@ -255,7 +258,7 @@
     return vus;
   }
   function transition(m, etats, s) {
-    var r = new Set();
+    const r = new Set();
     etats.forEach(function (e) {
       m.arcs.forEach(function (x) {
         if (x.a === e && symboles(x.etiquette).indexOf(s) >= 0) r.add(x.b);
@@ -277,14 +280,14 @@
   }
   function acceptant(m, etats) {
     return Array.from(etats).some(function (e) {
-      var n = m.noeuds.find(function (x) {
+      const n = m.noeuds.find(function (x) {
         return x.nom === e;
       });
       return n && n.final;
     });
   }
   function accepte(m, mot, alpha) {
-    var etats = initiaux(m);
+    let etats = initiaux(m);
     decouperMot(mot, alpha || alphabet(m)).forEach(function (s) {
       etats = transition(m, etats, s);
     });
@@ -293,20 +296,20 @@
 
   // Plus court mot sur lequel deux automates diffèrent, ou null (langages égaux)
   function motDistinctif(m1, m2, alpha, limite) {
-    var cle = function (e) {
+    const cle = function (e) {
       return Array.from(e).sort().join(',');
     };
-    var depart = [initiaux(m1), initiaux(m2)];
-    var file = [{ e: depart, mot: [] }],
+    const depart = [initiaux(m1), initiaux(m2)];
+    const file = [{ e: depart, mot: [] }],
       vus = new Set([cle(depart[0]) + '|' + cle(depart[1])]);
     limite = limite || 5000;
     while (file.length && vus.size < limite) {
-      var x = file.shift();
+      const x = file.shift();
       if (acceptant(m1, x.e[0]) !== acceptant(m2, x.e[1])) return { mot: x.mot, accepte1: acceptant(m1, x.e[0]) };
-      for (var i = 0; i < alpha.length; i++) {
-        var s = alpha[i],
+      for (let i = 0; i < alpha.length; i++) {
+        const s = alpha[i],
           suiv = [transition(m1, x.e[0], s), transition(m2, x.e[1], s)];
-        var k = cle(suiv[0]) + '|' + cle(suiv[1]);
+        const k = cle(suiv[0]) + '|' + cle(suiv[1]);
         if (!vus.has(k)) {
           vus.add(k);
           file.push({ e: suiv, mot: x.mot.concat([s]) });
@@ -339,13 +342,13 @@
 
   // « T5 3 » ou « T5 : 3 » : { nom, duree } ; « fictive » : { fictive: true } ; autre chose : null
   function tachePert(etiquette) {
-    var t = String(etiquette || '').trim();
+    const t = String(etiquette || '').trim();
     if (/^fictif|^fictive$/i.test(t)) return { fictive: true, duree: 0 };
-    var x = t.match(/^(.+?)\s*[:\s]\s*(\d+(?:[.,]\d+)?)$/);
+    const x = t.match(/^(.+?)\s*[:\s]\s*(\d+(?:[.,]\d+)?)$/);
     return x ? { nom: x[1].trim(), duree: Number(x[2].replace(',', '.')) } : null;
   }
   function datePert(v) {
-    var t = String(v == null ? '' : v)
+    const t = String(v == null ? '' : v)
       .trim()
       .replace(',', '.');
     return t !== '' && !isNaN(Number(t)) ? Number(t) : null;
@@ -354,7 +357,7 @@
   // Tâches réelles : durée, tâches qui les précèdent (à travers les fictives), dates des étapes de départ et d'arrivée.
   // La comparaison porte sur elles, pas sur les étapes, dont les noms sont libres
   function tachesPert(m) {
-    var parNom = {},
+    const parNom = {},
       liste = [];
     m.noeuds.forEach(function (n) {
       parNom[n.nom] = n;
@@ -362,15 +365,15 @@
     function arrivees(etape, vus) {
       if (vus[etape]) return [];
       vus[etape] = true;
-      var r = [];
+      let r = [];
       m.arcs.forEach(function (a) {
-        var t = a.b === etape && tachePert(a.etiquette);
+        const t = a.b === etape && tachePert(a.etiquette);
         if (t) r = r.concat(t.fictive ? arrivees(a.a, vus) : [t.nom]);
       });
       return r;
     }
     m.arcs.forEach(function (a) {
-      var t = tachePert(a.etiquette);
+      const t = tachePert(a.etiquette);
       if (!t || t.fictive) return;
       liste.push({
         nom: t.nom,
@@ -385,13 +388,13 @@
   }
 
   function controlerPert(m) {
-    var res = [],
+    const res = [],
       vus = {},
       paires = {},
       parNom = {};
     m.noeuds.forEach(function (n) {
       parNom[n.nom] = n;
-      var o = datePert(n.tot),
+      const o = datePert(n.tot),
         r = datePert(n.tard);
       if (o != null && r != null && o > r)
         res.push(
@@ -406,7 +409,7 @@
         );
     });
     m.arcs.forEach(function (a) {
-      var cible = a.a + '->' + a.b,
+      const cible = a.a + '->' + a.b,
         t = tachePert(a.etiquette),
         na = parNom[a.a],
         nb = parNom[a.b];
@@ -450,7 +453,7 @@
           ),
         );
       paires[cible] = true;
-      var oa = datePert(na.tot),
+      const oa = datePert(na.tot),
         ob = datePert(nb.tot),
         ra = datePert(na.tard),
         rb = datePert(nb.tard);
@@ -494,14 +497,14 @@
         );
     });
     // Circuit : on retire les étapes sans arc entrant ; il reste au moins le circuit
-    var restants = m.noeuds.map(function (n) {
+    let restants = m.noeuds.map(function (n) {
         return n.nom;
       }),
       retire = true;
     while (retire) {
       retire = false;
       restants = restants.filter(function (n) {
-        var entree = m.arcs.some(function (a) {
+        const entree = m.arcs.some(function (a) {
           return a.b === n && restants.indexOf(a.a) >= 0;
         });
         if (!entree) retire = true;
@@ -519,12 +522,12 @@
           restants[0],
         ),
       );
-    var debuts = m.noeuds.filter(function (n) {
+    const debuts = m.noeuds.filter(function (n) {
       return !m.arcs.some(function (a) {
         return a.b === n.nom;
       });
     });
-    var fins = m.noeuds.filter(function (n) {
+    const fins = m.noeuds.filter(function (n) {
       return !m.arcs.some(function (a) {
         return a.a === n.nom;
       });
@@ -578,9 +581,9 @@
 
   function comparerPert(m, sol) {
     function faits(g) {
-      var f = [];
+      const f = [];
       tachesPert(g).forEach(function (t) {
-        var k = N.cle(t.nom);
+        const k = N.cle(t.nom);
         f.push('T|' + k, 'D|' + k + '|' + t.duree, 'O|' + k + '|' + t.debut, 'F|' + k + '|' + t.fin);
         t.avant.forEach(function (x) {
           f.push('P|' + k + '|' + N.cle(x));
@@ -588,10 +591,10 @@
       });
       return f;
     }
-    var st = N.f1(faits(m), faits(sol), { T: 2, P: 2 }),
+    const st = N.f1(faits(m), faits(sol), { T: 2, P: 2 }),
       ecarts = [],
       manque = new Set(st.manquants);
-    var etu = {},
+    const etu = {},
       reference = {};
     tachesPert(m).forEach(function (t) {
       etu[N.cle(t.nom)] = t;
@@ -606,7 +609,7 @@
       return etu[k] ? etu[k].arc : undefined;
     }
     st.manquants.forEach(function (f) {
-      var p = f.split('|'),
+      const p = f.split('|'),
         k = p[1];
       if (p[0] === 'T')
         ecarts.push(
@@ -656,7 +659,7 @@
         );
     });
     st.exces.forEach(function (f) {
-      var p = f.split('|'),
+      const p = f.split('|'),
         k = p[1];
       if (p[0] === 'T')
         ecarts.push(
@@ -705,7 +708,7 @@
   /* Contrôles ----------------------------------------------------------------------- */
 
   function accessibles(m) {
-    var vus = new Set(),
+    const vus = new Set(),
       pile = m.noeuds
         .filter(function (n) {
           return n.initial;
@@ -717,7 +720,7 @@
       vus.add(n);
     });
     while (pile.length) {
-      var e = pile.pop();
+      const e = pile.pop();
       m.arcs.forEach(function (x) {
         if (x.a === e && !vus.has(x.b)) {
           vus.add(x.b);
@@ -730,12 +733,12 @@
 
   function controler(m, options, tests) {
     options = options || {};
-    var res = [];
+    const res = [];
     if (!m || !m.noeuds.length)
       return [msg('info', tr("Le graphe est vide pour l'instant.", 'The graph is empty for now.'))];
     if (m.pert) return controlerPert(m);
     if (m.automate) {
-      var ini = m.noeuds.filter(function (n) {
+      const ini = m.noeuds.filter(function (n) {
         return n.initial;
       });
       if (!ini.length)
@@ -785,7 +788,7 @@
           ),
         );
       if (ini.length) {
-        var acc = accessibles(m);
+        const acc = accessibles(m);
         m.noeuds.forEach(function (n) {
           if (!acc.has(n.nom))
             res.push(
@@ -813,10 +816,10 @@
             ),
           );
       });
-      var alpha = alphabet(m, options);
+      const alpha = alphabet(m, options);
       if (options.deterministe) {
         m.noeuds.forEach(function (n) {
-          var vus = {};
+          const vus = {};
           m.arcs
             .filter(function (x) {
               return x.a === n.nom;
@@ -909,7 +912,7 @@
               ),
             );
         });
-      var relies = new Set();
+      const relies = new Set();
       m.arcs.forEach(function (x) {
         relies.add(x.a);
         relies.add(x.b);
@@ -927,14 +930,14 @@
   /* Comparaison ------------------------------------------------------------------------ */
 
   function faits(m) {
-    var f = m.noeuds.map(function (n) {
+    const f = m.noeuds.map(function (n) {
       return 'N|' + n.nom.toLowerCase() + (m.automate ? (n.initial ? '|i' : '') + (n.final ? '|f' : '') : '');
     });
     m.arcs.forEach(function (x) {
-      var paire = m.oriente
+      const paire = m.oriente
         ? x.a.toLowerCase() + '>' + x.b.toLowerCase()
         : [x.a.toLowerCase(), x.b.toLowerCase()].sort().join('~');
-      var et = m.automate
+      const et = m.automate
         ? symboles(x.etiquette).sort().join(',')
         : String(x.etiquette || '')
             .trim()
@@ -948,10 +951,10 @@
   function comparer(m, sol, options) {
     if (!sol) return null;
     if (sol.pert) return comparerPert(m, sol);
-    var st = N.f1(faits(m), faits(sol)),
+    const st = N.f1(faits(m), faits(sol)),
       ecarts = [];
     if (sol.automate) {
-      var alpha = Array.from(new Set(alphabet(m).concat(alphabet(sol, options)))).sort();
+      const alpha = Array.from(new Set(alphabet(m).concat(alphabet(sol, options)))).sort();
       if (
         !m.noeuds.some(function (n) {
           return n.initial;
@@ -968,7 +971,7 @@
           resume: tr("Pas d'état initial.", 'No initial state.'),
         };
       }
-      var d = motDistinctif(m, sol, alpha);
+      const d = motDistinctif(m, sol, alpha);
       if (!d) {
         if (m.noeuds.length > sol.noeuds.length)
           ecarts.push(
@@ -1020,12 +1023,12 @@
         resume: tr('Langage différent de celui de la solution.', 'Language differs from the solution’s.'),
       };
     }
-    var nomsSol = new Set(
+    const nomsSol = new Set(
       sol.noeuds.map(function (n) {
         return n.nom.toLowerCase();
       }),
     );
-    var nomsEtu = new Set(
+    const nomsEtu = new Set(
       m.noeuds.map(function (n) {
         return n.nom.toLowerCase();
       }),
@@ -1054,7 +1057,7 @@
         return f[0] === 'E';
       })
       .forEach(function (f) {
-        var p = f.split('|'),
+        const p = f.split('|'),
           ab = p[1].split(/[>~]/);
         ecarts.push(
           ecart(
@@ -1079,7 +1082,7 @@
         return f[0] === 'E';
       })
       .forEach(function (f) {
-        var p = f.split('|'),
+        const p = f.split('|'),
           ab = p[1].split(/[>~]/);
         ecarts.push(
           ecart(
@@ -1161,7 +1164,7 @@
     symboles: symboles,
     tachePert: tachePert,
     cibles: function (m) {
-      var t = ((m && m.noeuds) || []).map(function (n) {
+      const t = ((m && m.noeuds) || []).map(function (n) {
         return n.nom;
       });
       ((m && m.arcs) || []).forEach(function (x) {

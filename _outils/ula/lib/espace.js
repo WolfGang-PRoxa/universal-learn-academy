@@ -1,3 +1,5 @@
+// Fichier généré depuis espace.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* ==========================================================================
    Espace de données ula : catalogue, profils, cursus (studies/_outils/ula)
@@ -20,7 +22,9 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
+
+const { tr } = langue;
 
 const FICHE_COURS = 'ula-cours.json';
 const FICHE_PROFIL = 'ula-profil.json';
@@ -53,6 +57,7 @@ const TRAVAIL = new Set([
 
 /* -- Petits utilitaires ------------------------------------------------------ */
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- JSON lu tel quel, vérifié par l'appelant
 function lireJson(f) {
   try {
     return JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -82,7 +87,11 @@ function aujourdhui() {
 }
 
 /** Nom de dossier acceptable (profil, dossier de cursus) : renvoie le nom nettoyé ou lève une erreur. */
-const QUOI_EN = { nom: 'name', "nom d'utilisateur": 'user name', 'nom du dossier': 'folder name' };
+const QUOI_EN = {
+  nom: 'name',
+  "nom d'utilisateur": 'user name',
+  'nom du dossier': 'folder name',
+};
 function nomValide(nom, quoi = 'nom') {
   const q = QUOI_EN[quoi] || quoi;
   const n = String(nom == null ? '' : nom)
@@ -281,6 +290,7 @@ function fichierMemo() {
   const local = process.env.LOCALAPPDATA || process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
   return path.join(local, 'studies-quiz', 'ula-profil-actif.json');
 }
+/** Profil actif de chaque racine (chemin absolu → nom). */
 function lireMemo() {
   return lireJson(fichierMemo()) || {};
 }
@@ -311,7 +321,7 @@ function choisirProfil(racine, nom) {
 
 /* -- Cursus : dossiers libres et liens vers les cours ------------------------- */
 
-let cache = null; // { cle, date, arbre }
+let cache = null;
 function oublierCache() {
   cache = null;
 }
@@ -323,7 +333,12 @@ function arbre(racine, nomProfil) {
   const cle = path.resolve(p.dossier);
   if (cache && cache.cle === cle && Date.now() - cache.date < 3000) return cache.arbre;
   const parcourir = (dossier, profondeur) => {
-    const noeud = { nom: path.basename(dossier), chemin: rel(racine, dossier), type: 'dossier', enfants: [] };
+    const noeud = {
+      nom: path.basename(dossier),
+      chemin: rel(racine, dossier),
+      type: 'dossier',
+      enfants: [],
+    };
     const lien = lireJson(path.join(dossier, FICHE_LIEN));
     if (lien && lien.cours)
       return Object.assign(noeud, { type: 'lien', cours: String(lien.cours), ajoute: lien.ajoute || null });
@@ -380,8 +395,8 @@ function sortByBlockOrder(children, order) {
   return children
     .map((child, i) => ({ child, i }))
     .sort((x, y) => {
-      const rx = rank.has(x.child.nom) ? rank.get(x.child.nom) : Infinity;
-      const ry = rank.has(y.child.nom) ? rank.get(y.child.nom) : Infinity;
+      const rx = rank.get(x.child.nom) ?? Infinity;
+      const ry = rank.get(y.child.nom) ?? Infinity;
       return rx === ry ? x.i - y.i : rx - ry;
     })
     .map((x) => x.child);
@@ -420,7 +435,7 @@ function liens(racine, nomProfil) {
   const res = [];
   const a = arbre(racine, nomProfil);
   (function p(n) {
-    if (n.type === 'lien') res.push({ cours: n.cours, chemin: n.chemin });
+    if (n.type === 'lien') res.push({ cours: String(n.cours), chemin: String(n.chemin) });
     for (const e of n.enfants || []) p(e);
   })(a || { enfants: [] });
   return res.sort((x, y) => x.chemin.localeCompare(y.chemin, 'fr'));
@@ -465,7 +480,7 @@ function ajouterCours(racine, nomProfil, id, dossierCible, nom) {
     throw new Error(tr('Identifiant de cours invalide.', 'Invalid course identifier.'));
   const { abs } = dossierDuProfil(racine, nomProfil, dossierCible);
   const c = coursParId(racine, id);
-  let n = nomValide(nom || (c ? slug(c.fiche.titre) : id), 'nom du dossier');
+  const n = nomValide(nom || (c ? slug(c.fiche.titre) : id), 'nom du dossier');
   let cible = path.join(abs, n);
   for (let i = 2; fs.existsSync(cible); i++) cible = path.join(abs, `${n} (${i})`);
   ecrireJson(path.join(cible, FICHE_LIEN), { format: 'ula-lien-1', cours: id, ajoute: aujourdhui() });
@@ -580,8 +595,6 @@ function retirer(racine, nomProfil, chemin) {
   fs.rmSync(abs, { recursive: true });
   oublierCache();
 }
-
-/* -- Dossier de travail d'une page ------------------------------------------------ */
 
 /**
  * Dossier où s'écrit le travail lié à une page (tentatives, td_results, quiz générés).

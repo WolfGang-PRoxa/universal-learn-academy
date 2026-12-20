@@ -7,7 +7,7 @@ Universal Learn Academy is an **Electron** application. It is made of a host, sp
 | Part          | Location                                           | Role                                                                                 |
 | ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Host          | `app/src/main/main.ts`                             | Data and tools folders, settings, language, Claude, updates, sync, secondary windows |
-| Tools program | `_outils/app/principal.js`                         | Local server, course windows, menu, search, printing                                 |
+| Tools program | `_outils/app/principal.ts`                         | Local server, course windows, menu, search, printing                                 |
 | Local server  | `_outils/quiz/serveur/` and `_outils/ula/serveur/` | Serves the pages and the API: quizzes, tutorials, profiles, curriculum, catalogue    |
 | Pages         | `_outils/charte/`, `_outils/ula/`, `explore/`      | Shared style (`cours.js`, `cours.css`), home page, courses                           |
 
@@ -32,12 +32,12 @@ Each one goes through a preload script (`app/src/preload/`) that exposes, throug
 | Texts                                  | File                                                  |
 | -------------------------------------- | ----------------------------------------------------- |
 | Host, settings, documentation, guide   | `app/src/shared/i18n/fr.ts` and `en.ts`               |
-| Tools menu, dialogs and notifications  | `_outils/app/textes.js`                               |
-| Top bar of the pages                   | `TEXTES_BARRE` in `_outils/charte/assets/cours.js`    |
-| Home page                              | `_outils/ula/assets/textes.js`                        |
-| “My revisions” portal and quiz screens | `_outils/quiz/assets/js/textes.js`                    |
-| TD workshops (editors, views, checks)  | `tr("…", "…")` (`_outils/atelier/assets/js/noyau.js`) |
-| Local server messages                  | `tr("…", "…")` (`_outils/quiz/serveur/lib/langue.js`) |
+| Tools menu, dialogs and notifications  | `_outils/app/textes.ts`                               |
+| Top bar of the pages                   | `TEXTES_BARRE` in `_outils/charte/assets/cours.ts`    |
+| Home page                              | `_outils/ula/assets/textes.ts`                        |
+| “My revisions” portal and quiz screens | `_outils/quiz/assets/js/textes.ts`                    |
+| TD workshops (editors, views, checks)  | `tr("…", "…")` (`_outils/atelier/assets/js/noyau.ts`) |
+| Local server messages                  | `tr("…", "…")` (`_outils/quiz/serveur/lib/langue.ts`) |
 | Documentation pages                    | `app/resources/doc/<language>/`                       |
 
 The language is saved in `parametres.json` (`langue`). The host announces it to the served pages in the user agent (`StudiesApp/<version> ULA-langue/<code>`); on each change, it calls `window.ulaLangue(code)` in the open pages, which emit the `ula:langue` event, and notifies the secondary windows. The local server answers in the language of the request: user agent of the pages, or `X-ULA-Langue` header of the host’s calls. French is the reference language: a key missing from another language is taken in French.

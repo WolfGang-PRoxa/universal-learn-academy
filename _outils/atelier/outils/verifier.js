@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Fichier généré depuis verifier.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Vérifie les ateliers des pages (_outils/atelier).
 
@@ -30,7 +32,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { charger, ATELIER } = require('./charger');
+const chargerModule = require('./charger');
+const { charger, ATELIER } = chargerModule;
 
 const OUTILS = path.resolve(ATELIER, '..');
 // Racine des données : le dossier qui contient _outils (dépôt), ou ULA_RACINE (application installée)
@@ -89,6 +92,7 @@ let executeur = null;
 function executeurSql() {
   if (executeur !== null) return executeur;
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
     const ex = require(path.join(OUTILS, 'quiz', 'serveur', 'lib', 'executer.js'));
     executeur = ex.disponibilite().sql ? ex : false;
   } catch (e) {
@@ -234,7 +238,7 @@ async function verifierAtelier(c, jeux, champs, executer, err, avert, ok) {
     const inconnus = Object.keys(p).filter((k) => !['texte', 'source', 'date', 'note'].includes(k));
     if (inconnus.length)
       avert('« papier » : champ(s) inconnu(s) ' + inconnus.join(', ') + ' (texte, source, date, note)');
-    if (p.date && isNaN(new Date(p.date))) err('« papier » : date illisible « ' + p.date + ' » (AAAA-MM-JJ)');
+    if (p.date && isNaN(new Date(p.date).getTime())) err('« papier » : date illisible « ' + p.date + ' » (AAAA-MM-JJ)');
     const r = N.travailPapier(ed, c.papier, options);
     r.erreurs.forEach((e) => err('papier, ligne ' + (e.ligne || '?') + ' : ' + e.message));
   }

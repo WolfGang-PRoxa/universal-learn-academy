@@ -1,3 +1,5 @@
+// Fichier généré depuis regles.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Ce qui peut être publié, et surtout ce qui ne l'est jamais.
 

@@ -1,3 +1,5 @@
+// Fichier généré depuis charger.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Charge la logique de l'atelier dans Node (vérificateur, tests).
    Lit la liste LOGIQUE de assets/atelier.js et exécute ces modules dans un
@@ -11,11 +13,12 @@ const ATELIER = path.resolve(__dirname, '..');
 
 function modulesLogique() {
   const source = fs.readFileSync(path.join(ATELIER, 'assets', 'atelier.js'), 'utf8');
-  const m = source.match(/var LOGIQUE = \[([\s\S]*?)\];/);
+  const m = source.match(/(?:var|const) LOGIQUE = \[([\s\S]*?)\];/);
   if (!m) throw new Error('Liste LOGIQUE introuvable dans assets/atelier.js');
   return [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]);
 }
 
+/** La logique de l'atelier (noyau, syntaxe, éditeurs) : les modules d'affichage n'y sont pas. */
 function charger() {
   const Atelier = { version: 'node', editeurs: {}, vues: {} };
   const contexte = vm.createContext({

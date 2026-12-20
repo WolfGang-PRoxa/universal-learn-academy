@@ -1,3 +1,5 @@
+// Fichier généré depuis ecran-resultats.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · fin du quiz et résultats (prototype de QuizApp.Quiz)
    Deux évaluations :
@@ -7,20 +9,21 @@
        conseillées avec liens vers le cours ; on peut ensuite l'interroger.
    Sert aussi à relire une tentative archivée.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     T = A.t,
     Tn = A.tn;
-  var P = A.Quiz.prototype;
+  const P = A.Quiz.prototype;
 
   /* Fin du quiz : correction des questions restantes (mode examen) ---------------- */
 
   P.terminer = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       qs = this.questions();
     this.enregistrer();
@@ -28,12 +31,12 @@
     this.vider();
     this.ecran = 'correction';
     this.zone.appendChild(el('p', 'quiz-attente', T('resultats.correctionEnCours')));
-    var restantes = qs.filter(function (q) {
+    const restantes = qs.filter(function (q) {
       return !S.valide[q.id];
     });
     Promise.all(
       restantes.map(function (q) {
-        var v = S.reponses[q.id] === undefined ? null : S.reponses[q.id];
+        const v = S.reponses[q.id] === undefined ? null : S.reponses[q.id];
         S.reponses[q.id] = v;
         return self
           .noter(q, v)
@@ -64,13 +67,13 @@
   /* Écran de résultats ----------------------------------------------------------------- */
 
   P.afficherResultats = function () {
-    var self = this,
+    const self = this,
       S = this.session;
     this.vider();
     this.ecran = 'resultats';
 
     if (this.revue) {
-      var b = el('div', 'quiz-bandeau revue');
+      const b = el('div', 'quiz-bandeau revue');
       b.appendChild(
         el(
           'p',
@@ -98,9 +101,9 @@
     this.rendreEvaluation();
 
     // Actions
-    var actions = el('div', 'quiz-actions');
-    var qs = this.questions();
-    var ratees = qs.filter(function (q) {
+    const actions = el('div', 'quiz-actions');
+    const qs = this.questions();
+    const ratees = qs.filter(function (q) {
       return S.scores[q.id] !== 1;
     });
     if (ratees.length) {
@@ -144,17 +147,17 @@
     this.zone.appendChild(actions);
 
     // Correction détaillée
-    var revue = el('section', 'quiz-revue');
-    var tete = el('div', 'quiz-revue-tete');
+    const revue = el('section', 'quiz-revue');
+    const tete = el('div', 'quiz-revue-tete');
     tete.appendChild(el('h2', null, T('resultats.correctionDetaillee')));
-    var lab = el('label');
-    var chk = el('input');
+    const lab = el('label');
+    const chk = el('input');
     chk.type = 'checkbox';
     lab.appendChild(chk);
     lab.appendChild(document.createTextNode(T('resultats.erreursSeules')));
     tete.appendChild(lab);
     revue.appendChild(tete);
-    var liste = el('div', 'revue-liste');
+    const liste = el('div', 'revue-liste');
     chk.addEventListener('change', function () {
       liste.classList.toggle('erreurs-seules', chk.checked);
     });
@@ -178,20 +181,20 @@
 
   // Évaluation classique : anneau, note, compteurs, bilan par thème, archive
   P.rendreBilan = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       sc = this.score(),
       qs = this.questions();
-    var c = this.cadreBilan;
+    const c = this.cadreBilan;
     c.innerHTML = '';
 
-    var bilan = el('section', 'quiz-bilan');
-    var anneau = el('div', 'quiz-anneau');
+    const bilan = el('section', 'quiz-bilan');
+    const anneau = el('div', 'quiz-anneau');
     anneau.style.setProperty('--p', String(sc.ratio));
     anneau.appendChild(el('span', null, sc.pourcent + ' %'));
     bilan.appendChild(anneau);
-    var txt = el('div', 'quiz-bilan-texte');
-    var mot = sc.a_evaluer
+    const txt = el('div', 'quiz-bilan-texte');
+    const mot = sc.a_evaluer
       ? T('resultats.presqueFini')
       : sc.ratio >= 0.85
         ? T('resultats.excellent')
@@ -199,7 +202,7 @@
           ? T('resultats.bien')
           : T('resultats.retravailler');
     txt.appendChild(el('h2', null, mot));
-    var virgule = function (x) {
+    const virgule = function (x) {
       return A.langue() === 'fr' ? String(x).replace('.', ',') : String(x);
     };
     txt.appendChild(
@@ -226,7 +229,7 @@
     bilan.appendChild(txt);
     c.appendChild(bilan);
 
-    var tuiles = el('div', 'quiz-compteurs');
+    const tuiles = el('div', 'quiz-compteurs');
     [
       ['justes', sc.justes, 'juste'],
       ['partielles', sc.partielles, 'partiel'],
@@ -235,29 +238,29 @@
       ['aEvaluer', sc.a_evaluer, 'attente'],
     ].forEach(function (x) {
       if (!x[1] && (x[0] === 'aEvaluer' || x[0] === 'partielles')) return;
-      var t = el('div', 'compteur ' + x[2]);
+      const t = el('div', 'compteur ' + x[2]);
       t.appendChild(el('strong', null, String(x[1])));
       t.appendChild(el('span', null, T('resultats.compteur.' + x[0])));
       tuiles.appendChild(t);
     });
     c.appendChild(tuiles);
 
-    var parTheme = {};
+    const parTheme = {};
     qs.forEach(function (q) {
-      var n = q.theme || 'Général';
+      const n = q.theme || 'Général';
       if (!parTheme[n]) parTheme[n] = { s: 0, n: 0 };
       parTheme[n].n++;
       parTheme[n].s += S.scores[q.id] || 0;
     });
-    var noms = Object.keys(parTheme);
+    const noms = Object.keys(parTheme);
     if (noms.length > 1) {
-      var th = el('section', 'quiz-themes');
+      const th = el('section', 'quiz-themes');
       th.appendChild(el('h2', null, T('resultats.parTheme')));
       noms.forEach(function (n) {
-        var r = parTheme[n].s / parTheme[n].n;
-        var ligne = el('div', 'theme-barre');
+        const r = parTheme[n].s / parTheme[n].n;
+        const ligne = el('div', 'theme-barre');
         ligne.appendChild(el('span', null, n));
-        var piste = el('span', 'piste'),
+        const piste = el('span', 'piste'),
           rem = el('span');
         rem.style.setProperty('--p', String(r));
         piste.appendChild(rem);
@@ -268,9 +271,9 @@
       c.appendChild(th);
     }
 
-    var arch = el('p', 'quiz-archive');
+    const arch = el('p', 'quiz-archive');
     arch.appendChild(el('span', 'quiz-sauvegarde'));
-    var dl = O.bouton(
+    const dl = O.bouton(
       T('resultats.telecharger'),
       'discret petit',
       function () {
@@ -293,20 +296,20 @@
   /* Évaluation détaillée par Claude ------------------------------------------------------ */
 
   P.rendreEvaluation = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       c = this.cadreEvaluation;
     c.innerHTML = '';
-    var tete = el('div', 'quiz-evaluation-tete');
+    const tete = el('div', 'quiz-evaluation-tete');
     tete.insertAdjacentHTML('beforeend', '<span class="claude-logo">' + O.icone('claude') + '</span>');
-    var t = el('div');
+    const t = el('div');
     t.appendChild(el('h2', null, T('resultats.evaluation')));
     t.appendChild(el('p', null, T('resultats.evaluationDesc')));
     tete.appendChild(t);
     c.appendChild(tete);
-    var corps = el('div', 'quiz-evaluation-corps');
+    const corps = el('div', 'quiz-evaluation-corps');
     c.appendChild(corps);
-    var pied = el('div', 'quiz-evaluation-pied');
+    const pied = el('div', 'quiz-evaluation-pied');
     c.appendChild(pied);
 
     if (S.evaluation && S.evaluation.texte) {
@@ -340,7 +343,7 @@
     }
     if (S.statut === 'en_cours') return;
     if (A.connexion.claudeDisponible()) {
-      var u = A.connexion.etat.reglages.usages.evaluation;
+      const u = A.connexion.etat.reglages.usages.evaluation;
       pied.appendChild(
         O.bouton(
           T('resultats.obtenir'),
@@ -367,7 +370,7 @@
           T('resultats.copierDemande'),
           null,
           function () {
-            var texte =
+            const texte =
               T('resultats.demande') +
               '\n\n' +
               T('resultats.demandeQuiz') +
@@ -396,7 +399,7 @@
 
   // Tentative en texte (demande copiée pour claude.ai)
   P.texteTentative = function () {
-    var t = this.tentative();
+    const t = this.tentative();
     return t.questions
       .map(function (q, i) {
         return (
@@ -422,29 +425,29 @@
   };
 
   P.demanderEvaluation = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       c = this.cadreEvaluation;
-    var corps = c.querySelector('.quiz-evaluation-corps'),
+    const corps = c.querySelector('.quiz-evaluation-corps'),
       pied = c.querySelector('.quiz-evaluation-pied');
     corps.innerHTML = '';
     pied.innerHTML = '';
-    var etat = el('p', 'claude-etat', T('resultats.analyse'));
+    const etat = el('p', 'claude-etat', T('resultats.analyse'));
     pied.appendChild(etat);
-    var annuler = O.bouton(T('commun.annuler'), 'discret petit', function () {
+    const annuler = O.bouton(T('commun.annuler'), 'discret petit', function () {
       appel.annuler();
     });
     pied.appendChild(annuler);
-    var t = this.tentative();
+    const t = this.tentative();
     delete t.session;
-    var texte = '',
+    let texte = '',
       peinture = null,
       modele = null;
     function peindre() {
       peinture = null;
       corps.innerHTML = A.markdown(texte);
     }
-    var appel = A.connexion.flux('claude/evaluer', { page: A.connexion.page(), tentative: t }, function (type, d) {
+    const appel = A.connexion.flux('claude/evaluer', { page: A.connexion.page(), tentative: t }, function (type, d) {
       if (type === 'debut') modele = d.modele;
       else if (type === 'texte') {
         texte += d.texte;
@@ -475,9 +478,9 @@
 
   // Conversation qui poursuit celle du bilan (même session Claude)
   P.questionBilan = function () {
-    var self = this,
+    const self = this,
       S = this.session;
-    var conv = this.conversation('evaluation');
+    const conv = this.conversation('evaluation');
     if (!conv.session && S.evaluation) conv.session = S.evaluation.session;
     A.claude.ouvrir({
       titre: T('resultats.questionsBilan'),
@@ -485,7 +488,7 @@
       conversation: conv,
       accueil: T('resultats.questionsBilanAccueil'),
       contexte: function () {
-        var c = self.contexteGeneral();
+        const c = self.contexteGeneral();
         c.tentative = self.resumeTentative();
         return c;
       },
@@ -503,15 +506,15 @@
   /* Correction détaillée : une entrée par question -------------------------------------------- */
 
   P.itemRevue = function (q, i) {
-    var self = this,
+    const self = this,
       S = this.session,
       type = A.types[q.type],
       v = S.reponses[q.id];
-    var det = el('details', 'revue-item');
-    var score = el('span', 'revue-score');
+    const det = el('details', 'revue-item');
+    const score = el('span', 'revue-score');
     function etat() {
       det.classList.remove('juste', 'partiel', 'faux', 'attente');
-      var sc = S.scores[q.id];
+      const sc = S.scores[q.id];
       det.classList.add(sc == null ? 'attente' : sc === 1 ? 'juste' : sc > 0 ? 'partiel' : 'faux');
       score.textContent =
         sc == null
@@ -522,10 +525,10 @@
               ? T('resultats.compteur.sansReponse')
               : O.pourcent(sc) + ' %';
     }
-    var sum = el('summary');
+    const sum = el('summary');
     sum.appendChild(el('span', 'revue-num', String(i + 1)));
-    var titre = el('span', 'revue-titre');
-    var court = html('div', null, this.enonceComplet(q));
+    const titre = el('span', 'revue-titre');
+    const court = html('div', null, this.enonceComplet(q));
     court.querySelectorAll('pre').forEach(function (p) {
       p.replaceWith(' … ');
     });
@@ -534,15 +537,15 @@
     sum.appendChild(score);
     det.appendChild(sum);
 
-    var corps = el('div', 'revue-corps');
+    const corps = el('div', 'revue-corps');
     corps.appendChild(html('div', 'revue-enonce', this.enonceComplet(q)));
     function ligne(etiquette, contenu) {
-      var p = el('div', 'revue-ligne');
+      const p = el('div', 'revue-ligne');
       p.appendChild(el('b', null, etiquette));
       p.appendChild(html('div', 'rep', contenu));
       corps.appendChild(p);
     }
-    var r = type.resume(q, v == null ? null : v);
+    const r = type.resume(q, v == null ? null : v);
     ligne(T('resultats.maReponse'), r == null || r === '' ? '<em>' + T('resultats.pasDeReponse') + '</em>' : r);
     if (S.rapports[q.id] && S.rapports[q.id].type !== 'indisponible')
       corps.appendChild(A.code.rapport(S.rapports[q.id]));
@@ -556,10 +559,10 @@
       );
     } else {
       ligne(T('resultats.reponseAttendue'), type.solution(q));
-      var acc = type.acceptees ? type.acceptees(q) : [];
+      const acc = type.acceptees ? type.acceptees(q) : [];
       if (acc.length > 1) ligne(T('resultats.reponsesAcceptees'), acc.map(O.echapper).join(' · '));
     }
-    var infos = [];
+    const infos = [];
     if (S.temps[q.id]) infos.push(T('resultats.temps', { duree: O.duree(S.temps[q.id]) }));
     if (q.indices && q.indices.length)
       infos.push(T('resultats.indicesVus', { n: S.indices[q.id] || 0, total: q.indices.length }));
@@ -567,9 +570,9 @@
       infos.push(T('resultats.executions', { n: S.etats[q.id].executions }));
     if (infos.length) corps.appendChild(el('p', 'revue-infos', infos.join(' · ')));
     if (q.explication) corps.appendChild(html('div', 'quiz-explication', q.explication));
-    var conv = S.conversations[q.id];
+    const conv = S.conversations[q.id];
     if (conv && conv.messages.length) {
-      var c = el('details', 'revue-conversation');
+      const c = el('details', 'revue-conversation');
       c.appendChild(
         el(
           'summary',
@@ -583,8 +586,8 @@
       );
       conv.messages.forEach(function (m) {
         if (m.role === 'note') return;
-        var b = el('div', 'claude-message ' + (m.role === 'etudiant' ? 'etudiant' : 'claude'));
-        var cb = el('div', 'claude-corps');
+        const b = el('div', 'claude-message ' + (m.role === 'etudiant' ? 'etudiant' : 'claude'));
+        const cb = el('div', 'claude-corps');
         if (m.role === 'claude') cb.innerHTML = A.markdown(m.texte);
         else cb.textContent = m.texte;
         b.appendChild(cb);
@@ -592,9 +595,9 @@
       });
       corps.appendChild(c);
     }
-    var pied = el('div', 'revue-pied');
+    const pied = el('div', 'revue-pied');
     if (q.revoir) {
-      var a = el('a', 'quiz-revoir', T('question.revoirLien', { texte: q.revoir.texte }));
+      const a = el('a', 'quiz-revoir', T('question.revoirLien', { texte: q.revoir.texte }));
       a.href = q.revoir.lien;
       pied.appendChild(a);
     }

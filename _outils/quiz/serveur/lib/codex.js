@@ -1,3 +1,5 @@
+// Fichier généré depuis codex.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Appels à Codex CLI en mode non interactif (codex exec --json), avec le compte
    ChatGPT connecté par l'utilisateur (`codex login`) ou une clé d'API OpenAI
@@ -16,11 +18,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
-const { tr } = require('./langue');
+const childProcess = require('child_process');
+const { spawn } = childProcess;
+const langue = require('./langue');
+const { tr } = langue;
 const reglages = require('./reglages');
 const cli = require('./cli');
-const { dossierLocal } = require('./chemins');
+const chemins = require('./chemins');
+const { dossierLocal } = chemins;
 
 let cache = null;
 

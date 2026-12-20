@@ -1,3 +1,5 @@
+// Fichier généré depuis cli.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Outils communs aux assistants en ligne de commande autres que Claude Code :
    Codex CLI (compte ChatGPT ou clé d'API OpenAI) et Gemini CLI (compte Google ou
@@ -15,7 +17,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, spawnSync, execFile } = require('child_process');
+const childProcess = require('child_process');
+const { spawn, spawnSync, execFile } = childProcess;
 
 const WINDOWS = process.platform === 'win32';
 
@@ -113,8 +116,8 @@ function lire(lancement, args, options = {}) {
       (err, stdout, stderr) =>
         resolve({
           status: err ? (typeof err.code === 'number' ? err.code : 1) : 0,
-          stdout: stdout || '',
-          stderr: stderr || '',
+          stdout: String(stdout || ''),
+          stderr: String(stderr || ''),
         }),
     );
   });
@@ -213,12 +216,13 @@ function memoireSessions(fichier) {
 function schemaStrict(s) {
   if (!s || typeof s !== 'object') return s;
   if (Array.isArray(s)) return s.map(schemaStrict);
+  const objet = s;
   const r = {};
   for (const [k, v] of Object.entries(s)) r[k] = k === 'properties' ? null : schemaStrict(v);
-  if (s.properties) {
-    r.properties = {};
-    for (const [k, v] of Object.entries(s.properties)) r.properties[k] = schemaStrict(v);
-    r.required = Object.keys(s.properties);
+  if (objet.properties) {
+    const proprietes = (r.properties = {});
+    for (const [k, v] of Object.entries(objet.properties)) proprietes[k] = schemaStrict(v);
+    r.required = Object.keys(objet.properties);
     r.additionalProperties = false;
   }
   return r;

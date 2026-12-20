@@ -1,3 +1,5 @@
+// Fichier généré depuis quiz.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · type de question « atelier » pour l'outil de quiz
    --------------------------------------------------------------------------
@@ -9,10 +11,11 @@
    exécution et comparaison des résultats ; rédaction ou annotations :
    auto-évaluation, avec la solution affichée.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
 
@@ -34,12 +37,12 @@
   }
 
   function modeleSolution(q) {
-    var ed = A.editeurs[q.editeur];
+    const ed = A.editeurs[q.editeur];
     return q.solution != null ? ed.lire(N.lignesDe(q.solution), q.options || {}).modele : null;
   }
 
   function rendu(q, modele) {
-    var v = A.vues[q.editeur];
+    const v = A.vues[q.editeur];
     try {
       return N.cadreLisible(v.statique(modele, q.options || {})).outerHTML;
     } catch (e) {
@@ -53,7 +56,7 @@
 
     Q.types.atelier = {
       consigne: function (q) {
-        var ed = A.editeurs[q.editeur];
+        const ed = A.editeurs[q.editeur];
         if (!ed) return '';
         if (q.mode === 'annoter')
           return tr(
@@ -75,10 +78,10 @@
           'Build the answer on the drawing or in the text view, then submit: it is compared with the solution.',
         );
       },
-      rendre: function (q, zone, etat, ancienne) {
-        var div = el('div', 'atelier atelier-question');
+      rendre: function (q, zone, _etat, ancienne) {
+        const div = el('div', 'atelier atelier-question');
         zone.appendChild(div);
-        var sauve = ancienne
+        const sauve = ancienne
           ? {
               editeur: q.editeur,
               modele: ancienne.modele,
@@ -86,7 +89,7 @@
               reponse: ancienne.reponse,
             }
           : null;
-        var esp = new A.Espace(div, configQuestion(q), {
+        const esp = new A.Espace(div, configQuestion(q), {
           mode: 'quiz',
           etat: sauve,
           jeux: Q.donnees && Q.donnees.jeux,
@@ -101,8 +104,8 @@
         return {
           lire: function () {
             if (!esp.ed) return null;
-            var v = esp.lire();
-            var vide = esp.mode === 'annoter' ? !v.annotations.length && !v.reponse.trim() : esp.ed.estVide(v.modele);
+            const v = esp.lire();
+            const vide = esp.mode === 'annoter' ? !v.annotations.length && !v.reponse.trim() : esp.ed.estVide(v.modele);
             return vide ? null : v;
           },
           verrouiller: function () {
@@ -116,9 +119,9 @@
         };
       },
       evaluer: function (q, v) {
-        var ed = A.editeurs[q.editeur];
+        const ed = A.editeurs[q.editeur];
         if (v == null) return Promise.resolve({ score: 0, rapport: null });
-        var sol = modeleSolution(q);
+        const sol = modeleSolution(q);
         if (q.mode === 'annoter' || (ed.sansDessin && ed.nom !== 'sql') || (!sol && ed.nom !== 'sql')) {
           return Promise.resolve({
             score: null,
@@ -134,7 +137,7 @@
           });
         }
         if (ed.asynchrone) {
-          var C = Q.connexion;
+          const C = Q.connexion;
           if (!C.executable('sql'))
             return Promise.resolve({
               score: null,
@@ -146,8 +149,8 @@
                 ),
               },
             });
-          var jeu = q.options && q.options.jeu && Q.donnees && Q.donnees.jeux && Q.donnees.jeux[q.options.jeu];
-          var ev = ed.evaluation(
+          const jeu = q.options && q.options.jeu && Q.donnees && Q.donnees.jeux && Q.donnees.jeux[q.options.jeu];
+          const ev = ed.evaluation(
             v.modele,
             sol,
             Object.assign({}, q.options || {}, { tests: q.tests }),
@@ -158,7 +161,7 @@
               return C.executer(d);
             }),
           ).then(function (reps) {
-            var r = ev.interpreter(reps);
+            const r = ev.interpreter(reps);
             return {
               score: r.score,
               rapport: {
@@ -172,9 +175,9 @@
             };
           });
         }
-        var c = ed.comparer(v.modele, sol, q.options || {});
-        var seuil = q.seuil != null ? q.seuil : 1;
-        var score = c.score >= seuil ? 1 : c.score;
+        const c = ed.comparer(v.modele, sol, q.options || {});
+        const seuil = q.seuil != null ? q.seuil : 1;
+        const score = c.score >= seuil ? 1 : c.score;
         return Promise.resolve({
           score: Math.round(score * 100) / 100,
           rapport: { type: 'atelier', editeur: q.editeur, message: c.resume, ecarts: c.ecarts },
@@ -198,8 +201,8 @@
                 : '');
       },
       solution: function (q) {
-        var sol = modeleSolution(q),
-          h = '';
+        const sol = modeleSolution(q);
+        let h = '';
         if (q.attendu)
           h +=
             '<ol>' +
@@ -212,13 +215,13 @@
         if (sol && !(q.mode === 'annoter' && !q.solution)) h += rendu(q, sol);
         return h || tr('<em>Pas de solution de référence.</em>', '<em>No reference solution.</em>');
       },
-      resumeTexte: function (q, v) {
+      resumeTexte: function (_q, v) {
         return v == null ? null : v.texte;
       },
       details: function (q) {
-        var ed = A.editeurs[q.editeur];
+        const ed = A.editeurs[q.editeur];
         if (!ed) return '';
-        var t = "Question d'atelier « " + ed.libelle + ' ». ' + ed.description;
+        let t = "Question d'atelier « " + ed.libelle + ' ». ' + ed.description;
         if (q.options && Object.keys(q.options).length) t += '\nOptions : ' + JSON.stringify(q.options);
         if (q.depart) t += '\nPoint de départ :\n' + N.lignesDe(q.depart);
         if (q.mode === 'annoter' && q.attendu)
@@ -233,7 +236,7 @@
       },
       // Bloc « réponse modèle » quand la note est une auto-évaluation
       blocModele: function (q) {
-        var d = el('div', 'atelier-quiz-modele');
+        const d = el('div', 'atelier-quiz-modele');
         d.innerHTML = Q.types.atelier.solution(q);
         return d;
       },
@@ -242,13 +245,13 @@
     // Rapport de correction affiché dans le retour et dans la revue
     Q.rapports = Q.rapports || {};
     Q.rapports.atelier = function (r) {
-      var b = el('div', 'atelier-rapport');
+      const b = el('div', 'atelier-rapport');
       if (r.message) b.appendChild(el('p', 'code-rapport-message', r.message));
       if (r.ecarts && r.ecarts.length) {
-        var ul = el('ul', 'atelier-messages');
+        const ul = el('ul', 'atelier-messages');
         r.ecarts.forEach(function (e) {
-          var li = el('li', 'atelier-message ' + e.nature);
-          var s = el('span', 'atelier-message-corps');
+          const li = el('li', 'atelier-message ' + e.nature);
+          const s = el('span', 'atelier-message-corps');
           s.appendChild(
             el(
               'span',
@@ -266,7 +269,7 @@
         b.appendChild(ul);
       }
       if (r.obtenu && r.attendu && Q.code && Q.code.tableSql) {
-        var cols = el('div', 'colonnes');
+        const cols = el('div', 'colonnes');
         cols.appendChild(Q.code.tableSql(r.obtenu, tr('Résultat obtenu', 'Result obtained')));
         cols.appendChild(Q.code.tableSql(r.attendu, tr('Résultat attendu', 'Expected result')));
         b.appendChild(cols);

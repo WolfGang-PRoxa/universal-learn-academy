@@ -1,3 +1,5 @@
+// Fichier généré depuis cours.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Charte des cours — comportements communs (aucune dépendance obligatoire)
    --------------------------------------------------------------------------
@@ -22,13 +24,14 @@
    - calcule la durée de lecture ([data-duree-lecture]) ;
    - déplie tous les <details> avant impression.
    ========================================================================== */
+
 (function () {
   'use strict';
 
-  var racine = document.documentElement;
-  var CLE_THEME = 'charte-theme';
-  var CLE_SOMMAIRE = 'charte-sommaire-replie';
-  var CLE_VOLET = 'charte-volet-replie';
+  const racine = document.documentElement;
+  const CLE_THEME = 'charte-theme';
+  const CLE_SOMMAIRE = 'charte-sommaire-replie';
+  const CLE_VOLET = 'charte-volet-replie';
   // Barre de défilement du système masquée dès le premier rendu (installerAscenseur)
   racine.classList.add('avec-ascenseur');
 
@@ -67,21 +70,18 @@
   // toutes les fenêtres (prefers-color-scheme suit). Le bouton de la barre le change par un
   // message que l'hôte lit dans la console ; l'hôte appelle ensuite window.ulaTheme() dans
   // chaque page, qui retire alors son thème forcé. Sans l'hôte, le choix reste mémorisé ici.
-  var themeDeLHote = /\bStudiesApp\//.test(navigator.userAgent);
-  var themeMemorise = themeDeLHote ? null : lireTheme();
+  const themeDeLHote = /\bStudiesApp\//.test(navigator.userAgent);
+  const themeMemorise = themeDeLHote ? null : lireTheme();
   if (themeMemorise === 'clair' || themeMemorise === 'sombre') racine.dataset.theme = themeMemorise;
-  var relibellerTheme = null;
+  let relibellerTheme = null;
   window.ulaTheme = function () {
     delete racine.dataset.theme;
     if (relibellerTheme) relibellerTheme();
   };
-
-  /* Outils ----------------------------------------------------------------- */
-
   function creer(balise, classe, texte) {
-    var el = document.createElement(balise);
+    const el = document.createElement(balise);
     if (classe) el.className = classe;
-    if (texte != null) el.textContent = texte;
+    if (texte != null) el.textContent = String(texte);
     return el;
   }
 
@@ -100,7 +100,7 @@
 
   // Texte d'un titre sans ses ornements (ancre, référence à la diapo, badge)
   function texteTitre(titre) {
-    var copie = titre.cloneNode(true);
+    const copie = titre.cloneNode(true);
     copie.querySelectorAll('.ancre, .ref, .badge').forEach(function (n) {
       n.remove();
     });
@@ -122,8 +122,8 @@
   // (« ULA-langue/en ») et appelle window.ulaLangue(code) quand elle change ; sans
   // elle (navigateur, lancer-app.bat), la barre reste en français. Seule la barre
   // est traduite : le contenu des cours reste dans sa langue.
-  var langue = (navigator.userAgent.match(/\bULA-langue\/(\w+)/) || [])[1] || 'fr';
-  var TEXTES_BARRE = {
+  let langue = (navigator.userAgent.match(/\bULA-langue\/(\w+)/) || [])[1] || 'fr';
+  const TEXTES_BARRE = {
     fr: {
       themeClair: 'Passer en thème clair',
       themeSombre: 'Passer en thème sombre',
@@ -230,7 +230,7 @@
     return (TEXTES_BARRE[langue] || TEXTES_BARRE.fr)[cle] || TEXTES_BARRE.fr[cle];
   }
   // Libellés à refaire quand la langue change
-  var relibeller = [];
+  const relibeller = [];
   window.ulaLangue = function (code) {
     if (!code || code === langue) return;
     langue = code;
@@ -255,18 +255,18 @@
       .insertBefore(creer('div', 'progression'), document.body.firstChild)
       .setAttribute('aria-hidden', 'true');
 
-    var barre = document.querySelector('.barre');
+    const barre = document.querySelector('.barre');
     if (!barre) return;
 
-    var bouton = creer('button', 'bouton-icone bouton-theme');
+    const bouton = creer('button', 'bouton-icone bouton-theme');
     bouton.type = 'button';
     function libelle() {
-      var texte = themeEffectif() === 'sombre' ? tb('themeClair') : tb('themeSombre');
+      const texte = themeEffectif() === 'sombre' ? tb('themeClair') : tb('themeSombre');
       bouton.setAttribute('aria-label', texte);
       bouton.title = texte;
     }
     bouton.addEventListener('click', function () {
-      var suivant = themeEffectif() === 'sombre' ? 'clair' : 'sombre';
+      const suivant = themeEffectif() === 'sombre' ? 'clair' : 'sombre';
       function appliquer() {
         racine.dataset.theme = suivant;
         if (themeDeLHote) console.info('__ula_theme__:' + (suivant === 'sombre' ? 'dark' : 'light'));
@@ -293,10 +293,10 @@
   // « Offrir un café » (Buy Me a Coffee), dans l'application de bureau seulement
   // (installée ou lancer-app.bat) ; le lien s'ouvre dans le navigateur du système
   // (_outils/app/fenetres.js). Tasse animée : vapeur qui monte, reflet périodique.
-  var LIEN_SOUTIEN = 'https://buymeacoffee.com/wolfgang_proxa';
+  const LIEN_SOUTIEN = 'https://buymeacoffee.com/wolfgang_proxa';
   function installerSoutien(barre) {
     if (!/\bElectron\//.test(navigator.userAgent)) return;
-    var a = creer('a', 'bouton-soutien');
+    const a = creer('a', 'bouton-soutien');
     a.href = LIEN_SOUTIEN;
     a.target = '_blank';
     a.rel = 'noopener';
@@ -326,7 +326,7 @@
   // Ni dans un navigateur, ni avec lancer-app.bat, qui n'ont pas ces paramètres.
   function installerParametres(barre) {
     if (!/\bStudiesApp\//.test(navigator.userAgent)) return;
-    var a = creer('a', 'bouton-icone bouton-parametres');
+    const a = creer('a', 'bouton-icone bouton-parametres');
     a.href = '/_app/parametres';
     function libelle() {
       a.title = tb('parametresTitre');
@@ -341,7 +341,7 @@
   // ouverts par l'hôte quand une page va vers /_app/aide (_outils/app/fenetres.js)
   function installerAide(barre) {
     if (!/\bStudiesApp\//.test(navigator.userAgent) || !/\bULA-langue\//.test(navigator.userAgent)) return;
-    var a = creer('a', 'bouton-icone bouton-aide');
+    const a = creer('a', 'bouton-icone bouton-aide');
     a.href = '/_app/aide';
     function libelle() {
       a.title = tb('aideTitre');
@@ -358,34 +358,34 @@
   // Clic : synchroniser maintenant (/_app/synchro, _outils/app/fenetres.js), ou la
   // carte Synchronisation des paramètres quand un problème attend. Sans l'hôte
   // (navigateur, lancer-app.bat), personne n'appelle ulaSynchro : pas de bouton.
-  var synchroBouton = null,
+  let synchroBouton = null,
     synchroEtat = null;
   window.ulaSynchro = function (etat) {
     synchroEtat = etat || null;
     afficherSynchro();
   };
   function heureCourte(iso) {
-    var d = iso ? new Date(iso) : null;
-    if (!d || isNaN(d)) return '';
-    var p = function (n) {
+    const d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    const p = function (n) {
       return (n < 10 ? '0' : '') + n;
     };
-    var jour =
+    const jour =
       d.toDateString() === new Date().toDateString()
         ? ''
         : tb('synchroLe') + p(d.getDate()) + '/' + p(d.getMonth() + 1);
     return p(d.getHours()) + ':' + p(d.getMinutes()) + jour;
   }
   function afficherSynchro() {
-    var barre = document.querySelector('.barre');
+    const barre = document.querySelector('.barre');
     if (!barre || !synchroEtat) return;
     if (!synchroBouton) {
       synchroBouton = creer('a', 'bouton-icone bouton-synchro');
       barre.insertBefore(synchroBouton, barre.querySelector('.bouton-parametres'));
     }
-    var e = synchroEtat,
-      quand = heureCourte(e.a),
-      probleme = false,
+    const e = synchroEtat,
+      quand = heureCourte(e.a);
+    let probleme = false,
       texte;
     switch (e.etat) {
       case 'en-cours':
@@ -417,7 +417,7 @@
   function installerHistorique(barre) {
     if (!/\bElectron\//.test(navigator.userAgent)) return;
     function bouton(classe, cle, sens) {
-      var b = creer('button', 'bouton-icone ' + classe);
+      const b = creer('button', 'bouton-icone ' + classe);
       b.type = 'button';
       function libelle() {
         b.title = tb(cle);
@@ -430,8 +430,8 @@
       });
       return b;
     }
-    var precedent = bouton('bouton-precedent', 'precedent', -1);
-    var suivant = bouton('bouton-suivant', 'suivant', 1);
+    const precedent = bouton('bouton-precedent', 'precedent', -1);
+    const suivant = bouton('bouton-suivant', 'suivant', 1);
     function actualiser() {
       precedent.disabled = !navigation.canGoBack;
       suivant.disabled = !navigation.canGoForward;
@@ -445,17 +445,17 @@
   // Bascule du thème : la nouvelle page s'étend en cercle depuis le bouton
   // (View Transitions), sauf si le système demande de réduire les animations.
   function basculer(bouton, appliquer) {
-    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || calme) {
       appliquer();
       return;
     }
-    var r = bouton.getBoundingClientRect();
-    var x = r.left + r.width / 2,
+    const r = bouton.getBoundingClientRect();
+    const x = r.left + r.width / 2,
       y = r.top + r.height / 2;
-    var rayon = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const rayon = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     racine.classList.add('bascule-theme');
-    var transition = document.startViewTransition(appliquer);
+    const transition = document.startViewTransition(appliquer);
     transition.ready.then(
       function () {
         racine.animate(
@@ -477,9 +477,9 @@
   // d'Ariane (« studies »). Absente de l'accueil général lui-même, dont le fil
   // commence par la page courante.
   function installerAccueil(barre) {
-    var premier = barre.querySelector('.fil > :not(.pastille)');
+    const premier = barre.querySelector('.fil > :not(.pastille)');
     if (!premier || premier.tagName !== 'A') return;
-    var a = creer('a', 'bouton-icone bouton-accueil');
+    const a = creer('a', 'bouton-icone bouton-accueil');
     a.href = premier.getAttribute('href');
     function libelle() {
       a.title = tb('accueilTitre');
@@ -493,24 +493,24 @@
   // Quiz liés à la page : <link rel="quiz" href="…" title="…"> dans l'en-tête.
   // Un lien « Quiz » dans la barre, ou un menu s'il y en a plusieurs.
   function installerQuiz(barre) {
-    var liens = document.querySelectorAll('link[rel="quiz"]');
+    const liens = document.querySelectorAll('link[rel="quiz"]');
     if (!liens.length) return;
     function lien(l, classe, texte) {
-      var a = creer('a', classe, texte);
+      const a = creer('a', classe, texte);
       a.href = l.getAttribute('href');
       return a;
     }
     if (liens.length === 1) {
-      var a = lien(liens[0], 'bouton-quiz', 'Quiz');
+      const a = lien(liens[0], 'bouton-quiz', 'Quiz');
       a.title = liens[0].title || tb('quizTitre');
       barre.appendChild(a);
       return;
     }
-    var menu = creer('details', 'menu-quiz');
+    const menu = creer('details', 'menu-quiz');
     menu.appendChild(creer('summary', 'bouton-quiz', 'Quiz (' + liens.length + ')'));
-    var liste = creer('ul');
+    const liste = creer('ul');
     liens.forEach(function (l) {
-      var li = creer('li');
+      const li = creer('li');
       li.appendChild(lien(l, null, l.title || l.getAttribute('href').split('/').pop()));
       liste.appendChild(li);
     });
@@ -524,21 +524,21 @@
   /* Titres et sommaire ----------------------------------------------------- */
 
   function preparerTitres(contenu) {
-    var numeroter = !contenu.classList.contains('sans-numeros');
-    var pris = {};
-    var n2 = 0,
+    const numeroter = !contenu.classList.contains('sans-numeros');
+    const pris = {};
+    let n2 = 0,
       n3 = 0,
       parentNumerote = false;
-    var titres = Array.prototype.slice.call(contenu.querySelectorAll('h2, h3')).filter(function (h) {
+    const titres = Array.prototype.slice.call(contenu.querySelectorAll('h2, h3')).filter(function (h) {
       return !h.closest('.entete');
     });
 
     return titres.map(function (h) {
-      var texte = texteTitre(h);
+      const texte = texteTitre(h);
 
       if (!h.id) {
-        var base = slug(texte),
-          id = base,
+        const base = slug(texte);
+        let id = base,
           i = 2;
         while (pris[id] || document.getElementById(id)) id = base + '-' + i++;
         h.id = id;
@@ -546,8 +546,8 @@
       pris[h.id] = true;
 
       // Même logique que les compteurs CSS (section 4 de cours.css)
-      var num = '';
-      var numerote = numeroter && !h.classList.contains('sans-numero');
+      let num = '';
+      const numerote = numeroter && !h.classList.contains('sans-numero');
       if (h.tagName === 'H2') {
         parentNumerote = numerote;
         if (numerote) {
@@ -560,9 +560,9 @@
         if (parentNumerote) num = n2 + '.' + n3;
       }
 
-      var ancre = creer('a', 'ancre', '#');
+      const ancre = creer('a', 'ancre', '#');
       ancre.href = '#' + h.id;
-      var libelleAncre = function () {
+      const libelleAncre = function () {
         ancre.setAttribute('aria-label', tb('lienVers').replace('{texte}', texte));
       };
       libelleAncre();
@@ -574,27 +574,27 @@
   }
 
   function construireSommaire(contenu, titres) {
-    var nbSections = titres.filter(function (t) {
+    const nbSections = titres.filter(function (t) {
       return t.niveau === 2;
     }).length;
     if (nbSections < 2 || contenu.classList.contains('sans-sommaire')) return;
 
-    var nav = creer('nav', 'sommaire');
+    const nav = creer('nav', 'sommaire');
     nav.id = 'sommaire';
-    var titreSommaire = nav.appendChild(creer('p', 'sommaire-titre'));
-    var libelleSommaire = function () {
+    const titreSommaire = nav.appendChild(creer('p', 'sommaire-titre'));
+    const libelleSommaire = function () {
       nav.setAttribute('aria-label', tb('sommaire'));
       titreSommaire.textContent = tb('sommaire');
     };
     libelleSommaire();
     relibeller.push(libelleSommaire);
 
-    var liste = creer('ol'),
-      sousListe = null,
-      dernier = null,
+    const liste = creer('ol'),
       liens = [];
+    let sousListe = null,
+      dernier = null;
     titres.forEach(function (t) {
-      var li = creer('li'),
+      const li = creer('li'),
         a = creer('a');
       a.href = '#' + t.el.id;
       if (t.num) a.appendChild(creer('span', 'num', t.num));
@@ -616,16 +616,16 @@
     });
     nav.appendChild(liste);
 
-    var page = contenu.closest('.page') || contenu.parentNode;
+    const page = contenu.closest('.page') || contenu.parentNode;
     page.insertBefore(nav, page.firstChild);
     page.classList.add('avec-sommaire');
 
     // Grand écran : colonne repliable, état mémorisé. Petit écran : tiroir.
-    var voile = creer('div', 'voile');
+    const voile = creer('div', 'voile');
     document.body.appendChild(voile);
-    var barre = document.querySelector('.barre');
-    var bouton = null;
-    var etroit = window.matchMedia ? matchMedia('(max-width: 64rem)') : { matches: false };
+    const barre = document.querySelector('.barre');
+    let bouton = null;
+    const etroit = window.matchMedia ? matchMedia('(max-width: 64rem)') : { matches: false };
     function visible() {
       return etroit.matches
         ? document.body.classList.contains('sommaire-ouvert')
@@ -633,8 +633,8 @@
     }
     function majBouton() {
       if (!bouton) return;
-      var v = visible();
-      var libelle = tb(v ? 'masquerSommaire' : 'afficherSommaire');
+      const v = visible();
+      const libelle = tb(v ? 'masquerSommaire' : 'afficherSommaire');
       bouton.setAttribute('aria-label', libelle);
       bouton.title = libelle;
       bouton.setAttribute('aria-expanded', String(v));
@@ -691,17 +691,17 @@
   // pages. Les règles de mise en page (classe « volet-replie ») sont dans la feuille de
   // chaque page. Sur petit écran, le volet passe au-dessus du contenu et le bouton se cache.
   function voletLateral() {
-    var barre = document.querySelector('.barre');
+    const barre = document.querySelector('.barre');
     if (!barre || document.querySelector('.bouton-sommaire')) return;
-    var volet = document.querySelector('.page > .quiz > .entete, .page > .volet-lateral');
+    const volet = document.querySelector('.page > .quiz > .entete, .page > .volet-lateral');
     if (!volet) return;
     if (!volet.id) volet.id = 'volet-lateral';
-    var bouton = creer('button', 'bouton-icone bouton-sommaire bouton-volet');
+    const bouton = creer('button', 'bouton-icone bouton-sommaire bouton-volet');
     bouton.type = 'button';
     bouton.setAttribute('aria-controls', volet.id);
     function maj() {
-      var v = !racine.classList.contains('volet-replie');
-      var libelle = tb(v ? 'masquerVolet' : 'afficherVolet');
+      const v = !racine.classList.contains('volet-replie');
+      const libelle = tb(v ? 'masquerVolet' : 'afficherVolet');
       bouton.setAttribute('aria-label', libelle);
       bouton.title = libelle;
       bouton.setAttribute('aria-expanded', String(v));
@@ -710,7 +710,7 @@
     relibeller.push(maj);
     bouton.addEventListener('click', function () {
       racine.classList.add('volets-animes'); // animation au clic seulement (cours.css, section 12)
-      var replie = racine.classList.toggle('volet-replie');
+      const replie = racine.classList.toggle('volet-replie');
       try {
         if (replie) localStorage.setItem(CLE_VOLET, '1');
         else localStorage.removeItem(CLE_VOLET);
@@ -726,20 +726,20 @@
   /* Suivi du défilement : progression + section courante ------------------ */
 
   function suivreDefilement(sommaire) {
-    var progression = document.querySelector('.progression');
-    var actif = null,
+    const progression = document.querySelector('.progression');
+    let actif = null,
       enAttente = false;
 
     function maj() {
       enAttente = false;
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - doc.clientHeight;
-      if (progression) progression.style.setProperty('--p', max > 0 ? Math.min(1, doc.scrollTop / max) : 0);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      if (progression) progression.style.setProperty('--p', String(max > 0 ? Math.min(1, doc.scrollTop / max) : 0));
 
       if (!sommaire) return;
-      var seuil = (parseFloat(getComputedStyle(doc).scrollPaddingTop) || 60) + 24;
-      var courant = sommaire.liens[0];
-      for (var i = 0; i < sommaire.liens.length; i++) {
+      const seuil = (parseFloat(getComputedStyle(doc).scrollPaddingTop) || 60) + 24;
+      let courant = sommaire.liens[0];
+      for (let i = 0; i < sommaire.liens.length; i++) {
         if (sommaire.liens[i].titre.getBoundingClientRect().top <= seuil) courant = sommaire.liens[i];
         else break;
       }
@@ -753,7 +753,7 @@
       actif.lien.setAttribute('aria-current', 'location');
 
       // Garder le lien actif visible si le sommaire défile
-      var nav = sommaire.nav,
+      const nav = sommaire.nav,
         a = actif.lien;
       if (nav.scrollHeight > nav.clientHeight) {
         if (a.offsetTop < nav.scrollTop || a.offsetTop + a.offsetHeight > nav.scrollTop + nav.clientHeight) {
@@ -774,7 +774,7 @@
 
   /* Code ------------------------------------------------------------------- */
 
-  var NOMS_LANGAGES = {
+  const NOMS_LANGAGES = {
     c: 'C',
     cpp: 'C++',
     h: 'C',
@@ -828,7 +828,7 @@
   };
   // Nom affiché d'un langage : traduit pour les entrées [clé, nom] ci-dessus
   function nomDuLangage(langue) {
-    var n = NOMS_LANGAGES[langue];
+    const n = NOMS_LANGAGES[langue];
     if (!n) return langue;
     return typeof n === 'string' ? n : tb(n[0]).replace('{nom}', n[1] || '');
   }
@@ -843,14 +843,14 @@
       }, 1600);
     }
     function secours() {
-      var zone = creer('textarea');
+      const zone = creer('textarea');
       zone.value = texte;
       zone.setAttribute('readonly', '');
       zone.style.position = 'fixed';
       zone.style.opacity = '0';
       document.body.appendChild(zone);
       zone.select();
-      var ok;
+      let ok;
       try {
         ok = document.execCommand('copy');
       } catch (e) {
@@ -867,49 +867,49 @@
   }
 
   function preparerCode(contenu) {
-    var hljs = window.hljs;
+    const hljs = window.hljs;
     if (hljs) hljs.configure({ ignoreUnescapedHTML: true });
 
     contenu.querySelectorAll('pre').forEach(function (pre) {
       // Déjà habillé, ou texte brut (sorties d'exécution, éditeur de code des quiz)
       if (pre.closest('figure.code, .editeur') || pre.classList.contains('brut')) return;
 
-      var code = pre.querySelector('code');
+      let code = pre.querySelector('code');
       if (!code) {
         code = creer('code');
         while (pre.firstChild) code.appendChild(pre.firstChild);
         pre.appendChild(code);
       }
 
-      var terminal = pre.classList.contains('terminal');
-      var trouve = /(?:^|\s)lang(?:uage)?-([\w+#-]+)/.exec(code.className + ' ' + pre.className);
-      var langue = trouve ? trouve[1].toLowerCase() : terminal ? 'shell' : 'plaintext';
+      const terminal = pre.classList.contains('terminal');
+      const trouve = /(?:^|\s)lang(?:uage)?-([\w+#-]+)/.exec(code.className + ' ' + pre.className);
+      const langue = trouve ? trouve[1].toLowerCase() : terminal ? 'shell' : 'plaintext';
       if (!trouve) code.classList.add('language-' + langue);
 
       if (code.children.length && langue !== 'pseudo') {
         console.warn('[charte] Balises HTML dans un bloc de code (' + langue + ') : penser à échapper < > & —', pre);
       }
 
-      var figure = creer('figure', 'code' + (terminal ? ' terminal' : ''));
-      var legende = creer('figcaption');
-      var titre = creer('span', 'code-titre');
-      var nomLangage = terminal ? 'Terminal' : nomDuLangage(langue);
-      var fichier = pre.dataset.fichier;
+      const figure = creer('figure', 'code' + (terminal ? ' terminal' : ''));
+      const legende = creer('figcaption');
+      const titre = creer('span', 'code-titre');
+      const nomLangage = terminal ? 'Terminal' : nomDuLangage(langue);
+      const fichier = pre.dataset.fichier;
       if (fichier) titre.appendChild(creer('span', 'code-fichier', fichier));
       if (!fichier || fichier.toLowerCase() !== nomLangage.toLowerCase()) {
         titre.appendChild(creer('span', 'code-langue', nomLangage));
       }
 
-      var bouton = creer('button', 'bouton-copier', tb('copier'));
+      const bouton = creer('button', 'bouton-copier', tb('copier'));
       relibeller.push(function () {
         if (!bouton.classList.contains('ok')) bouton.textContent = tb('copier');
       });
       bouton.type = 'button';
       bouton.addEventListener('click', function () {
-        var texte = code.textContent.replace(/\n$/, '');
+        let texte = code.textContent.replace(/\n$/, '');
         if (terminal) {
           // Dans un terminal, on ne copie que les commandes (lignes « $ … »)
-          var commandes = texte
+          const commandes = texte
             .split('\n')
             .filter(function (l) {
               return /^\s*[$#] /.test(l);
@@ -939,7 +939,7 @@
   function preparerTableaux(contenu) {
     contenu.querySelectorAll('table').forEach(function (table) {
       if (table.closest('.tableau')) return;
-      var boite = creer('div', 'tableau');
+      const boite = creer('div', 'tableau');
       table.parentNode.insertBefore(boite, table);
       boite.appendChild(table);
     });
@@ -978,14 +978,14 @@
   /* Durée de lecture, impression ------------------------------------------ */
 
   function dureeLecture(contenu) {
-    var cible = document.querySelector('[data-duree-lecture]');
+    const cible = document.querySelector('[data-duree-lecture]');
     if (!cible) return;
-    var mots = (contenu.innerText || contenu.textContent).split(/\s+/).filter(Boolean).length;
+    const mots = (contenu.innerText || contenu.textContent).split(/\s+/).filter(Boolean).length;
     cible.textContent = '≈ ' + Math.max(1, Math.round(mots / 180)) + ' min';
   }
 
   function preparerImpression(contenu) {
-    var ouverts = [];
+    let ouverts = [];
     window.addEventListener('beforeprint', function () {
       ouverts = [];
       contenu.querySelectorAll('details:not([open])').forEach(function (d) {
@@ -1009,12 +1009,12 @@
      pour avaler un clic ordinaire, bloquerMenu() : true pour refuser le menu
      contextuel hors appui }. Aussi pour les autres scripts : window.ulaAppuiLong. */
   function appuiLong(cible, options) {
-    var o = options || {};
-    var duree = o.duree || 450;
-    var marge = o.marge || 8;
-    var minuterie = null;
-    var origine = null;
-    var declenche = false;
+    const o = options || {};
+    const duree = o.duree || 450;
+    const marge = o.marge || 8;
+    let minuterie = null;
+    let origine = null;
+    let declenche = false;
     function annuler() {
       if (minuterie) clearTimeout(minuterie);
       minuterie = null;
@@ -1057,8 +1057,8 @@
   window.ulaAppuiLong = appuiLong;
 
   /* Annonce brève (copie du lien, astuce) : bulle en bas de la fenêtre ---------- */
-  var annonce = null;
-  var minuterieAnnonce = null;
+  let annonce = null;
+  let minuterieAnnonce;
   function annoncer(texte) {
     if (!annonce) {
       annonce = creer('div', 'ula-annonce');
@@ -1079,11 +1079,11 @@
      long déplie un menu (favori, partage, issue). Le lien s'ouvre dans le navigateur
      du système (_outils/app/fenetres.js, target _blank). Dans un navigateur, un
      nouvel onglet. */
-  var DEPOT = 'https://github.com/WolfGang-PRoxa/universal-learn-academy';
-  var SVG = 'http://www.w3.org/2000/svg';
+  const DEPOT = 'https://github.com/WolfGang-PRoxa/universal-learn-academy';
+  const SVG = 'http://www.w3.org/2000/svg';
 
   function svgIcone(traces) {
-    var s = document.createElementNS(SVG, 'svg');
+    const s = document.createElementNS(SVG, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('fill', 'none');
     s.setAttribute('stroke', 'currentColor');
@@ -1092,7 +1092,7 @@
     s.setAttribute('stroke-linejoin', 'round');
     s.setAttribute('aria-hidden', 'true');
     traces.forEach(function (t) {
-      var e = document.createElementNS(SVG, t[0]);
+      const e = document.createElementNS(SVG, t[0]);
       Object.keys(t[1]).forEach(function (k) {
         e.setAttribute(k, t[1][k]);
       });
@@ -1104,7 +1104,7 @@
   // Le logo d'un seul tracé, coupé aux sommets qu'il traversait déjà : la queue (de
   // 9,19 à 2,16), les pattes et les épaules (immobiles), la tête d'une épaule à
   // l'autre, seule à tourner, autour de la nuque. Rendu au repos inchangé.
-  var CHAT = [
+  const CHAT = [
     ['path', { class: 'gh-queue', d: 'M9 19c-5 1.5-5-2.5-7-3' }],
     ['path', { class: 'gh-pattes', d: 'M16 22v-3.87a3.37 3.37 0 0 0-.94-2.61M9.94 15.55A3.37 3.37 0 0 0 9 18.13V22' }],
     [
@@ -1117,8 +1117,8 @@
   ];
 
   function installerGithub(barre) {
-    var ancre = creer('span', 'gh-ancre');
-    var a = creer('a', 'bouton-icone bouton-github');
+    const ancre = creer('span', 'gh-ancre');
+    const a = creer('a', 'bouton-icone bouton-github');
     a.href = DEPOT;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -1127,11 +1127,11 @@
     a.setAttribute('aria-expanded', 'false');
     a.appendChild(svgIcone(CHAT));
 
-    var menu = creer('div', 'ula-pop gh-menu');
+    const menu = creer('div', 'ula-pop gh-menu');
     menu.setAttribute('role', 'menu');
     menu.hidden = true;
     function entree(balise, icone) {
-      var e = creer(balise, 'gh-menu-entree');
+      const e = creer(balise, 'gh-menu-entree');
       e.setAttribute('role', 'menuitem');
       if (balise === 'a') {
         e.target = '_blank';
@@ -1142,14 +1142,14 @@
       menu.appendChild(e);
       return e;
     }
-    var favori = entree('a', [
+    const favori = entree('a', [
       [
         'polygon',
         { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' },
       ],
     ]);
     favori.href = DEPOT;
-    var partager = entree('button', [
+    const partager = entree('button', [
       ['circle', { cx: '18', cy: '5', r: '3' }],
       ['circle', { cx: '6', cy: '12', r: '3' }],
       ['circle', { cx: '18', cy: '19', r: '3' }],
@@ -1157,12 +1157,12 @@
       ['line', { x1: '15.41', y1: '6.51', x2: '8.59', y2: '10.49' }],
     ]);
     // Le cercle et son point : l'icône d'une issue ouverte, chez GitHub même
-    var issue = entree('a', [
+    const issue = entree('a', [
       ['circle', { cx: '12', cy: '12', r: '9' }],
       ['circle', { cx: '12', cy: '12', r: '2.2', fill: 'currentColor', stroke: 'none' }],
     ]);
     issue.href = DEPOT + '/issues/new';
-    var entrees = [favori, partager, issue];
+    const entrees = [favori, partager, issue];
 
     function libelle() {
       a.title = tb('githubTitre');
@@ -1180,7 +1180,7 @@
       menu.classList.remove('se-ferme');
       menu.hidden = false;
       a.setAttribute('aria-expanded', 'true');
-      var bulle = document.getElementById('ula-infobulle');
+      const bulle = document.getElementById('ula-infobulle');
       if (bulle) bulle.classList.remove('visible');
       try {
         entrees[0].focus({ preventScroll: true });
@@ -1191,7 +1191,7 @@
     function fermer() {
       if (menu.hidden || menu.classList.contains('se-ferme')) return;
       menu.classList.add('se-ferme');
-      var fait = function () {
+      const fait = function () {
         menu.removeEventListener('animationend', fait);
         menu.classList.remove('se-ferme');
         menu.hidden = true;
@@ -1215,7 +1215,7 @@
     });
 
     function copier(url) {
-      var fini = function (ok) {
+      const fini = function (ok) {
         annoncer(ok ? tb('ghCopie') : tb('ghCopieEchec').replace('{url}', url));
       };
       if (navigator.clipboard && navigator.clipboard.writeText)
@@ -1236,7 +1236,7 @@
     partager.addEventListener('click', function () {
       fermer();
       if (typeof navigator.share === 'function') {
-        var p = navigator.share({ title: 'Universal Learn Academy', url: DEPOT });
+        const p = navigator.share({ title: 'Universal Learn Academy', url: DEPOT });
         if (p && typeof p.catch === 'function')
           p.catch(function (err) {
             if (err && err.name === 'AbortError') return;
@@ -1261,9 +1261,9 @@
       }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        var de = entrees.indexOf(document.activeElement);
-        var pas = e.key === 'ArrowDown' ? 1 : -1;
-        var vers = de === -1 ? (pas === 1 ? 0 : entrees.length - 1) : (de + pas + entrees.length) % entrees.length;
+        const de = entrees.indexOf(document.activeElement);
+        const pas = e.key === 'ArrowDown' ? 1 : -1;
+        const vers = de === -1 ? (pas === 1 ? 0 : entrees.length - 1) : (de + pas + entrees.length) % entrees.length;
         entrees[vers].focus();
       }
     });
@@ -1280,47 +1280,47 @@
   // pleine au bout, puis le tracé est refermé en Catmull-Rom. La tête attend un
   // moment, s'incline (léger dépassement), tient, puis revient.
   function animerChat(bouton) {
-    var queue = bouton.querySelector('.gh-queue');
-    var tete = bouton.querySelector('.gh-tete');
+    const queue = bouton.querySelector('.gh-queue');
+    const tete = bouton.querySelector('.gh-tete');
     if (!queue || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var REPOS = 'M9 19c-5 1.5-5-2.5-7-3';
-    var P = [
+    const REPOS = 'M9 19c-5 1.5-5-2.5-7-3';
+    const P = [
       { x: 9, y: 19 },
       { x: 4, y: 20.5 },
       { x: 4, y: 16.5 },
       { x: 2, y: 16 },
     ];
-    var AMPLITUDE = 1.6;
-    var ONDES = 0.85;
-    var PERIODE = 3.0;
-    var POINTS = 14;
+    const AMPLITUDE = 1.6;
+    const ONDES = 0.85;
+    const PERIODE = 3.0;
+    const POINTS = 14;
     function bezier(u) {
-      var v = 1 - u;
-      var a = v * v * v;
-      var b = 3 * v * v * u;
-      var c = 3 * v * u * u;
-      var d = u * u * u;
+      const v = 1 - u;
+      const a = v * v * v;
+      const b = 3 * v * v * u;
+      const c = 3 * v * u * u;
+      const d = u * u * u;
       return {
         x: a * P[0].x + b * P[1].x + c * P[2].x + d * P[3].x,
         y: a * P[0].y + b * P[1].y + c * P[2].y + d * P[3].y,
       };
     }
-    var repos = (function () {
-      var N = 240;
-      var dense = [];
-      var cumul = [0];
-      for (var i = 0; i <= N; i++) {
+    const repos = (function () {
+      const N = 240;
+      const dense = [];
+      const cumul = [0];
+      for (let i = 0; i <= N; i++) {
         dense.push(bezier(i / N));
         if (i > 0) cumul.push(cumul[i - 1] + Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y));
       }
-      var total = cumul[N] || 1;
-      var sortie = [];
-      var j = 0;
-      for (var k = 0; k < POINTS; k++) {
-        var s = k / (POINTS - 1);
-        var cible = s * total;
+      const total = cumul[N] || 1;
+      const sortie = [];
+      let j = 0;
+      for (let k = 0; k < POINTS; k++) {
+        const s = k / (POINTS - 1);
+        const cible = s * total;
         while (j < N - 1 && cumul[j + 1] < cible) j++;
-        var f = Math.min(1, (cible - cumul[j]) / (cumul[j + 1] - cumul[j] || 1));
+        const f = Math.min(1, (cible - cumul[j]) / (cumul[j + 1] - cumul[j] || 1));
         sortie.push({
           x: dense[j].x + (dense[j + 1].x - dense[j].x) * f,
           y: dense[j].y + (dense[j + 1].y - dense[j].y) * f,
@@ -1329,28 +1329,28 @@
           ny: 0,
         });
       }
-      for (var m = 0; m < sortie.length; m++) {
-        var avant = sortie[Math.max(0, m - 1)];
-        var apres = sortie[Math.min(sortie.length - 1, m + 1)];
-        var tx = apres.x - avant.x;
-        var ty = apres.y - avant.y;
-        var l = Math.hypot(tx, ty) || 1;
+      for (let m = 0; m < sortie.length; m++) {
+        const avant = sortie[Math.max(0, m - 1)];
+        const apres = sortie[Math.min(sortie.length - 1, m + 1)];
+        const tx = apres.x - avant.x;
+        const ty = apres.y - avant.y;
+        const l = Math.hypot(tx, ty) || 1;
         sortie[m].nx = -ty / l;
         sortie[m].ny = tx / l;
       }
       return sortie;
     })();
-    var r2 = function (v) {
+    const r2 = function (v) {
       return Math.round(v * 100) / 100;
     };
     function trace(pts) {
-      var n = pts.length;
-      var d = 'M' + r2(pts[0].x) + ' ' + r2(pts[0].y);
-      for (var i = 0; i < n - 1; i++) {
-        var p0 = pts[Math.max(0, i - 1)];
-        var p1 = pts[i];
-        var p2 = pts[i + 1];
-        var p3 = pts[Math.min(n - 1, i + 2)];
+      const n = pts.length;
+      let d = 'M' + r2(pts[0].x) + ' ' + r2(pts[0].y);
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(n - 1, i + 2)];
         d +=
           'C' +
           r2(p1.x + (p2.x - p0.x) / 6) +
@@ -1370,36 +1370,36 @@
     function onde(phase, amplitude) {
       return trace(
         repos.map(function (p) {
-          var decalage = amplitude * Math.pow(p.s, 1.7) * Math.sin(2 * Math.PI * (ONDES * p.s - phase));
+          const decalage = amplitude * Math.pow(p.s, 1.7) * Math.sin(2 * Math.PI * (ONDES * p.s - phase));
           return { x: p.x + p.nx * decalage, y: p.y + p.ny * decalage };
         }),
       );
     }
 
     // Tête : attente, inclinaison, tenue, retour
-    var PIVOT = '12.5 15.54';
-    var hasard = function (a, b) {
+    const PIVOT = '12.5 15.54';
+    const hasard = function (a, b) {
       return a + Math.random() * (b - a);
     };
-    var versAvant = function (t) {
-      var c = 1.35;
-      var u = t - 1;
+    const versAvant = function (t) {
+      const c = 1.35;
+      const u = t - 1;
       return 1 + (c + 1) * u * u * u + c * u * u;
     };
-    var sinus = function (t) {
+    const sinus = function (t) {
       return 0.5 - 0.5 * Math.cos(Math.PI * t);
     };
-    var survol = false;
-    var phase = 0;
-    var ampleur = 0;
-    var anim = null;
-    var dernier = 0;
-    var etape = 'attente';
-    var ecoule = 0;
-    var duree = hasard(2.4, 6.5);
-    var de = 0;
-    var vers = 0;
-    var angle = 0;
+    let survol = false;
+    let phase = 0;
+    let ampleur = 0;
+    let anim = null;
+    let dernier = 0;
+    let etape = 'attente';
+    let ecoule = 0;
+    let duree = hasard(2.4, 6.5);
+    let de = 0;
+    let vers = 0;
+    let angle = 0;
     function pasTete(dt) {
       if (!tete) return;
       if (!survol && etape !== 'retour' && angle !== 0) {
@@ -1410,7 +1410,7 @@
         duree = 0.6;
       }
       ecoule += dt;
-      var t = duree > 0 ? Math.min(1, ecoule / duree) : 1;
+      const t = duree > 0 ? Math.min(1, ecoule / duree) : 1;
       if (etape === 'incline') angle = de + (vers - de) * versAvant(t);
       else if (etape === 'retour') angle = de + (vers - de) * sinus(t);
       tete.setAttribute('transform', 'rotate(' + Math.round(angle * 1000) / 1000 + ' ' + PIVOT + ')');
@@ -1437,7 +1437,7 @@
       }
     }
     function pas(maintenant) {
-      var dt = Math.min(0.05, (maintenant - dernier) / 1000) || 0.016;
+      const dt = Math.min(0.05, (maintenant - dernier) / 1000) || 0.016;
       dernier = maintenant;
       phase = (phase + dt / PERIODE) % 1;
       ampleur += ((survol ? 1 : 0) - ampleur) * Math.min(1, (survol ? 2.2 : 1.1) * dt);
@@ -1470,19 +1470,19 @@
 
   // Lien vers le projet en bas de chaque page (pied .pied, créé s'il manque)
   function installerPied() {
-    var pieds = document.querySelectorAll('.pied');
-    var pied = pieds[pieds.length - 1];
-    var ajoute = !pied;
+    const pieds = document.querySelectorAll('.pied');
+    let pied = pieds[pieds.length - 1];
+    const ajoute = !pied;
     if (ajoute) {
       pied = creer('footer', 'pied pied-projet');
       document.body.appendChild(pied);
     }
-    var a = creer('a', 'pied-github');
+    const a = creer('a', 'pied-github');
     a.href = DEPOT;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.appendChild(svgIcone(CHAT));
-    var texte = creer('span');
+    const texte = creer('span');
     a.appendChild(texte);
     function libelle() {
       texte.textContent = tb('piedGithub');
@@ -1497,7 +1497,7 @@
      garder en arrière-plan (/_app/quitter, _outils/app/fenetres.js) */
   function installerQuitter(barre) {
     if (!/\bStudiesApp\//.test(navigator.userAgent)) return;
-    var a = creer('a', 'bouton-icone bouton-quitter');
+    const a = creer('a', 'bouton-icone bouton-quitter');
     a.href = '/_app/quitter';
     function libelle() {
       a.title = tb('quitterTitre');
@@ -1514,22 +1514,22 @@
      les paramètres de l'application (0 à 2,5 s, 0 par défaut) : annoncé dans l'agent
      utilisateur (« ULA-infobulle/<ms> »), puis par window.ulaInfobulles(ms) quand il
      change. data-infobulle-astuce ajoute une seconde ligne. */
-  var delaiInfobulle = Number((navigator.userAgent.match(/\bULA-infobulle\/(\d+)/) || [])[1] || 0);
+  let delaiInfobulle = Number((navigator.userAgent.match(/\bULA-infobulle\/(\d+)/) || [])[1] || 0);
   window.ulaInfobulles = function (ms) {
-    var n = Number(ms);
+    const n = Number(ms);
     if (isFinite(n) && n >= 0) delaiInfobulle = Math.min(2500, n);
   };
   function installerInfobulles() {
-    var bulle = creer('div');
+    const bulle = creer('div');
     bulle.id = 'ula-infobulle';
     bulle.setAttribute('aria-hidden', 'true');
     document.body.appendChild(bulle);
-    var cible = null;
-    var minuterie = null;
-    var souris = { x: 0, y: 0 };
+    let cible = null;
+    let minuterie;
+    let souris = { x: 0, y: 0 };
 
     function convertir(e) {
-      var t = e.getAttribute('title');
+      const t = e.getAttribute('title');
       if (t == null) return;
       e.removeAttribute('title');
       if (!t) return;
@@ -1539,8 +1539,9 @@
     }
     function parcourir(n) {
       if (n.nodeType !== 1) return;
-      if (n.hasAttribute('title')) convertir(n);
-      n.querySelectorAll('[title]').forEach(convertir);
+      const el = n;
+      if (el.hasAttribute('title')) convertir(el);
+      el.querySelectorAll('[title]').forEach(convertir);
     }
     parcourir(document.body);
     new MutationObserver(function (liste) {
@@ -1551,30 +1552,30 @@
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
 
     function placer(x, y, sous) {
-      var l = bulle.offsetWidth;
-      var h = bulle.offsetHeight;
-      var gauche = x + 12;
-      var haut = y + (sous ? 8 : 16);
+      const l = bulle.offsetWidth;
+      const h = bulle.offsetHeight;
+      let gauche = x + 12;
+      let haut = y + (sous ? 8 : 16);
       if (gauche + l > innerWidth - 8) gauche = Math.max(8, innerWidth - l - 8);
       if (haut + h > innerHeight - 8) haut = Math.max(8, y - h - 12);
       bulle.style.left = gauche + 'px';
       bulle.style.top = haut + 'px';
     }
     function montrer(e, clavier) {
-      var texte = e.dataset.infobulle;
+      const texte = e.dataset.infobulle;
       // Pas de bulle sur un bouton dont le menu est ouvert
       if (!texte || !e.isConnected || e.getAttribute('aria-expanded') === 'true') return;
       bulle.replaceChildren(document.createTextNode(texte));
       if (e.dataset.infobulleAstuce) bulle.appendChild(creer('span', 'astuce', e.dataset.infobulleAstuce));
       if (clavier) {
-        var r = e.getBoundingClientRect();
+        const r = e.getBoundingClientRect();
         placer(r.left - 12, r.bottom, true);
       } else placer(souris.x, souris.y);
       bulle.classList.add('visible');
     }
     function cacher() {
       clearTimeout(minuterie);
-      minuterie = null;
+      minuterie = undefined;
       cible = null;
       bulle.classList.remove('visible');
     }
@@ -1588,7 +1589,7 @@
       else montrer(e, clavier);
     }
     // Après un appui, la bulle ne revient qu'une fois le pointeur sorti de l'élément
-    var appuye = null;
+    let appuye = null;
     document.addEventListener(
       'mousedown',
       function (ev) {
@@ -1597,7 +1598,7 @@
       true,
     );
     document.addEventListener('mouseover', function (ev) {
-      var e = ev.target.closest && ev.target.closest('[data-infobulle]');
+      const e = ev.target.closest && ev.target.closest('[data-infobulle]');
       if (e === cible || (e && e === appuye)) return;
       appuye = null;
       cacher();
@@ -1614,7 +1615,7 @@
       if (cible && !ev.relatedTarget) cacher();
     });
     document.addEventListener('focusin', function (ev) {
-      var e = ev.target;
+      const e = ev.target;
       if (e.dataset && e.dataset.infobulle && e.matches(':focus-visible')) programmer(e, true);
     });
     document.addEventListener('focusout', cacher);
@@ -1631,28 +1632,28 @@
      Molette, clavier et doigt font ce qu'ils faisaient. Les panneaux qui défilent
      seuls (sommaire, blocs de code) gardent une barre fine à la charte. */
   function installerAscenseur() {
-    var page = document.scrollingElement || document.documentElement;
-    var rail = creer('div', 'ula-ascenseur');
+    const page = document.scrollingElement || document.documentElement;
+    const rail = creer('div', 'ula-ascenseur');
     rail.setAttribute('aria-hidden', 'true');
-    var curseur = creer('div', 'ula-ascenseur-curseur');
+    const curseur = creer('div', 'ula-ascenseur-curseur');
     rail.appendChild(curseur);
     document.body.appendChild(rail);
-    var minuterie = null;
-    var saisie = null;
-    var image = null;
+    let minuterie;
+    let saisie = null;
+    let image = null;
 
     function mesurer() {
       image = null;
-      var vue = page.clientHeight;
-      var total = page.scrollHeight;
+      const vue = page.clientHeight;
+      const total = page.scrollHeight;
       rail.hidden = false; // un rail caché mesure 0 : on le mesure visible
-      var hauteurRail = rail.clientHeight;
-      var utile = total > vue + 1 && hauteurRail > 40;
+      const hauteurRail = rail.clientHeight;
+      const utile = total > vue + 1 && hauteurRail > 40;
       rail.hidden = !utile;
       if (!utile) return;
-      var h = Math.max(36, Math.round((hauteurRail * vue) / total));
-      var course = hauteurRail - h;
-      var y = Math.round((course * page.scrollTop) / (total - vue)) || 0;
+      const h = Math.max(36, Math.round((hauteurRail * vue) / total));
+      const course = hauteurRail - h;
+      const y = Math.round((course * page.scrollTop) / (total - vue)) || 0;
       curseur.style.height = h + 'px';
       curseur.style.transform = 'translateY(' + Math.min(course, Math.max(0, y)) + 'px)';
     }
@@ -1669,10 +1670,10 @@
     // Position du pointeur sur le rail → position dans la page
     // Instantané en glissant (la page défile en douceur sinon : cours.css), doux au clic
     function aller(clientY, decalage, doux) {
-      var r = rail.getBoundingClientRect();
-      var h = curseur.offsetHeight;
-      var course = r.height - h || 1;
-      var p = (clientY - r.top - decalage) / course;
+      const r = rail.getBoundingClientRect();
+      const h = curseur.offsetHeight;
+      const course = r.height - h || 1;
+      const p = (clientY - r.top - decalage) / course;
       window.scrollTo({
         top: Math.max(0, Math.min(1, p)) * (page.scrollHeight - page.clientHeight),
         behavior: doux ? 'smooth' : 'instant',
@@ -1734,14 +1735,14 @@
   /* Démarrage -------------------------------------------------------------- */
 
   document.addEventListener('DOMContentLoaded', function () {
-    var contenu = document.querySelector('.cours');
+    const contenu = document.querySelector('.cours');
     etape('barre', installerBarre);
     etape('infobulles', installerInfobulles);
     etape('pied', installerPied);
     etape('ascenseur', installerAscenseur);
     if (!contenu) return etape('volet latéral', voletLateral);
 
-    var titres = [],
+    let titres = [],
       sommaire = null;
     etape('durée de lecture', function () {
       dureeLecture(contenu);

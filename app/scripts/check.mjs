@@ -466,15 +466,15 @@ const zip = require('../../_outils/ula/lib/zip.js');
       if (!(m[1] in textesApp.fr)) echecs.push(`${path.relative(racine, f)} : clé « ${m[1]} » absente de textes.js`);
   }
 
-  // Barre du haut : TEXTES_BARRE de cours.js
-  const coursJs = lire('_outils/charte/assets/cours.js');
-  const barre = coursJs.match(/var TEXTES_BARRE = (\{[\s\S]*?\n {2}\});/);
-  if (!barre) echecs.push('cours.js : TEXTES_BARRE introuvable');
+  // Barre du haut : TEXTES_BARRE de cours.ts (source TypeScript, formatée par Prettier)
+  const coursTs = lire('_outils/charte/assets/cours.ts');
+  const barre = coursTs.match(/const TEXTES_BARRE(?:: [^=]+)? = (\{[\s\S]*?\n {2}\});/);
+  if (!barre) echecs.push('cours.ts : TEXTES_BARRE introuvable');
   else {
     const dicos = vm.runInNewContext('(' + barre[1] + ')');
-    comparer('TEXTES_BARRE (cours.js)', dicos);
-    for (const m of coursJs.matchAll(/\btb\(\s*["'](\w+)["']/g))
-      if (!(m[1] in dicos.fr)) echecs.push(`cours.js : clé « ${m[1]} » absente de TEXTES_BARRE`);
+    comparer('TEXTES_BARRE (cours.ts)', dicos);
+    for (const m of coursTs.matchAll(/\btb\(\s*["'](\w+)["']/g))
+      if (!(m[1] in dicos.fr)) echecs.push(`cours.ts : clé « ${m[1]} » absente de TEXTES_BARRE`);
   }
 
   // Accueil : _outils/ula/assets/textes.js

@@ -1,3 +1,5 @@
+// Fichier généré depuis texte.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « texte » : rédaction libre (logique)
    --------------------------------------------------------------------------
@@ -19,10 +21,11 @@
      estVide(modele)
      sansDessin, asynchrone           pas de vue dessin ; évaluation par le serveur
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var tr = A.tr;
+  const tr = A.tr;
 
   A.editeurs.texte = {
     nom: 'texte',

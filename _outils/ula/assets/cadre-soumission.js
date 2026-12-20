@@ -1,3 +1,5 @@
+// Fichier généré depuis cadre-soumission.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Cadre de suivi des soumissions (_outils/ula/cadre-soumission.html)
    Suit les soumissions actives du profil (/api/ula/soumissions/actives) : étapes de
@@ -8,16 +10,17 @@
    _outils/app/cadre-pont.js) ou page de l'accueil qui l'a mis dans une iframe
    (messages « ula:cadre »). L'hôte place le cadre ; le cadre lui donne sa hauteur.
    ========================================================================== */
+
 (function () {
   'use strict';
 
-  var TEXTES = window.ULA_TEXTES || { fr: {} };
-  var LANGUE = (navigator.userAgent.match(/\bULA-langue\/(\w+)/) || [])[1] || 'fr';
+  const TEXTES = window.ULA_TEXTES || { fr: {} };
+  let LANGUE = (navigator.userAgent.match(/\bULA-langue\/(\w+)/) || [])[1] || 'fr';
   if (!TEXTES[LANGUE]) LANGUE = 'fr';
   document.documentElement.lang = LANGUE;
   function T(cle, vars) {
-    var d = TEXTES[LANGUE];
-    var x = d[cle] != null ? d[cle] : TEXTES.fr[cle] != null ? TEXTES.fr[cle] : cle;
+    const d = TEXTES[LANGUE];
+    const x = d[cle] != null ? d[cle] : TEXTES.fr[cle] != null ? TEXTES.fr[cle] : cle;
     return x.replace(/\{(\w+)\}/g, function (m, k) {
       return vars && vars[k] != null ? String(vars[k]) : m;
     });
@@ -25,13 +28,13 @@
   // Thème choisi dans les cours (même origine : même stockage). Dans l'application
   // installée, le thème est celui de ses paramètres (2.14.0) : la page suit le système.
   try {
-    var theme = /\bStudiesApp\//.test(navigator.userAgent) ? null : localStorage.getItem('charte-theme');
+    const theme = /\bStudiesApp\//.test(navigator.userAgent) ? null : localStorage.getItem('charte-theme');
     if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
   } catch (e) {
     /* stockage indisponible */
   }
 
-  var hote = {
+  const hote = {
     taille: function (h) {
       if (window.cadreSoumission) window.cadreSoumission.taille(h);
       else if (window.parent !== window) window.parent.postMessage({ ula: 'cadre', type: 'taille', hauteur: h }, '*');
@@ -41,26 +44,33 @@
       else if (window.parent !== window) window.parent.postMessage({ ula: 'cadre', type: 'masquer' }, '*');
     },
     ouvrir: function (id) {
-      var hash = '#soumission=' + encodeURIComponent(id);
+      const hash = '#soumission=' + encodeURIComponent(id);
       if (window.cadreSoumission) window.cadreSoumission.ouvrir(hash);
       else if (window.parent !== window) window.parent.postMessage({ ula: 'cadre', type: 'ouvrir', hash: hash }, '*');
     },
   };
 
-  var cadre = document.getElementById('cadre');
-  var reduit = false;
-  var derniere = '';
-  var ACTIFS = { verification: 1, correction: 1, envoi: 1 };
-  var SYMBOLES = { ok: '✓', avertissement: '!', echec: '✕', non_faite: '–', attente: '', en_cours: '' };
+  const cadre = document.getElementById('cadre');
+  let reduit = false;
+  let derniere = '';
+  const ACTIFS = { verification: 1, correction: 1, envoi: 1 };
+  const SYMBOLES = {
+    ok: '✓',
+    avertissement: '!',
+    echec: '✕',
+    non_faite: '–',
+    attente: '',
+    en_cours: '',
+  };
 
   function el(tag, classe, texte) {
-    var e = document.createElement(tag);
+    const e = document.createElement(tag);
     if (classe) e.className = classe;
     if (texte != null) e.textContent = texte;
     return e;
   }
   function boutonIcone(texte, titre, action) {
-    var b = el('button', 'icone-bouton', texte);
+    const b = el('button', 'icone-bouton', texte);
     b.type = 'button';
     b.title = titre;
     b.setAttribute('aria-label', titre);
@@ -71,7 +81,7 @@
     return b;
   }
   function api(methode, route, corps) {
-    var init = { method: methode, headers: {} };
+    const init = { method: methode, headers: {} };
     if (corps !== undefined) {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(corps);
@@ -113,24 +123,24 @@
       derniere = '';
       return;
     }
-    var s = liste[0];
-    var cle = JSON.stringify([s.id, s.etat, s.etapes, reduit, liste.length]);
+    const s = liste[0];
+    const cle = JSON.stringify([s.id, s.etat, s.etapes, reduit, liste.length]);
     if (cle === derniere) return;
     derniere = cle;
-    var actif = Boolean(ACTIFS[s.etat]);
-    var etapes = s.etapes || [];
-    var faites = etapes.filter(function (e) {
+    const actif = Boolean(ACTIFS[s.etat]);
+    const etapes = s.etapes || [];
+    const faites = etapes.filter(function (e) {
       return e.etat !== 'attente' && e.etat !== 'en_cours';
     }).length;
-    var fin = s.etat === 'suspendue' || s.etat === 'refusee' || s.erreurEnvoi ? 'suspendue' : actif ? '' : 'ok';
+    const fin = s.etat === 'suspendue' || s.etat === 'refusee' || s.erreurEnvoi ? 'suspendue' : actif ? '' : 'ok';
     cadre.dataset.fin = fin;
     cadre.classList.toggle('reduit', reduit);
     cadre.replaceChildren();
     cadre.setAttribute('role', 'status');
     cadre.setAttribute('aria-live', 'polite');
 
-    var tete = el('div', 'tete');
-    var titres = el('div');
+    const tete = el('div', 'tete');
+    const titres = el('div');
     titres.style.flex = '1';
     titres.style.minWidth = '0';
     titres.appendChild(el('h1', null, T('cadre.titre')));
@@ -151,8 +161,8 @@
       );
     cadre.appendChild(tete);
 
-    var pastille = el('div', 'pastille');
-    var point = el('span', null, actif ? '⏳' : fin === 'suspendue' ? '⚠' : '✓');
+    const pastille = el('div', 'pastille');
+    const point = el('span', null, actif ? '⏳' : fin === 'suspendue' ? '⚠' : '✓');
     point.setAttribute('aria-hidden', 'true');
     pastille.appendChild(point);
     pastille.appendChild(
@@ -160,9 +170,9 @@
     );
     cadre.appendChild(pastille);
 
-    var detail = el('div', 'detail');
-    var barre = el('div', 'progression');
-    var remplissage = el('i');
+    const detail = el('div', 'detail');
+    const barre = el('div', 'progression');
+    const remplissage = el('i');
     remplissage.style.width = (etapes.length ? Math.round((faites / etapes.length) * 100) : 0) + '%';
     barre.appendChild(remplissage);
     barre.setAttribute('role', 'progressbar');
@@ -170,11 +180,11 @@
     barre.setAttribute('aria-valuemax', String(etapes.length));
     barre.setAttribute('aria-valuenow', String(faites));
     detail.appendChild(barre);
-    var ol = el('ol');
+    const ol = el('ol');
     etapes.forEach(function (e) {
-      var li = el('li');
+      const li = el('li');
       li.dataset.etat = e.etat;
-      var rond = el('span', 'etat', SYMBOLES[e.etat] || '');
+      const rond = el('span', 'etat', SYMBOLES[e.etat] || '');
       rond.setAttribute('aria-hidden', 'true');
       li.appendChild(rond);
       li.appendChild(el('span', null, e.libelle));
@@ -183,8 +193,8 @@
     });
     detail.appendChild(ol);
     detail.appendChild(el('p', 'bilan', bilan(s)));
-    var actions = el('div', 'actions');
-    var voir = el(
+    const actions = el('div', 'actions');
+    const voir = el(
       'button',
       s.etat === 'suspendue' ? 'principal' : '',
       T(s.etat === 'suspendue' ? 'cadre.choisir' : 'cadre.detail'),
@@ -212,12 +222,12 @@
     suivre();
   });
 
-  var minuterie = null;
+  let minuterie;
   function suivre() {
     clearTimeout(minuterie);
     api('GET', 'ula/soumissions/actives')
       .then(function (r) {
-        var liste = (r.soumissions || []).slice().sort(function (a, b) {
+        const liste = (r.soumissions || []).slice().sort(function (a, b) {
           return (ACTIFS[b.etat] ? 1 : 0) - (ACTIFS[a.etat] ? 1 : 0);
         });
         peindre(liste);

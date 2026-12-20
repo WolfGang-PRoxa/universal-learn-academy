@@ -1,3 +1,5 @@
+// Fichier généré depuis cas.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « cas » : diagramme de cas d'utilisation UML (logique)
    --------------------------------------------------------------------------
@@ -16,19 +18,20 @@
    Un acteur dont toutes les associations portent « secondaire » est placé à
    droite du système par la vue.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
-  var RE_LIEN = /^(.+?)\s+(--\|>|\.\.>|--)\s+(.+?)(?:\s*:\s*(.*))?$/;
-  var RE_ACTEUR = /^acteur\s+(?:(?:<<|«)\s*(?:actor|systeme|système)\s*(?:>>|»)\s*)?(.+)$/i;
-  var RE_NON_HUMAIN = /^acteur\s+(?:<<|«)/i;
+  const RE_LIEN = /^(.+?)\s+(--\|>|\.\.>|--)\s+(.+?)(?:\s*:\s*(.*))?$/;
+  const RE_ACTEUR = /^acteur\s+(?:(?:<<|«)\s*(?:actor|systeme|système)\s*(?:>>|»)\s*)?(.+)$/i;
+  const RE_NON_HUMAIN = /^acteur\s+(?:<<|«)/i;
   // Mots sans poids dans le nom d'un cas : « Retirer de l'argent » et « Retirer argent » sont voisins
-  var VIDES = new Set([
+  const VIDES = new Set([
     'le',
     'la',
     'les',
@@ -53,7 +56,7 @@
   ]);
 
   function genreRelation(etiquette) {
-    var t = N.sansAccents(String(etiquette || ''))
+    const t = N.sansAccents(String(etiquette || ''))
       .toLowerCase()
       .replace(/[<>«»\s]/g, '');
     if (/^(include|inclut|inclure|inclusion)$/.test(t)) return 'include';
@@ -62,7 +65,7 @@
   }
 
   function lire(texte) {
-    var erreurs = [],
+    const erreurs = [],
       m = { systeme: '', acteurs: [], cas: [], liens: [] },
       relations = [];
     function trouver(nom) {
@@ -79,8 +82,8 @@
       if (!trouver(nom)) m.cas.push({ nom: nom });
     }
     S.lignes(texte).forEach(function (l) {
-      var t = l.texte,
-        x;
+      const t = l.texte;
+      let x;
       // La relation d'abord : un acteur peut s'appeler « Système d'autorisation »
       if ((x = t.match(RE_LIEN))) {
         relations.push({ l: l, x: x });
@@ -91,7 +94,7 @@
         return;
       }
       if ((x = t.match(RE_ACTEUR))) {
-        var nom = x[1].trim();
+        const nom = x[1].trim();
         if (
           m.cas.some(function (c) {
             return c.nom === nom;
@@ -105,14 +108,14 @@
           );
           return;
         }
-        var v = m.acteurs.find(function (a) {
+        const v = m.acteurs.find(function (a) {
           return a.nom === nom;
         });
         if (!v) m.acteurs.push({ nom: nom, genre: RE_NON_HUMAIN.test(t) ? 'systeme' : 'humain' });
         return;
       }
       if ((x = t.match(/^cas\s+(.+)$/i))) {
-        var c = x[1].trim();
+        const c = x[1].trim();
         if (
           m.acteurs.some(function (a) {
             return a.nom === c;
@@ -138,10 +141,10 @@
     });
     // Les relations après les déclarations : on peut relier avant de déclarer
     relations.forEach(function (r) {
-      var a = r.x[1].trim(),
+      const a = r.x[1].trim(),
         op = r.x[2],
-        b = r.x[3].trim(),
-        et = (r.x[4] || '').trim(),
+        b = r.x[3].trim();
+      let et = (r.x[4] || '').trim(),
         type;
       if (op === '--') type = 'association';
       else if (op === '--|>') type = 'generalisation';
@@ -163,7 +166,7 @@
       }
       ajouterCas(a);
       ajouterCas(b);
-      var inverse =
+      const inverse =
         type === 'association' &&
         !m.acteurs.some(function (x) {
           return x.nom === a;
@@ -178,7 +181,7 @@
 
   function ecrire(m) {
     if (!m) return '';
-    var t = [];
+    const t = [];
     if (m.systeme) t.push('systeme ' + m.systeme);
     m.acteurs.forEach(function (a) {
       t.push('acteur ' + (a.genre === 'systeme' ? '<<actor>> ' : '') + a.nom);
@@ -198,7 +201,7 @@
     if (!ancien) return nouveau;
     function reporter(liste, ancienne) {
       liste.forEach(function (n) {
-        var v = ancienne.find(function (x) {
+        const v = ancienne.find(function (x) {
           return x.nom === n.nom;
         });
         if (v) {
@@ -221,7 +224,7 @@
   function controler(m) {
     if (!m || !(m.acteurs.length + m.cas.length))
       return [msg('info', tr("Le diagramme est vide pour l'instant.", 'The diagram is empty for now.'))];
-    var res = [],
+    const res = [],
       relies = new Set(),
       paires = {};
     function estActeur(nom) {
@@ -244,7 +247,7 @@
     m.liens.forEach(function (l) {
       relies.add(l.a);
       relies.add(l.b);
-      var acteurA = estActeur(l.a),
+      const acteurA = estActeur(l.a),
         acteurB = estActeur(l.b),
         k = [l.a, l.b].sort().join('~');
       if (l.a === l.b)
@@ -355,7 +358,7 @@
         );
     });
     // Une inclusion ne boucle pas : le cas de base exécute toujours le cas inclus
-    var suivants = {};
+    const suivants = {};
     m.liens.forEach(function (l) {
       if (l.type === 'include') (suivants[l.a] = suivants[l.a] || []).push(l.b);
     });
@@ -395,10 +398,10 @@
   }
   // Part de mots communs à deux noms de cas (Jaccard)
   function ressemblance(a, b) {
-    var x = new Set(motsCles(a.nom).map(N.cle)),
+    const x = new Set(motsCles(a.nom).map(N.cle)),
       y = new Set(motsCles(b.nom).map(N.cle));
     if (!x.size || !y.size) return 0;
-    var communs = 0;
+    let communs = 0;
     x.forEach(function (k) {
       if (y.has(k)) communs++;
     });
@@ -407,13 +410,13 @@
 
   function comparer(m, sol) {
     if (!sol) return null;
-    var nomOf = function (x) {
+    const nomOf = function (x) {
       return x.nom;
     };
-    var acteurs = N.apparier(m.acteurs, sol.acteurs, nomOf, ressemblance);
-    var cas = N.apparier(m.cas, sol.cas, nomOf, ressemblance);
+    const acteurs = N.apparier(m.acteurs, sol.acteurs, nomOf, ressemblance);
+    const cas = N.apparier(m.cas, sol.cas, nomOf, ressemblance);
     // Chaque nom de l'étudiant est remplacé par le nom apparié de la solution
-    var vers = {};
+    const vers = {};
     acteurs.paires.concat(cas.paires).forEach(function (p) {
       vers[p[0].nom] = p[1].nom;
     });
@@ -426,7 +429,7 @@
     function fait(l, nom) {
       return 'L|' + l.type + '|' + N.cle(nom(l.a)) + '|' + N.cle(nom(l.b)) + (secondaire(l) ? '|s' : '');
     }
-    var fe = m.acteurs
+    const fe = m.acteurs
       .map(function (a) {
         return 'A|' + N.cle(nomSol(a.nom));
       })
@@ -440,7 +443,7 @@
           return fait(l, nomSol);
         }),
       );
-    var fs = sol.acteurs
+    const fs = sol.acteurs
       .map(function (a) {
         return 'A|' + N.cle(a.nom);
       })
@@ -456,7 +459,7 @@
           });
         }),
       );
-    var st = N.f1(fe, fs),
+    const st = N.f1(fe, fs),
       ecarts = [];
     acteurs.seulsB.forEach(function (a) {
       ecarts.push(
@@ -493,7 +496,7 @@
       );
     });
     // Liens : même paire d'éléments mais autre nature ou autre sens, sinon manquant ou en trop
-    var attendus = sol.liens.filter(function (l) {
+    const attendus = sol.liens.filter(function (l) {
       return (
         st.manquants.indexOf(
           fait(l, function (n) {
@@ -502,25 +505,25 @@
         ) >= 0
       );
     });
-    var enTrop = m.liens.filter(function (l) {
+    const enTrop = m.liens.filter(function (l) {
       return st.exces.indexOf(fait(l, nomSol)) >= 0;
     });
-    var nomLien = {
+    const nomLien = {
       association: 'association',
       include: 'include',
       extend: 'extend',
       generalisation: tr('généralisation', 'generalization'),
     };
     attendus.forEach(function (s) {
-      var i = enTrop.findIndex(function (l) {
-        var a = nomSol(l.a),
+      const i = enTrop.findIndex(function (l) {
+        const a = nomSol(l.a),
           b = nomSol(l.b);
         return (a === s.a && b === s.b) || (a === s.b && b === s.a);
       });
       if (i >= 0) {
-        var l = enTrop[i];
+        const l = enTrop[i];
         enTrop.splice(i, 1);
-        var texte =
+        const texte =
           l.type === s.type && secondaire(l) !== secondaire(s)
             ? tr("l'étiquette « secondaire » diffère", 'the “secondaire” label differs')
             : l.type === s.type
@@ -630,7 +633,7 @@
     controler: controler,
     comparer: comparer,
     cibles: function (m) {
-      var t = ((m && m.acteurs) || []).concat((m && m.cas) || []).map(function (x) {
+      const t = ((m && m.acteurs) || []).concat((m && m.cas) || []).map(function (x) {
         return x.nom;
       });
       ((m && m.liens) || []).forEach(function (l) {

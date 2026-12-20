@@ -1,3 +1,5 @@
+// Fichier généré depuis connexion.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · connexion au serveur local (QuizApp.connexion)
    Une page de quiz fonctionne de deux façons :
@@ -8,17 +10,18 @@
        code et avec des archives gardées dans le navigateur.
    Ce module détecte le mode, parle à l'API et relaie les flux de Claude.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var PORT_DEFAUT = 5178;
-  var C = {
+  const PORT_DEFAUT = 5178;
+  const C = {
     enLigne: false, // page servie par le serveur local, API joignable
     etat: null, // réponse de /api/etat
     serveurDetecte: false, // page ouverte depuis le disque, mais serveur lancé
     port: PORT_DEFAUT,
   };
-  var auditeurs = [];
+  const auditeurs = [];
 
   function notifier() {
     auditeurs.forEach(function (f) {
@@ -36,8 +39,8 @@
   // Chemin de la page relatif à la racine (« explore/informatique/codage/generated_quizzes/quiz-x.html »)
   C.cheminRelatif = function () {
     if (/^https?:$/.test(location.protocol)) return decodeURIComponent(location.pathname.replace(/^\//, ''));
-    var href = decodeURIComponent(location.href.split('#')[0].split('?')[0]);
-    var racine = decodeURIComponent(A.racine);
+    const href = decodeURIComponent(location.href.split('#')[0].split('?')[0]);
+    const racine = decodeURIComponent(A.racine);
     return href.indexOf(racine) === 0 ? href.slice(racine.length) : href;
   };
   // Chemin donné à l'API pour désigner la page
@@ -56,7 +59,7 @@
   /* Appels ------------------------------------------------------------------ */
 
   C.json = function (methode, route, corps, options) {
-    var init = { method: methode, headers: {} };
+    const init = { method: methode, headers: {} };
     if (corps !== undefined) {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(corps);
@@ -79,8 +82,8 @@
   /* Flux d'événements (réponses de Claude au fil de l'eau) ------------------------
      surEvenement(type, donnees) reçoit : session, debut, texte, outil, quota, fin, erreur */
   C.flux = function (route, corps, surEvenement) {
-    var controleur = new AbortController();
-    var promesse = fetch('/api/' + route, {
+    const controleur = new AbortController();
+    const promesse = fetch('/api/' + route, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(corps),
@@ -95,19 +98,19 @@
           .then(function (d) {
             throw new Error(d.erreur || A.t('connexion.erreur', { statut: r.status }));
           });
-      var lecteur = r.body.getReader(),
-        decodeur = new TextDecoder(),
-        tampon = '',
+      const lecteur = r.body.getReader(),
+        decodeur = new TextDecoder();
+      let tampon = '',
         resultat = null,
         echec = null;
       function traiter(bloc) {
-        var type = 'message',
+        let type = 'message',
           donnees = '';
         bloc.split('\n').forEach(function (l) {
           if (l.indexOf('event: ') === 0) type = l.slice(7);
           else if (l.indexOf('data: ') === 0) donnees += l.slice(6);
         });
-        var d;
+        let d;
         try {
           d = JSON.parse(donnees);
         } catch (e) {
@@ -130,7 +133,7 @@
             return resultat;
           }
           tampon += decodeur.decode(x.value, { stream: true });
-          var i;
+          let i;
           while ((i = tampon.indexOf('\n\n')) >= 0) {
             traiter(tampon.slice(0, i));
             tampon = tampon.slice(i + 2);
@@ -195,24 +198,24 @@
   };
   C.claudeDisponible = function () {
     // Assistant choisi dans les réglages (Claude, ChatGPT ou Gemini) ; ancien serveur : Claude
-    var e = C.etat;
+    const e = C.etat;
     if (!C.enLigne || !e) return false;
     return Boolean(e.assistant ? e.assistant.disponible : e.claude && e.claude.disponible);
   };
   /* Assistant IA choisi : Claude (Claude Code), ChatGPT (Codex CLI) ou Gemini (Gemini CLI).
      Sans serveur, ou serveur d'avant la version 2.7.0 : Claude. */
-  var ASSISTANTS = {
+  const ASSISTANTS = {
     claude: { nom: 'Claude', outil: 'Claude Code' },
     codex: { nom: 'ChatGPT', outil: 'Codex CLI' },
     gemini: { nom: 'Gemini', outil: 'Gemini CLI' },
   };
   C.ASSISTANTS = Object.keys(ASSISTANTS);
   C.infosAssistant = function (f) {
-    var a = ASSISTANTS[f] || ASSISTANTS.claude;
+    const a = ASSISTANTS[f] || ASSISTANTS.claude;
     return { fournisseur: ASSISTANTS[f] ? f : 'claude', nom: a.nom, outil: a.outil };
   };
   C.assistant = function () {
-    var a = C.enLigne && C.etat && C.etat.assistant;
+    const a = C.enLigne && C.etat && C.etat.assistant;
     return C.infosAssistant(a ? a.fournisseur : 'claude');
   };
   // Change d'assistant, puis fait refaire les textes de la page (même événement que

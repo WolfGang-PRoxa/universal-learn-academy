@@ -1,3 +1,5 @@
+// Fichier généré depuis processus.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « processus » : arbre de processus (interface)
    --------------------------------------------------------------------------
@@ -7,15 +9,16 @@
    descendance. Sans processus, « + Fils » crée la racine. Organigramme : la
    racine en haut, une colonne par fils, leurs descendants en liste dessous.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     tr = A.tr;
-  var H = 34;
+  const H = 34;
 
   function taille(n) {
-    var l = Math.max(
+    const l = Math.max(
       N.largeurTexte(n.nom, N.police('--police-texte', 14, 650)),
       n.etiquette ? N.largeurTexte(n.etiquette, N.police('--police-code', 11.5, 400)) : 0,
     );
@@ -27,20 +30,20 @@
 
   // Un organigramme est large et ses noms sont longs : en colonnes, il reste lisible
   function colonnes(m) {
-    var pos = new Map(),
-      x = 0;
+    const pos = new Map();
+    let x = 0;
     E()
       .racines(m)
       .forEach(function (r) {
-        var depart = x,
+        const depart = x,
           t = taille(r);
         E()
           .enfants(m, r.id)
           .forEach(function (c) {
-            var y = H + 44,
+            let y = H + 44,
               large = 0;
             (function poser(n, d) {
-              var tn = taille(n);
+              const tn = taille(n);
               pos.set(n, { x: x + d * 20, y: y });
               large = Math.max(large, d * 20 + tn.l);
               y += tn.h + (n.etiquette ? 16 : 0) + 10;
@@ -59,7 +62,7 @@
   }
 
   function dessiner(g, m, avecId) {
-    var pos = m.organigramme
+    const pos = m.organigramme
       ? colonnes(m)
       : A.disposition.arbre(
           E().racines(m),
@@ -69,21 +72,21 @@
           taille,
           { ecartX: 26, ecartY: 44 },
         );
-    var gTraits = N.svg('g', { class: 'cv-liens' }, g),
+    const gTraits = N.svg('g', { class: 'cv-liens' }, g),
       gNoeuds = N.svg('g', { class: 'cv-noeuds' }, g);
-    var boites = [];
+    const boites = [];
     m.noeuds.forEach(function (n) {
-      var p = pos.get(n),
+      const p = pos.get(n),
         t = taille(n);
       if (!p) return;
       boites.push({ x: p.x, y: p.y, l: t.l, h: t.h + (n.etiquette ? 16 : 0) });
       if (n.parent) {
-        var par = m.noeuds.find(function (x) {
+        const par = m.noeuds.find(function (x) {
             return x.id === n.parent;
           }),
           pp = pos.get(par),
           tp = taille(par);
-        var x1 = pp.x + tp.l / 2,
+        const x1 = pp.x + tp.l / 2,
           y1 = pp.y + tp.h,
           x2 = p.x + t.l / 2,
           y2 = p.y,
@@ -101,7 +104,7 @@
           gTraits,
         );
       }
-      var grp = N.svg('g', { class: 'cv-processus', 'data-noeud': avecId ? n.id : null, 'data-nom': n.nom }, gNoeuds);
+      const grp = N.svg('g', { class: 'cv-processus', 'data-noeud': avecId ? n.id : null, 'data-nom': n.nom }, gNoeuds);
       N.svg('rect', { x: p.x, y: p.y, width: t.l, height: t.h, rx: 9, class: 'cv-boite' }, grp);
       N.texteSvg(grp, p.x + t.l / 2, p.y + 22, n.nom, 'cv-nom-noeud', 'middle');
       if (n.etiquette) N.texteSvg(grp, p.x + t.l / 2, p.y + t.h + 14, n.etiquette, 'cv-etiquette-processus', 'middle');
@@ -111,28 +114,28 @@
 
   function cadre(boites) {
     if (!boites.length) return { x: 0, y: 0, l: 200, h: 80 };
-    var x0 =
+    const x0 =
       Math.min.apply(
         null,
         boites.map(function (b) {
           return b.x;
         }),
       ) - 16;
-    var y0 =
+    const y0 =
       Math.min.apply(
         null,
         boites.map(function (b) {
           return b.y;
         }),
       ) - 16;
-    var x1 =
+    const x1 =
       Math.max.apply(
         null,
         boites.map(function (b) {
           return b.x + b.l;
         }),
       ) + 16;
-    var y1 =
+    const y1 =
       Math.max.apply(
         null,
         boites.map(function (b) {
@@ -143,21 +146,21 @@
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      derniers = null,
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let derniers = null,
       compteur = 0;
-    var cv = new A.Canevas(conteneur, {
+    const cv = new A.Canevas(conteneur, {
       hauteur: ctx.hauteur,
       lectureSeule: ro,
       libelle: tr('Arbre de processus', 'Process tree'),
-      surDoubleClic: function (c, p, e) {
+      surDoubleClic: function (c, _p, e) {
         if (!ro && c && c.type === 'noeud') editer(c.id, e);
         else if (!ro && !c && !m.noeuds.length) ajouter(null);
       },
       surSupprimer: function (sel) {
-        var retirer = new Set([sel.id]),
-          change = true;
+        const retirer = new Set([sel.id]);
+        let change = true;
         while (change) {
           change = false;
           m.noeuds.forEach(function (n) {
@@ -177,7 +180,7 @@
       surSelection: majOutils,
       surClic: function (c) {
         if (ctx.surClicElement && c.type === 'noeud') {
-          var n = trouver(c.id);
+          const n = trouver(c.id);
           if (n) ctx.surClicElement(n.nom);
         }
       },
@@ -195,8 +198,8 @@
       if (derniers) appliquer(derniers);
     }
     function nomLibre() {
-      var i = m.noeuds.length + 1,
-        base = m.organigramme ? 'Lot ' : 'P';
+      let i = m.noeuds.length + 1;
+      const base = m.organigramme ? 'Lot ' : 'P';
       while (
         m.noeuds.some(function (n) {
           return n.nom === base + i;
@@ -207,11 +210,11 @@
     }
     function nouvelId() {
       compteur++;
-      var id = 'n' + Date.now().toString(36) + compteur;
+      const id = 'n' + Date.now().toString(36) + compteur;
       return id;
     }
     function ajouter(parent, apres) {
-      var n = { id: nouvelId(), nom: nomLibre(), etiquette: '', parent: parent };
+      const n = { id: nouvelId(), nom: nomLibre(), etiquette: '', parent: parent };
       if (apres) m.noeuds.splice(m.noeuds.indexOf(apres) + 1, 0, n);
       else m.noeuds.push(n);
       dessinerTout();
@@ -222,15 +225,15 @@
       });
     }
     function deplacer(sens) {
-      var sel = cv.selection && trouver(cv.selection.id);
+      const sel = cv.selection && trouver(cv.selection.id);
       if (!sel) return;
-      var freres = m.noeuds.filter(function (n) {
+      const freres = m.noeuds.filter(function (n) {
           return n.parent === sel.parent;
         }),
         i = freres.indexOf(sel),
         autre = freres[i + sens];
       if (!autre) return;
-      var a = m.noeuds.indexOf(sel),
+      const a = m.noeuds.indexOf(sel),
         b = m.noeuds.indexOf(autre);
       m.noeuds[a] = autre;
       m.noeuds[b] = sel;
@@ -238,7 +241,7 @@
       ctx.modifie(m, true);
     }
     function editer(id, e) {
-      var n = trouver(id),
+      const n = trouver(id),
         el = cv.monde.querySelector('[data-noeud="' + CSS.escape(id) + '"]'),
         r = el ? el.getBoundingClientRect() : null;
       A.formulaire.ouvrir(cv.racine, {
@@ -271,9 +274,9 @@
         },
       });
     }
-    var boutons = {};
+    const boutons = {};
     function majOutils() {
-      var sel = cv.selection && m && trouver(cv.selection.id);
+      const sel = cv.selection && m && trouver(cv.selection.id);
       if (boutons.fils) boutons.fils.disabled = Boolean(m && m.noeuds.length && !sel);
       ['frere', 'gauche', 'droite'].forEach(function (k) {
         if (boutons[k]) boutons[k].disabled = !sel || (k === 'frere' && !sel.parent);
@@ -291,7 +294,7 @@
         }),
       );
     }
-    var premier = true;
+    let premier = true;
     return {
       canevas: cv,
       afficher: function (modele) {
@@ -312,7 +315,7 @@
           tr('+ Fils', '+ Child'),
           'petit',
           function () {
-            var sel = cv.selection && trouver(cv.selection.id);
+            const sel = cv.selection && trouver(cv.selection.id);
             ajouter(sel ? sel.id : null);
           },
           tr(
@@ -324,7 +327,7 @@
           tr('+ Frère', '+ Sibling'),
           'petit',
           function () {
-            var sel = trouver(cv.selection.id);
+            const sel = trouver(cv.selection.id);
             if (sel) ajouter(sel.parent, sel);
           },
           tr('Ajouter un frère après le processus choisi', 'Add a sibling after the selected process'),
@@ -366,10 +369,10 @@
   }
 
   function statique(modele) {
-    var svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
-    var b = cadre(dessiner(N.svg('g', null, svg), modele, false));
+    const svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
+    const b = cadre(dessiner(N.svg('g', null, svg), modele, false));
     svg.setAttribute('viewBox', b.x + ' ' + b.y + ' ' + b.l + ' ' + b.h);
-    svg.setAttribute('width', Math.round(b.l));
+    svg.setAttribute('width', String(Math.round(b.l)));
     return svg;
   }
 

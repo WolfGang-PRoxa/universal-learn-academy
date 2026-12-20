@@ -1,3 +1,5 @@
+// Fichier généré depuis sauvegarde.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · sauvegarde du travail (Atelier.Sauvegarde)
    --------------------------------------------------------------------------
@@ -8,16 +10,17 @@
        tous ses ateliers), une seconde après la dernière modification.
    Au chargement, la version la plus récente l'emporte.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var PREFIXE = 'atelier:travail:';
+  const PREFIXE = 'atelier:travail:';
 
   function Q() {
     return window.QuizApp || null;
   }
   function connecte() {
-    var q = Q();
+    const q = Q();
     return Boolean(q && q.connexion && q.connexion.enLigne);
   }
 
@@ -26,26 +29,26 @@
     this.etats = {};
     this.minuteries = {};
     this.enAttente = {};
-    var self = this;
+    const self = this;
     window.addEventListener('pagehide', function () {
       self.vider(true);
     });
   }
-  var P = Sauvegarde.prototype;
+  const P = Sauvegarde.prototype;
 
   P.cle = function (id) {
     return PREFIXE + this.page + '#' + id;
   };
 
   P.charger = function () {
-    var self = this;
+    const self = this;
     if (!connecte()) return Promise.resolve(this);
     return Q()
       .connexion.json('GET', 'atelier/travail?page=' + encodeURIComponent(this.page))
       .then(function (d) {
-        var ateliers = (d && d.ateliers) || {};
+        const ateliers = (d && d.ateliers) || {};
         Object.keys(ateliers).forEach(function (id) {
-          var local = self.lireLocal(id),
+          const local = self.lireLocal(id),
             serveur = ateliers[id];
           if (!local || (serveur.maj || '') >= (local.maj || '')) self.etats[id] = serveur;
         });
@@ -79,7 +82,7 @@
     }
     if (rappel) rappel('local');
     if (!connecte()) return;
-    var self = this;
+    const self = this;
     this.enAttente[id] = { etat: etat, rappel: rappel };
     clearTimeout(this.minuteries[id]);
     this.minuteries[id] = setTimeout(function () {
@@ -88,7 +91,7 @@
   };
 
   P.envoyer = function (id, keepalive) {
-    var x = this.enAttente[id];
+    const x = this.enAttente[id];
     if (!x) return;
     delete this.enAttente[id];
     if (x.rappel) x.rappel('en-cours');
@@ -105,7 +108,7 @@
 
   // Envoie tout ce qui attend (fermeture de la page)
   P.vider = function (keepalive) {
-    var self = this;
+    const self = this;
     Object.keys(this.enAttente).forEach(function (id) {
       clearTimeout(self.minuteries[id]);
       self.envoyer(id, keepalive);

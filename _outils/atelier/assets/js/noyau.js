@@ -1,3 +1,5 @@
+// Fichier généré depuis noyau.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · noyau (Atelier.noyau)
    --------------------------------------------------------------------------
@@ -6,6 +8,7 @@
    de construction du DOM (el, svg) ne touchent au document qu'à l'appel :
    ce module se charge aussi dans Node (vérificateur, tests).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
@@ -16,7 +19,7 @@
   // en paire : tr("texte français", "English text"). Le contenu des TD (consignes,
   // solutions, syntaxe des éditeurs) reste dans sa langue.
   function langue() {
-    var w = typeof window !== 'undefined' ? window : {};
+    const w = typeof window !== 'undefined' ? window : {};
     return typeof w.ulaLangueCourante === 'function' && w.ulaLangueCourante() === 'en' ? 'en' : 'fr';
   }
   function tr(fr, en) {
@@ -28,7 +31,7 @@
   // Nom de l'assistant IA choisi dans les réglages du serveur local (outil de quiz :
   // Claude, ChatGPT ou Gemini) ; Claude sans serveur
   A.nomIa = function () {
-    var q = typeof window !== 'undefined' ? window.QuizApp : null;
+    const q = typeof window !== 'undefined' ? window.QuizApp : null;
     return q && q.connexion && q.connexion.assistant ? q.connexion.assistant().nom : 'Claude';
   };
 
@@ -40,7 +43,7 @@
       .normalize('NFD')
       .split('')
       .filter(function (c) {
-        var k = c.charCodeAt(0);
+        const k = c.charCodeAt(0);
         return k < 0x300 || k > 0x36f;
       })
       .join('');
@@ -49,7 +52,7 @@
   // Nom comparable : casse, accents, séparateurs et pluriel simple ignorés
   // (« Vendeur·ses », « vendeurs », « Vendeur » donnent tous « vendeur »)
   function cle(nom) {
-    var t = sansAccents(String(nom == null ? '' : nom))
+    let t = sansAccents(String(nom == null ? '' : nom))
       .toLowerCase()
       .replace(/[·•.]\s*(se|ses|e|es|s)\b/g, '')
       .replace(/[^a-z0-9]+/g, '');
@@ -78,7 +81,7 @@
     a = String(a);
     b = String(b);
     if (a === b) return 0;
-    var prec = [],
+    let prec = [],
       cour,
       i,
       j;
@@ -95,7 +98,7 @@
 
   // Deux noms sont-ils « presque » identiques (faute de frappe, pluriel) ?
   function voisins(a, b) {
-    var x = cle(a),
+    const x = cle(a),
       y = cle(b);
     if (!x || !y) return false;
     if (x === y) return true;
@@ -107,16 +110,16 @@
   // « 1 », « 0..1 », « * », « 1..* », « 2..5 », « n » (= *) -> { min, max } (max Infinity) ou null
   function multiplicite(texte) {
     if (texte == null) return null;
-    var t = String(texte).trim().replace(/\s+/g, '').replace(/…/g, '..');
+    const t = String(texte).trim().replace(/\s+/g, '').replace(/…/g, '..');
     if (!t) return null;
-    var inf = function (x) {
+    const inf = function (x) {
       return x === '*' || x === 'n' || x === 'N';
     };
-    var m = t.match(/^(\d+|\*|n|N)$/);
+    let m = t.match(/^(\d+|\*|n|N)$/);
     if (m) return inf(m[1]) ? { min: 0, max: Infinity } : { min: Number(m[1]), max: Number(m[1]) };
     m = t.match(/^(\d+)\.\.(\d+|\*|n|N)$/);
     if (!m) return null;
-    var min = Number(m[1]),
+    const min = Number(m[1]),
       max = inf(m[2]) ? Infinity : Number(m[2]);
     if (max < min || max === 0) return null;
     return { min: min, max: max };
@@ -124,7 +127,7 @@
 
   // Forme canonique d'une multiplicité valide : « * », « 1 », « 0..1 », « 1..* »…
   function multNormale(texte) {
-    var m = multiplicite(texte);
+    const m = multiplicite(texte);
     if (!m) return texte == null ? '' : String(texte).trim();
     if (m.min === 0 && m.max === Infinity) return '*';
     if (m.min === m.max) return String(m.min);
@@ -135,13 +138,13 @@
 
   // niveau : "erreur" | "attention" | "info" ; cible : chaîne qui désigne un élément
   function message(niveau, texte, cible) {
-    var m = { niveau: niveau, message: texte };
+    const m = { niveau: niveau, message: texte };
     if (cible) m.cible = cible;
     return m;
   }
   // nature : "manque" (dans la solution, pas chez l'étudiant), "exces", "different"
   function ecart(nature, texte, cible) {
-    var e = { nature: nature, message: texte };
+    const e = { nature: nature, message: texte };
     if (cible) e.cible = cible;
     return e;
   }
@@ -159,7 +162,7 @@
     a = norme(a);
     x = norme(x);
     if (!x || a === x) return true;
-    var la = a.split('--'),
+    const la = a.split('--'),
       lx = x.split('--');
     if (la.length === 2 && lx.length === 2) return la[0] === lx[1] && la[1] === lx[0];
     return lx.length === 1 && x.indexOf('.') > 0 && a === x.split('.')[0];
@@ -167,9 +170,9 @@
 
   // poids (facultatif) : { préfixe: poids } ; le préfixe d'un fait est ce qui précède le premier « | »
   function f1(faitsEtudiant, faitsSolution, poids) {
-    var a = new Set(faitsEtudiant),
+    const a = new Set(faitsEtudiant),
       b = new Set(faitsSolution);
-    var communs = [],
+    const communs = [],
       manquants = [],
       exces = [];
     b.forEach(function (f) {
@@ -180,17 +183,17 @@
     });
     if (!b.size && !a.size) return { score: 1, communs: communs, manquants: manquants, exces: exces };
     function somme(ens) {
-      var s = 0;
+      let s = 0;
       ens.forEach(function (f) {
-        var w = poids && poids[f.split('|')[0]];
+        const w = poids && poids[f.split('|')[0]];
         s += w == null ? 1 : w;
       });
       return s;
     }
-    var c = somme(communs),
+    const c = somme(communs),
       sa = somme(a),
       sb = somme(b);
-    var p = sa ? c / sa : 0,
+    const p = sa ? c / sa : 0,
       r = sb ? c / sb : 0;
     return { score: p + r ? (2 * p * r) / (p + r) : 0, communs: communs, manquants: manquants, exces: exces };
   }
@@ -198,11 +201,11 @@
   // Associe les éléments de deux listes par leur nom (clé exacte, puis nom voisin).
   // Renvoie { paires: [[a, b]], seulsA: [a], seulsB: [b] } ; nom(x) donne le nom.
   function apparier(listeA, listeB, nom, similarite) {
-    var restantsB = listeB.slice(),
-      paires = [],
-      seulsA = [];
+    const restantsB = listeB.slice(),
+      paires = [];
+    let seulsA = [];
     listeA.forEach(function (a) {
-      var i = restantsB.findIndex(function (b) {
+      const i = restantsB.findIndex(function (b) {
         return cle(nom(b)) === cle(nom(a));
       });
       if (i >= 0) {
@@ -212,14 +215,14 @@
     });
     // Seconde passe : nom voisin, puis similarité de contenu fournie par l'éditeur
     seulsA = seulsA.filter(function (a) {
-      var i = restantsB.findIndex(function (b) {
+      let i = restantsB.findIndex(function (b) {
         return voisins(nom(a), nom(b));
       });
       if (i < 0 && similarite) {
-        var meilleur = -1,
+        let meilleur = -1,
           score = 0.5;
         restantsB.forEach(function (b, k) {
-          var s = similarite(a, b);
+          const s = similarite(a, b);
           if (s > score) {
             score = s;
             meilleur = k;
@@ -243,18 +246,18 @@
   // (texte ou tableau de lignes), ou { texte, source, date, note }. Renvoie l'état enregistrable de ce
   // travail (celui d'un fichier td_results/), les erreurs de syntaxe et la note sur la copie.
   function travailPapier(ed, papier, options) {
-    var p = papier && typeof papier === 'object' && !Array.isArray(papier) ? papier : { texte: papier };
-    var texte = lignesDe(p.texte);
-    var r = ed.lire(texte, options || {});
-    var ecrit = ed.ecrire(r.modele, options || {});
-    var date = p.date ? new Date(p.date) : null;
+    const p = papier && typeof papier === 'object' && !Array.isArray(papier) ? papier : { texte: papier };
+    const texte = lignesDe(p.texte);
+    const r = ed.lire(texte, options || {});
+    const ecrit = ed.ecrire(r.modele, options || {});
+    const date = p.date ? new Date(p.date) : null;
     return {
       etat: {
         editeur: ed.nom,
         modele: r.modele,
         texte: texte !== ecrit ? texte : null,
         resume: ed.estVide(r.modele) ? 'vide' : 'commencé',
-        maj: date && !isNaN(date) ? date.toISOString() : '',
+        maj: date && !isNaN(date.getTime()) ? date.toISOString() : '',
         papier: { source: p.source || '', date: p.date || '' },
       },
       erreurs: r.erreurs,
@@ -278,16 +281,15 @@
 
   /* DOM (navigateur seulement) --------------------------------------------------- */
 
-  var NS_SVG = 'http://www.w3.org/2000/svg';
-
+  const NS_SVG = 'http://www.w3.org/2000/svg';
   function el(balise, classe, texte) {
-    var e = document.createElement(balise);
+    const e = document.createElement(balise);
     if (classe) e.className = classe;
     if (texte != null) e.textContent = texte;
     return e;
   }
   function svg(balise, attributs, parent) {
-    var e = document.createElementNS(NS_SVG, balise);
+    const e = document.createElementNS(NS_SVG, balise);
     if (attributs)
       Object.keys(attributs).forEach(function (k) {
         if (attributs[k] != null) e.setAttribute(k, attributs[k]);
@@ -296,12 +298,12 @@
     return e;
   }
   function texteSvg(parent, x, y, contenu, classe, ancre) {
-    var t = svg('text', { x: x, y: y, class: classe || null, 'text-anchor': ancre || null }, parent);
+    const t = svg('text', { x: x, y: y, class: classe || null, 'text-anchor': ancre || null }, parent);
     t.textContent = contenu;
     return t;
   }
   function bouton(texte, classe, action, titre) {
-    var b = el('button', 'bouton' + (classe ? ' ' + classe : ''), texte);
+    const b = el('button', 'bouton' + (classe ? ' ' + classe : ''), texte);
     b.type = 'button';
     if (titre) {
       b.title = titre;
@@ -312,12 +314,12 @@
   }
 
   // Largeur d'un texte, mesurée avec la police réelle de la page (canvas hors écran)
-  var mesureur = null;
+  let mesureur = null;
   // Rendu statique dans un cadre défilant : le SVG rétrécit avec la page, mais pas sous 65 % de
   // sa taille naturelle (au-delà, le texte devient illisible et le cadre défile)
   function cadreLisible(rendu, classe) {
-    var d = el('div', 'atelier-rendu' + (classe ? ' ' + classe : ''));
-    var w = rendu.getAttribute && Number(rendu.getAttribute('width'));
+    const d = el('div', 'atelier-rendu' + (classe ? ' ' + classe : ''));
+    const w = rendu.getAttribute && Number(rendu.getAttribute('width'));
     if (w && rendu.tagName.toLowerCase() === 'svg') rendu.style.minWidth = Math.round(w * 0.65) + 'px';
     d.appendChild(rendu);
     return d;
@@ -330,9 +332,9 @@
     return mesureur.measureText(String(texte)).width;
   }
   function police(variable, taille, graisse) {
-    var f = 'system-ui, sans-serif';
+    let f = 'system-ui, sans-serif';
     if (typeof document !== 'undefined') {
-      var v = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+      const v = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
       if (v) f = v;
     }
     return (graisse || 400) + ' ' + taille + 'px ' + f;
@@ -340,7 +342,7 @@
 
   // Petit émetteur d'événements
   function emetteur(objet) {
-    var auditeurs = {};
+    const auditeurs = {};
     objet.sur = function (nom, f) {
       (auditeurs[nom] = auditeurs[nom] || []).push(f);
       return objet;

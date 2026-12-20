@@ -1,3 +1,5 @@
+// Fichier généré depuis chemins.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Chemins de l'outil et conversions sûres entre URL et fichiers.
    Toute lecture ou écriture du serveur passe par ces fonctions : aucune ne
@@ -17,6 +19,7 @@ const espace = require('../../../ula/lib/espace');
 const QUIZ = path.resolve(__dirname, '..', '..'); // _outils/quiz
 const OUTILS = path.resolve(QUIZ, '..'); // _outils
 const RACINE = process.env.ULA_RACINE ? path.resolve(process.env.ULA_RACINE) : path.resolve(OUTILS, '..');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- lu à l'exécution, hors du programme
 const VERSION = require('../package.json').version;
 
 // Dossier local, hors de la racine : dépendances Node, fichiers temporaires,

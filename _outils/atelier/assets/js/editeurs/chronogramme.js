@@ -1,3 +1,5 @@
+// Fichier généré depuis chronogramme.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « chronogramme » (logique)
    --------------------------------------------------------------------------
@@ -20,15 +22,16 @@
    graduations (étiquettes des colonnes, à la place des instants : les bits
    à coder, « 1 0 0 1 » ou « 1001 »).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
-  var ETATS = [
+  const ETATS = [
     { code: 'x', libelle: 'Exécution' },
     { code: 'p', libelle: 'Prêt' },
     { code: 'b', libelle: 'Bloqué' },
@@ -40,15 +43,15 @@
   }
 
   function lire(texte, options) {
-    var erreurs = [],
-      debut = 0,
+    const erreurs = [];
+    let debut = 0,
       fin = 10,
       pas = 1,
-      etats = null,
-      brutes = [];
+      etats = null;
+    const brutes = [];
     S.lignes(texte).forEach(function (l) {
-      var t = l.texte,
-        x;
+      const t = l.texte;
+      let x;
       if ((x = t.match(/^temps\s+(-?\d+)\s*(?:\.\.|-|\s)\s*(-?\d+)(?:\s+pas\s+(\d+))?$/i))) {
         debut = Number(x[1]);
         fin = Number(x[2]);
@@ -93,7 +96,7 @@
         etats.push({ code: x[1], libelle: x[2].trim() });
         return;
       }
-      var i = t.indexOf(':');
+      const i = t.indexOf(':');
       if (i < 0) {
         erreurs.push(
           S.erreur(
@@ -110,18 +113,18 @@
     });
     if (fin <= debut) fin = debut + pas;
     etats = etats || (options && options.etats) || ETATS;
-    var codes = etats.map(function (e) {
+    const codes = etats.map(function (e) {
       return e.code;
     });
-    var n = (fin - debut) / pas,
+    const n = (fin - debut) / pas,
       lignes = [];
     brutes.forEach(function (b) {
       // Plusieurs lignes au même nom : elles complètent la même ligne du chronogramme
-      var deja = lignes.find(function (l) {
+      const deja = lignes.find(function (l) {
         return N.cle(l.nom) === N.cle(b.nom);
       });
-      var cases = deja ? deja.cases : [];
-      if (!deja) for (var k = 0; k < n; k++) cases.push(null);
+      const cases = deja ? deja.cases : [];
+      if (!deja) for (let k = 0; k < n; k++) cases.push(null);
       if (b.valeur && /^[^\s,\d-]+$/.test(b.valeur) && !/\s/.test(b.valeur)) {
         // Un caractère par case
         b.valeur.split('').forEach(function (c, k) {
@@ -153,7 +156,7 @@
           );
       } else if (b.valeur) {
         S.decouper(b.valeur, ',').forEach(function (seg) {
-          var s = seg.match(/^(\S)\s+(-?\d+)\s*-\s*(-?\d+)$/);
+          const s = seg.match(/^(\S)\s+(-?\d+)\s*-\s*(-?\d+)$/);
           if (!s) {
             erreurs.push(
               S.erreur(
@@ -178,7 +181,7 @@
             );
             return;
           }
-          var a = Number(s[2]),
+          const a = Number(s[2]),
             z = Number(s[3]);
           if (z <= a) {
             erreurs.push(
@@ -215,9 +218,9 @@
                 ),
               ),
             );
-          var k0 = Math.floor((Math.max(a, debut) - debut) / pas),
+          const k0 = Math.floor((Math.max(a, debut) - debut) / pas),
             k1 = Math.ceil((Math.min(z, fin) - debut) / pas);
-          for (var k = k0; k < k1; k++) cases[k] = s[1];
+          for (let k = k0; k < k1; k++) cases[k] = s[1];
         });
       }
       if (!deja) lignes.push({ nom: b.nom, cases: cases });
@@ -226,8 +229,8 @@
   }
 
   function segments(ligne, debut, pas) {
-    var res = [],
-      cour = null;
+    const res = [];
+    let cour = null;
     pas = pas || 1;
     ligne.cases.forEach(function (c, k) {
       if (cour && cour.code === c) {
@@ -243,9 +246,9 @@
 
   function ecrire(m) {
     if (!m) return '';
-    var pas = pasDe(m);
-    var t = ['temps ' + m.debut + '..' + m.fin + (pas !== 1 ? ' pas ' + pas : '')];
-    var defaut = JSON.stringify(m.etats) === JSON.stringify(ETATS);
+    const pas = pasDe(m);
+    const t = ['temps ' + m.debut + '..' + m.fin + (pas !== 1 ? ' pas ' + pas : '')];
+    const defaut = JSON.stringify(m.etats) === JSON.stringify(ETATS);
     if (!defaut)
       m.etats.forEach(function (e) {
         t.push('etat ' + e.code + ' ' + e.libelle);
@@ -268,12 +271,12 @@
     options = options || {};
     if (!m || !m.lignes.length)
       return [msg('info', tr("Le chronogramme est vide pour l'instant.", 'The timing diagram is empty for now.'))];
-    var res = [],
+    const res = [],
       actif = options.actif || 'x',
       pas = pasDe(m);
     if (options.processeurs) {
-      for (var k = 0; k < (m.fin - m.debut) / pas; k++) {
-        var en = m.lignes.filter(function (l) {
+      for (let k = 0; k < (m.fin - m.debut) / pas; k++) {
+        const en = m.lignes.filter(function (l) {
           return l.cases[k] === actif;
         });
         if (en.length > options.processeurs) {
@@ -319,14 +322,14 @@
       }
     }
     Object.keys(options.durees || {}).forEach(function (nom) {
-      var l = m.lignes.find(function (x) {
+      const l = m.lignes.find(function (x) {
         return x.nom.toLowerCase() === nom.toLowerCase();
       });
       if (!l) {
         res.push(msg('attention', tr('Il manque la ligne « ' + nom + ' ».', 'The line “' + nom + '” is missing.')));
         return;
       }
-      var d =
+      const d =
         l.cases.filter(function (c) {
           return c === actif;
         }).length * pas;
@@ -353,12 +356,12 @@
 
   function comparer(m, sol) {
     if (!sol) return null;
-    var ecarts = [],
-      justes = 0,
-      total = 0,
-      pas = pasDe(sol);
+    const ecarts = [];
+    let justes = 0,
+      total = 0;
+    const pas = pasDe(sol);
     sol.lignes.forEach(function (ls) {
-      var le = m.lignes.find(function (x) {
+      const le = m.lignes.find(function (x) {
         return N.cle(x.nom) === N.cle(ls.nom);
       });
       if (!le) {
@@ -368,8 +371,8 @@
         total += ls.cases.length;
         return;
       }
-      var fausses = [];
-      for (var t = sol.debut; t < sol.fin; t += pas) {
+      const fausses = [];
+      for (let t = sol.debut; t < sol.fin; t += pas) {
         total++;
         if (etatA(sol, ls, t) === etatA(m, le, t)) justes++;
         else fausses.push(t);
@@ -416,7 +419,7 @@
           ),
         );
     });
-    var score = total ? justes / total : 1;
+    const score = total ? justes / total : 1;
     return {
       score: score,
       ecarts: ecarts,
@@ -432,8 +435,8 @@
 
   // Débuts des cases fausses : [3, 4, 5, 9] -> « 3 à 5, 9 » (avec un pas de 50 : [500, 550, 700] -> « 500 à 550, 700 »)
   function plages(liste, pas) {
-    var res = [],
-      d = null,
+    const res = [];
+    let d = null,
       p = null;
     liste.concat([null]).forEach(function (t) {
       if (d !== null && t === p + pas) {
@@ -450,7 +453,7 @@
 
   // Niveau d'une case (entre -1 et 1) ; null : rien à tracer
   function niveauDe(options, code) {
-    var o = options || {};
+    const o = options || {};
     if (!o.niveaux) return null;
     if (code && o.niveaux[code] != null) return Math.max(-1, Math.min(1, Number(o.niveaux[code]) || 0));
     if (code) return 0;
@@ -459,15 +462,15 @@
 
   // Étiquettes des n colonnes : une liste, ou un texte coupé aux espaces (sinon un caractère par colonne)
   function graduationsDe(options, n) {
-    var g = options && options.graduations;
+    const g = options && options.graduations;
     if (g == null) return null;
-    var l = Array.isArray(g)
+    const l = Array.isArray(g)
       ? g.map(String)
       : /\s/.test(String(g).trim())
         ? String(g).trim().split(/\s+/)
         : String(g).split('');
-    var res = [];
-    for (var k = 0; k < n; k++) res.push(l[k] != null ? l[k] : '');
+    const res = [];
+    for (let k = 0; k < n; k++) res.push(l[k] != null ? l[k] : '');
     return res;
   }
 
@@ -501,9 +504,9 @@
       );
     },
     vide: function (options) {
-      var d = options && options.debut != null ? options.debut : 0,
+      const d = options && options.debut != null ? options.debut : 0,
         p = options && options.pas > 0 ? options.pas : 1;
-      var f = options && options.fin != null ? options.fin : d + 10 * p;
+      let f = options && options.fin != null ? options.fin : d + 10 * p;
       if (f <= d || (f - d) % p) f = d + Math.max(1, Math.ceil((f - d) / p)) * p;
       return { debut: d, fin: f, pas: p, etats: (options && options.etats) || ETATS.slice(), lignes: [] };
     },

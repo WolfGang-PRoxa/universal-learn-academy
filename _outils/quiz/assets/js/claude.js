@@ -1,3 +1,5 @@
+// Fichier généré depuis claude.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · panneau de conversation avec Claude (QuizApp.claude)
    --------------------------------------------------------------------------
@@ -20,15 +22,17 @@
    Sans serveur local, « Envoyer » copie la demande complète (contexte compris)
    et ouvre claude.ai dans un nouvel onglet.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     T = A.t;
-  var P = null; // éléments du panneau
-  var courant = null; // options de la conversation ouverte
-  var enCours = null; // appel en cours { annuler }
+  // null tant que le panneau n'est pas construit, et sans conversation ouverte
+  let P = null; // éléments du panneau
+  let courant = null; // options de la conversation ouverte
+  let enCours = null; // appel en cours { annuler }
 
   function construire() {
     P = {};
@@ -48,15 +52,15 @@
     }
     P.racine.setAttribute('role', 'complementary');
 
-    var tete = el('div', 'claude-tete');
-    var titres = el('div', 'claude-titres');
+    const tete = el('div', 'claude-tete');
+    const titres = el('div', 'claude-titres');
     P.titre = el('p', 'claude-titre');
     P.sousTitre = el('p', 'claude-sous-titre');
     titres.appendChild(P.titre);
     titres.appendChild(P.sousTitre);
     tete.insertAdjacentHTML('beforeend', '<span class="claude-logo">' + O.icone('claude') + '</span>');
     tete.appendChild(titres);
-    var fermerB = O.bouton('', 'bouton-icone-seul', fermer, 'fermer');
+    const fermerB = O.bouton('', 'bouton-icone-seul', fermer, 'fermer');
     tete.appendChild(fermerB);
     P.racine.appendChild(tete);
 
@@ -67,10 +71,10 @@
     P.fil.setAttribute('aria-live', 'polite');
     P.racine.appendChild(P.fil);
 
-    var bas = el('div', 'claude-bas');
+    const bas = el('div', 'claude-bas');
     P.suggestions = el('div', 'claude-suggestions');
     bas.appendChild(P.suggestions);
-    var saisie = el('div', 'claude-saisie');
+    const saisie = el('div', 'claude-saisie');
     P.champ = el('textarea', 'claude-champ');
     P.champ.rows = 2;
     P.champ.addEventListener('keydown', function (e) {
@@ -94,7 +98,7 @@
     saisie.appendChild(P.champ);
     saisie.appendChild(P.envoyer);
     bas.appendChild(saisie);
-    var pied = el('div', 'claude-pied');
+    const pied = el('div', 'claude-pied');
     P.nouvelle = O.bouton(T('claude.nouvelle'), 'discret petit', nouvelleConversation);
     pied.appendChild(P.nouvelle);
     P.mode = el('span', 'claude-mode');
@@ -121,7 +125,7 @@
 
   // Libellé de l'assistant : bouton qui ouvre son menu (le choisir, ou le configurer)
   function boutonIa() {
-    var b = el('button', 'claude-puce bouton-ia');
+    const b = el('button', 'claude-puce bouton-ia');
     b.type = 'button';
     b.textContent = A.connexion.assistant().nom;
     b.title = T('ia.menuTitre');
@@ -135,15 +139,16 @@
   function majInfos() {
     if (!P) return;
     P.infos.innerHTML = '';
-    var C = A.connexion;
+    const C = A.connexion;
     if (C.enLigne) P.infos.appendChild(boutonIa());
     if (C.claudeDisponible()) {
-      var u = C.etat.reglages.usages.aide;
-      var f = C.assistant().fournisseur;
+      const etat = C.etat;
+      const u = etat.reglages.usages.aide;
+      const f = C.assistant().fournisseur;
       // Claude : modèle et effort de l'usage « aide » ; ChatGPT : modèle de Codex et effort
       // de l'usage ; Gemini : son modèle seul
-      var modele = f === 'claude' ? u.modele : (C.etat.reglages[f] || {}).modele;
-      var effort = f === 'gemini' ? '' : u.effort;
+      const modele = f === 'claude' ? u.modele : (etat.reglages[f] || {}).modele;
+      const effort = f === 'gemini' ? '' : u.effort;
       P.infos.appendChild(
         el(
           'span',
@@ -154,10 +159,10 @@
           }),
         ),
       );
-      var q = f === 'claude' && C.etat.quota && C.etat.quota.unifiedWindows;
+      const q = f === 'claude' && etat.quota && etat.quota.unifiedWindows;
       if (q && q.five_hour) {
-        var pct = Math.round(q.five_hour.utilization * 100);
-        var puce = el('span', 'claude-puce' + (pct >= 90 ? ' alerte' : ''), T('claude.quota', { pourcent: pct }));
+        const pct = Math.round(q.five_hour.utilization * 100);
+        const puce = el('span', 'claude-puce' + (pct >= 90 ? ' alerte' : ''), T('claude.quota', { pourcent: pct }));
         puce.title =
           T('claude.quotaTitre') +
           (q.seven_day ? T('claude.quotaSemaine', { pourcent: Math.round(q.seven_day.utilization * 100) }) : '');
@@ -175,11 +180,11 @@
   }
 
   function bulle(message) {
-    var b = el(
+    const b = el(
       'div',
       'claude-message ' + (message.role === 'etudiant' ? 'etudiant' : message.role === 'note' ? 'note' : 'claude'),
     );
-    var corps = el('div', 'claude-corps');
+    const corps = el('div', 'claude-corps');
     if (message.role === 'claude') {
       corps.innerHTML = A.markdown(message.texte);
       O.enrichir(corps);
@@ -188,8 +193,8 @@
     }
     b.appendChild(corps);
     if (message.role === 'claude' && message.texte) {
-      var outils = el('div', 'claude-outils-message');
-      var c = O.bouton(
+      const outils = el('div', 'claude-outils-message');
+      const c = O.bouton(
         T('claude.copier'),
         'discret petit',
         function () {
@@ -208,9 +213,9 @@
 
   function afficherFil() {
     P.fil.innerHTML = '';
-    var msgs = courant.conversation.messages;
+    const msgs = courant.conversation.messages;
     if (!msgs.length) {
-      var vide = el('div', 'claude-vide');
+      const vide = el('div', 'claude-vide');
       vide.appendChild(el('p', null, courant.accueil || T('claude.accueil')));
       P.fil.appendChild(vide);
     }
@@ -222,9 +227,9 @@
 
   function afficherSuggestions() {
     P.suggestions.innerHTML = '';
-    var liste = typeof courant.suggestions === 'function' ? courant.suggestions() : courant.suggestions || [];
+    const liste = typeof courant.suggestions === 'function' ? courant.suggestions() : courant.suggestions || [];
     liste.forEach(function (s) {
-      var b = el('button', 'claude-suggestion', s.libelle);
+      const b = el('button', 'claude-suggestion', s.libelle);
       b.type = 'button';
       b.addEventListener('click', function () {
         if (s.remplir) {
@@ -254,8 +259,8 @@
 
   function texteHorsLigne(texte) {
     if (courant.texteHorsLigne) return courant.texteHorsLigne(texte);
-    var c = courant.contexte ? courant.contexte() : {};
-    var t = T('claude.demande') + '\n\n';
+    const c = courant.contexte ? courant.contexte() : {};
+    let t = T('claude.demande') + '\n\n';
     if (c.quiz)
       t +=
         T('resultats.demandeQuiz') +
@@ -263,7 +268,7 @@
         ' (' +
         [c.quiz.matiere, c.quiz.niveau].filter(Boolean).join(', ') +
         ')\n';
-    var q = c.question;
+    const q = c.question;
     if (q) {
       t += '\nQuestion ' + q.numero + ' (' + q.type + (q.theme ? ', ' + q.theme : '') + ') :\n' + q.enonce + '\n';
       if (q.details) t += '\n' + q.details + '\n';
@@ -282,13 +287,13 @@
   function envoyer(texte) {
     texte = String(texte || '').trim();
     if (!texte || enCours || !courant) return;
-    var conv = courant.conversation;
+    const conv = courant.conversation;
     P.champ.value = '';
     P.champ.style.height = '';
 
     if (!A.connexion.claudeDisponible()) {
       conv.messages.push({ role: 'etudiant', texte: texte, date: new Date().toISOString() });
-      var demande = texteHorsLigne(texte);
+      const demande = texteHorsLigne(texte);
       O.copier(demande)
         .then(function () {
           conv.messages.push({ role: 'note', texte: T('claude.demandeCopiee'), date: new Date().toISOString() });
@@ -308,29 +313,29 @@
       return;
     }
 
-    var ctx = courant.contexte ? courant.contexte() : {};
-    var etatQuestion = ctx.question ? JSON.stringify([ctx.question.corrigee, ctx.question.reponse]) : '';
+    const ctx = courant.contexte ? courant.contexte() : {};
+    const etatQuestion = ctx.question ? JSON.stringify([ctx.question.corrigee, ctx.question.reponse]) : '';
     conv.messages.push({ role: 'etudiant', texte: texte, date: new Date().toISOString() });
     afficherFil();
-    var enAttente = { role: 'claude', texte: '' };
-    var b = bulle(enAttente);
+    const enAttente = { role: 'claude', texte: '' };
+    const b = bulle(enAttente);
     b.classList.add('en-cours');
-    var etat = el('p', 'claude-etat', T('claude.reflechit'));
+    const etat = el('p', 'claude-etat', T('claude.reflechit'));
     b.appendChild(etat);
     P.fil.appendChild(b);
     defiler();
     occupe(true);
 
-    var texteRecu = '',
+    let texteRecu = '',
       peinture = null,
       modele = null;
     function peindre() {
       peinture = null;
-      var corps = b.querySelector('.claude-corps');
+      const corps = b.querySelector('.claude-corps');
       corps.innerHTML = A.markdown(texteRecu);
       defiler();
     }
-    var appel = A.connexion.flux(
+    const appel = A.connexion.flux(
       courant.route || 'claude/aide',
       {
         page: A.connexion.page(),
@@ -350,7 +355,7 @@
       },
       function (type, d) {
         if (type === 'bascule') {
-          var bascule = T('claude.bascule', {
+          const bascule = T('claude.bascule', {
             de: A.connexion.infosAssistant(d.de).nom,
             vers: A.connexion.infosAssistant(d.vers).nom,
           });
@@ -403,7 +408,7 @@
 
   function nouvelleConversation() {
     if (!courant || enCours) return;
-    var conv = courant.conversation;
+    const conv = courant.conversation;
     if (conv.messages.length && !window.confirm(T('claude.effacer'))) return;
     conv.messages.length = 0;
     conv.session = null;

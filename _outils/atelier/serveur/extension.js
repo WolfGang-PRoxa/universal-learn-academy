@@ -1,6 +1,8 @@
+// Fichier généré depuis extension.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Extension de l'atelier pour le serveur local (_outils/quiz/serveur) : routes
-   /api/atelier/… (chargée par _outils/quiz/serveur/lib/extensions.js).
+   /api/atelier/… (chargée par _outils/quiz/serveur/lib/extensions.ts).
 
      GET  travail?page=/explore/informatique/bases-de-donnees-3/generated_courses/td-01-x.html
                                   travail enregistré pour la page
@@ -20,7 +22,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
+const { tr } = langue;
 
 const PROMPTS = path.join(__dirname, 'prompts');
 const MOTIF_ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -176,6 +179,7 @@ async function api(route, req, res, o) {
     const b = await o.lireCorps(req);
     const session = UUID.test(b.session || '') ? b.session : crypto.randomUUID();
     const reprendre = Boolean(b.reprendre && UUID.test(b.session || ''));
+    // eslint-disable-next-line prefer-const -- le rappel peut le lire avant qu'il soit affecté
     let relais;
     const appel = o.claude.lancer({
       usage: 'aide',
@@ -274,4 +278,5 @@ function travauxMatiere(dossierMatiere, relatif, travail) {
   return res;
 }
 
-module.exports = { nom: 'atelier', api, travauxMatiere };
+const extension = { nom: 'atelier', api, travauxMatiere };
+module.exports = extension;

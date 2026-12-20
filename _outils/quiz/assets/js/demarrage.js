@@ -1,20 +1,23 @@
+// Fichier généré depuis demarrage.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · démarrage (dernier module chargé)
    Détecte le serveur local, complète la barre du haut (état de la
    connexion, qui ouvre le menu de l'assistant IA, portail, réglages), puis
    lance le quiz ou le portail.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     C = A.connexion,
     T = A.t;
 
   // cle : texte du bouton dans textes.js, refait quand la langue change
   function boutonBarre(classe, icone, cle, action) {
-    var b = el('button', 'bouton-barre ' + classe);
+    const b = el('button', 'bouton-barre ' + classe);
     b.type = 'button';
     b.innerHTML = O.icone(icone);
     function libeller() {
@@ -29,10 +32,10 @@
 
   // Témoin de connexion et boutons, avant le bouton de thème de la charte
   function completerBarre() {
-    var barre = document.querySelector('.barre');
+    const barre = document.querySelector('.barre');
     if (!barre || barre.querySelector('.etat-serveur')) return;
-    var groupe = el('div', 'barre-quiz');
-    var etat = el('button', 'etat-serveur');
+    const groupe = el('div', 'barre-quiz');
+    const etat = el('button', 'etat-serveur');
     etat.type = 'button';
     // Serveur joignable : menu de l'assistant IA (le choisir, ou le configurer)
     etat.addEventListener('click', function () {
@@ -57,13 +60,13 @@
       );
     }
     // Avant l'icône maison et le thème de la charte, qui restent côte à côte à droite
-    var suivant = barre.querySelector('.bouton-accueil') || barre.querySelector('.bouton-theme');
+    const suivant = barre.querySelector('.bouton-accueil') || barre.querySelector('.bouton-theme');
     if (suivant) barre.insertBefore(groupe, suivant);
     else barre.appendChild(groupe);
 
     function maj() {
-      var classe, texte, titre;
-      var a = C.etat && C.etat.assistant;
+      let classe, texte, titre;
+      const a = C.etat && C.etat.assistant;
       if (C.claudeDisponible()) {
         classe = 'ok';
         texte = C.assistant().nom;
@@ -89,16 +92,16 @@
   }
 
   function lancerQuiz(racine) {
-    var source = document.getElementById('quiz-donnees');
+    const source = document.getElementById('quiz-donnees');
     if (!source) return;
-    var d;
+    let d;
     try {
       d = JSON.parse(source.textContent);
     } catch (e) {
       erreur(racine, 'Données JSON illisibles : ' + e.message);
       return;
     }
-    var problemes = [];
+    const problemes = [];
     if (!d.id) problemes.push('identifiant « id » manquant');
     if (!Array.isArray(d.questions) || !d.questions.length) problemes.push('aucune question');
     (d.questions || []).forEach(function (q, i) {
@@ -114,10 +117,10 @@
     // Langue changée dans l'application : l'écran en cours est refait dans la nouvelle
     // langue (la réponse en cours de saisie est gardée)
     document.addEventListener('ula:langue', function () {
-      var q = A.quiz;
+      const q = A.quiz;
       if (q.ecran === 'accueil') q.accueil();
       else if (q.ecran === 'question' && q.session) {
-        var cle = q.questionCourante();
+        const cle = q.questionCourante();
         if (cle && q.session.valide[cle.id]) return; // correction affichée : rien à perdre, mais pas d'état à refaire
         q.enregistrer();
         q.afficherQuestion(q.session.index);
@@ -126,7 +129,7 @@
   }
 
   function erreur(racine, message) {
-    var d = el('div', 'quiz-erreur');
+    const d = el('div', 'quiz-erreur');
     d.appendChild(el('strong', null, T('moteur.erreur')));
     d.appendChild(el('pre', null, message));
     racine.appendChild(d);
@@ -159,9 +162,9 @@
       })
       .then(function (atelier) {
         if (atelier && atelier.brancherQuiz) atelier.brancherQuiz(A);
-        var quiz = document.querySelector('main.quiz');
+        const quiz = document.querySelector('main.quiz');
         if (quiz) lancerQuiz(quiz);
-        var portail = document.querySelector('main.portail');
+        const portail = document.querySelector('main.portail');
         if (portail) A.portail = new A.Portail(portail);
       })
       .catch(function (e) {

@@ -1,3 +1,5 @@
+// Fichier généré depuis claude.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Appels à Claude Code en mode non interactif (claude -p), avec le compte
    claude.ai connecté : l'usage est décompté de l'abonnement, pas facturé à
@@ -19,8 +21,10 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { tr } = require('./langue');
-const { spawn, spawnSync } = require('child_process');
+const langue = require('./langue');
+const { tr } = langue;
+const childProcess = require('child_process');
+const { spawn, spawnSync } = childProcess;
 const reglages = require('./reglages');
 
 const WINDOWS = process.platform === 'win32';
@@ -69,7 +73,10 @@ function comparerVersions(a, b) {
 function trouver(forcer) {
   const configure = reglages.lire().claude.executable;
   if (cache && cache.cle === configure && !forcer) return cache;
-  cache = { cle: configure, erreur: 'Claude Code est introuvable. Indiquer son chemin dans les réglages.' };
+  cache = {
+    cle: configure,
+    erreur: 'Claude Code est introuvable. Indiquer son chemin dans les réglages.',
+  };
   for (const c of candidats(configure)) {
     if (!c || !fs.existsSync(c) || c.endsWith('.cmd')) continue;
     const r = spawnSync(c, ['--version'], { encoding: 'utf8', timeout: 20000, windowsHide: true });
@@ -91,31 +98,12 @@ function arreterArbre(enfant) {
   else enfant.kill('SIGTERM');
 }
 
-function detailOutil(nom, entree) {
+function detailOutil(_nom, entree) {
   if (!entree || typeof entree !== 'object') return '';
   const v = entree.file_path || entree.path || entree.pattern || entree.command || entree.description || '';
   return String(v).replace(/\\/g, '/').slice(0, 160);
 }
 
-/*
-  options : {
-    usage        clé de reglages.USAGES (modèle et effort)
-    message      texte envoyé à Claude (entrée standard)
-    systeme      prompt système (remplace celui de Claude Code) ; null : prompt par défaut
-    session      identifiant (UUID) de la conversation
-    reprendre    true : poursuivre la conversation « session »
-    persistance  false : conversation jetable (non reprenable)
-    outils       liste --tools ("" : aucun) ; undefined : outils par défaut
-    autorises    liste --allowedTools
-    permission   --permission-mode
-    dossiers     dossiers accessibles en plus du dossier de travail (--add-dir)
-    schema       schéma JSON de la réponse (--json-schema)
-    cwd          dossier de travail
-    delai        durée maximale en ms
-    surEvenement fonction appelée pour chaque événement
-  }
-  Renvoie { promesse, arreter }.
-*/
 function lancerClaude(options) {
   const info = trouver();
   if (!info.executable) {
@@ -279,7 +267,13 @@ const NOMS = { claude: 'Claude', codex: 'ChatGPT', gemini: 'Gemini' };
 const OUTILS = { claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI' };
 
 function module_(f) {
-  return f === 'codex' ? require('./codex') : f === 'gemini' ? require('./gemini') : null;
+  return f === 'codex'
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+      require('./codex')
+    : f === 'gemini'
+      ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+        require('./gemini')
+      : null;
 }
 
 function fournisseur() {

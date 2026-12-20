@@ -1,9 +1,12 @@
+// Fichier généré depuis historique.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · historique d'annulation (Atelier.Historique)
    Garde des instantanés du modèle (en JSON). Un geste continu (glisser une
    classe, taper du texte) n'enregistre qu'un état : l'espace de travail
    appelle enregistrer() à la fin du geste.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
@@ -12,8 +15,9 @@
     this.etats = [];
     this.position = -1;
   }
-  Historique.prototype.enregistrer = function (modele) {
-    var s = JSON.stringify(modele);
+  const P = Historique.prototype;
+  P.enregistrer = function (modele) {
+    const s = JSON.stringify(modele);
     if (this.etats[this.position] === s) return false;
     this.etats = this.etats.slice(0, this.position + 1);
     this.etats.push(s);
@@ -21,23 +25,23 @@
     this.position = this.etats.length - 1;
     return true;
   };
-  Historique.prototype.peutAnnuler = function () {
+  P.peutAnnuler = function () {
     return this.position > 0;
   };
-  Historique.prototype.peutRetablir = function () {
+  P.peutRetablir = function () {
     return this.position < this.etats.length - 1;
   };
-  Historique.prototype.annuler = function () {
+  P.annuler = function () {
     if (!this.peutAnnuler()) return null;
     this.position--;
     return JSON.parse(this.etats[this.position]);
   };
-  Historique.prototype.retablir = function () {
+  P.retablir = function () {
     if (!this.peutRetablir()) return null;
     this.position++;
     return JSON.parse(this.etats[this.position]);
   };
-  Historique.prototype.vider = function (modele) {
+  P.vider = function (modele) {
     this.etats = [];
     this.position = -1;
     if (modele) this.enregistrer(modele);

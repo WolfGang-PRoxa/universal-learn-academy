@@ -29,7 +29,7 @@ Depuis le dossier `app/` :
 ## Ajouter une langue
 
 1. Copier `app/src/shared/i18n/en.ts` en `<code>.ts`, traduire chaque valeur sans toucher aux clés ni aux variables `{…}`, et l’ajouter à `LANGUES` et `DICTIONNAIRES` dans `app/src/main/i18n.ts` (et au type `Langue` de `app/src/shared/api.ts`).
-2. Ajouter la langue dans `_outils/app/textes.js`, dans `TEXTES_BARRE` de `_outils/charte/assets/cours.js`, dans `_outils/ula/assets/textes.js` et dans `_outils/quiz/assets/js/textes.js`, puis à `LANGUES` de `_outils/quiz/serveur/lib/langue.js` (messages du serveur). Les messages du serveur et des ateliers des TD (`_outils/atelier`) sont écrits en paires `tr("français", "English")` : une troisième langue demande de les passer en revue.
+2. Ajouter la langue dans `_outils/app/textes.ts`, dans `TEXTES_BARRE` de `_outils/charte/assets/cours.ts`, dans `_outils/ula/assets/textes.ts` et dans `_outils/quiz/assets/js/textes.ts`, puis à `LANGUES` de `_outils/quiz/serveur/lib/langue.ts` (messages du serveur). Les messages du serveur et des ateliers des TD (`_outils/atelier`) sont écrits en paires `tr("français", "English")` : une troisième langue demande de les passer en revue.
 3. Traduire les pages dans `app/resources/doc/<code>/` et ajouter les titres de groupes dans `sommaire.json`.
 4. Lancer `npm run check` : il signale toute clé manquante, toute variable différente et toute page absente.
 

@@ -1,3 +1,5 @@
+// Fichier généré depuis code.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · code exécutable (QuizApp.code et type « code »)
    --------------------------------------------------------------------------
@@ -10,32 +12,45 @@
    - activerExtraits() : bouton « Exécuter » sur les blocs
      <pre data-executer="sql" data-jeu="emp"> des énoncés et explications.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     T = A.t,
     Tn = A.tn;
-  var NOMS = { sql: 'SQL', python: 'Python', javascript: 'JavaScript', c: 'C', 'c-posix': 'C POSIX' };
-  var LANGUE_HLJS = { sql: 'sql', python: 'python', javascript: 'javascript', c: 'c', 'c-posix': 'c' };
+  const NOMS = {
+    sql: 'SQL',
+    python: 'Python',
+    javascript: 'JavaScript',
+    c: 'C',
+    'c-posix': 'C POSIX',
+  };
+  const LANGUE_HLJS = {
+    sql: 'sql',
+    python: 'python',
+    javascript: 'javascript',
+    c: 'c',
+    'c-posix': 'c',
+  };
 
   /* Éditeur ----------------------------------------------------------------- */
 
   function editeur(parent, options) {
     options = options || {};
     // options.hljs : nom d'une langue highlight.js enregistrée ailleurs (syntaxes de l'atelier)
-    var langue = options.hljs || LANGUE_HLJS[options.langage] || 'plaintext';
-    var boite = el('div', 'editeur');
-    var gouttiere = el('div', 'editeur-lignes');
+    const langue = options.hljs || LANGUE_HLJS[options.langage] || 'plaintext';
+    const boite = el('div', 'editeur');
+    const gouttiere = el('div', 'editeur-lignes');
     gouttiere.setAttribute('aria-hidden', 'true');
-    var cadre = el('div', 'editeur-cadre');
-    var rendu = el('pre', 'editeur-rendu');
+    const cadre = el('div', 'editeur-cadre');
+    const rendu = el('pre', 'editeur-rendu');
     rendu.setAttribute('aria-hidden', 'true');
-    var codeRendu = el('code', 'hljs language-' + langue);
+    const codeRendu = el('code', 'hljs language-' + langue);
     rendu.appendChild(codeRendu);
-    var saisie = el('textarea', 'editeur-saisie');
+    const saisie = el('textarea', 'editeur-saisie');
     saisie.spellcheck = false;
     saisie.setAttribute('autocapitalize', 'off');
     saisie.setAttribute('autocomplete', 'off');
@@ -49,8 +64,8 @@
     parent.appendChild(boite);
 
     function peindre() {
-      var v = saisie.value;
-      var h = window.hljs;
+      const v = saisie.value;
+      const h = window.hljs;
       if (h && h.getLanguage(langue)) {
         try {
           codeRendu.innerHTML = h.highlight(v, { language: langue, ignoreIllegals: true }).value + '\n';
@@ -60,10 +75,10 @@
       } else {
         codeRendu.textContent = v + '\n';
       }
-      var n = v.split('\n').length;
+      const n = v.split('\n').length;
       if (gouttiere.childElementCount !== n) {
-        var t = [];
-        for (var i = 1; i <= n; i++) t.push(i);
+        const t = [];
+        for (let i = 1; i <= n; i++) t.push(i);
         gouttiere.textContent = t.join('\n');
       }
       boite.style.setProperty('--lignes', String(Math.min(26, Math.max(options.lignes || 5, n + 1))));
@@ -95,7 +110,7 @@
         return;
       }
       if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) {
-        var d = saisie.selectionStart,
+        const d = saisie.selectionStart,
           f = saisie.selectionEnd,
           v = saisie.value;
         if (d === f && !e.shiftKey) {
@@ -104,18 +119,18 @@
           return;
         }
         e.preventDefault();
-        var debut = debutLigne(d),
+        const debut = debutLigne(d),
           bloc = v.slice(debut, f);
-        var nouveau = e.shiftKey ? bloc.replace(/^( {1,4}|\t)/gm, '') : bloc.replace(/^/gm, '    ');
+        const nouveau = e.shiftKey ? bloc.replace(/^( {1,4}|\t)/gm, '') : bloc.replace(/^/gm, '    ');
         saisie.setSelectionRange(debut, f);
         inserer(nouveau);
         saisie.setSelectionRange(debut, debut + nouveau.length);
         return;
       }
       if (e.key === 'Enter' && !e.shiftKey) {
-        var p = saisie.selectionStart,
+        const p = saisie.selectionStart,
           ligne = saisie.value.slice(debutLigne(p), p);
-        var retrait = (ligne.match(/^[ \t]*/) || [''])[0];
+        let retrait = (ligne.match(/^[ \t]*/) || [''])[0];
         if (/[:{([]\s*$/.test(ligne)) retrait += '    ';
         e.preventDefault();
         inserer('\n' + retrait);
@@ -147,7 +162,7 @@
   /* Affichage des résultats d'exécution ------------------------------------------- */
 
   function tableSql(r, titre) {
-    var bloc = el('div', 'sortie-sql');
+    const bloc = el('div', 'sortie-sql');
     if (titre) bloc.appendChild(el('p', 'sortie-titre', titre));
     if (r.erreur) {
       bloc.appendChild(el('pre', 'brut sortie-erreur', r.erreur));
@@ -157,8 +172,8 @@
       bloc.appendChild(el('p', 'sortie-message', r.message));
       return bloc;
     }
-    var cadre = el('div', 'tableau compact mono sortie-table');
-    var t = el('table'),
+    const cadre = el('div', 'tableau compact mono sortie-table');
+    const t = el('table'),
       tete = el('thead'),
       tr = el('tr');
     r.colonnes.forEach(function (c) {
@@ -166,9 +181,9 @@
     });
     tete.appendChild(tr);
     t.appendChild(tete);
-    var corps = el('tbody');
+    const corps = el('tbody');
     r.lignes.forEach(function (l) {
-      var ligne = el('tr');
+      const ligne = el('tr');
       l.forEach(function (v) {
         ligne.appendChild(v === null ? el('td', 'nul', 'NULL') : el('td', null, v));
       });
@@ -188,7 +203,7 @@
   }
 
   function sortieProgramme(x, titre) {
-    var bloc = el('div', 'sortie-programme');
+    const bloc = el('div', 'sortie-programme');
     if (titre) bloc.appendChild(el('p', 'sortie-titre', titre));
     bloc.appendChild(el('pre', 'brut sortie-texte', x.sortie || T('code.aucuneSortie')));
     if (x.erreur) bloc.appendChild(el('pre', 'brut sortie-erreur', x.erreur));
@@ -225,7 +240,7 @@
   }
 
   function scriptJeu(nom) {
-    var j = nom && A.donnees && A.donnees.jeux && A.donnees.jeux[nom];
+    const j = nom && A.donnees && A.donnees.jeux && A.donnees.jeux[nom];
     return j ? j.script : '';
   }
 
@@ -261,7 +276,7 @@
 
   function valeurNormale(v) {
     if (v === null || v === undefined) return '∅';
-    var s = String(v).trim();
+    const s = String(v).trim();
     if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return String(Math.round(Number(s) * 1e6) / 1e6);
     return s;
   }
@@ -277,7 +292,7 @@
       };
     }
     if (q.colonnes === true) {
-      var noms = function (r) {
+      const noms = function (r) {
         return r.colonnes
           .map(function (c) {
             return c.toLowerCase();
@@ -290,16 +305,16 @@
     if (obtenu.total !== attendu.total) {
       return { ok: false, message: T('code.sql.nbLignes', { n: obtenu.total, attendu: attendu.total }) };
     }
-    var cle = function (l) {
+    const cle = function (l) {
       return JSON.stringify(l.map(valeurNormale));
     };
-    var a = obtenu.lignes.map(cle),
+    const a = obtenu.lignes.map(cle),
       b = attendu.lignes.map(cle);
     if (!q.ordre) {
       a.sort();
       b.sort();
     }
-    for (var i = 0; i < a.length; i++) {
+    for (let i = 0; i < a.length; i++) {
       if (a[i] !== b[i]) return { ok: false, message: q.ordre ? T('code.sql.ordre') : T('code.sql.lignesFausses') };
     }
     return { ok: true, message: q.ordre ? T('code.sql.okOrdre') : T('code.sql.ok') };
@@ -324,16 +339,16 @@
   /* Type de question « code » ----------------------------------------------------------- */
 
   function zoneJeu(q) {
-    var j = q.jeu && A.donnees && A.donnees.jeux && A.donnees.jeux[q.jeu];
+    const j = q.jeu && A.donnees && A.donnees.jeux && A.donnees.jeux[q.jeu];
     if (!j) return null;
-    var d = el('details', 'jeu-donnees');
+    const d = el('details', 'jeu-donnees');
     d.appendChild(el('summary', null, T('code.donnees', { titre: j.titre || q.jeu })));
     if (j.description) d.appendChild(html('div', 'jeu-description', j.description));
-    var p = el('pre');
-    var c = el('code', 'language-sql');
+    const p = el('pre');
+    const c = el('code', 'language-sql');
     c.textContent = j.script;
     p.appendChild(c);
-    var voir = el('details', 'jeu-script');
+    const voir = el('details', 'jeu-script');
     voir.appendChild(el('summary', null, T('code.script')));
     voir.appendChild(p);
     d.appendChild(voir);
@@ -342,17 +357,17 @@
 
   A.types.code = {
     consigne: function (q) {
-      var n = tests(q).length;
+      const n = tests(q).length;
       if (q.langage === 'sql') return T('code.consigne.sql');
-      var langage = NOMS[q.langage] || q.langage;
+      const langage = NOMS[q.langage] || q.langage;
       return n
         ? Tn('code.consigne.tests', n, { langage: langage })
         : T('code.consigne.programme', { langage: langage });
     },
     rendre: function (q, zone, etat, ancienne) {
-      var jeu = zoneJeu(q);
+      const jeu = zoneJeu(q);
       if (jeu) zone.appendChild(jeu);
-      var ed = editeur(zone, {
+      const ed = editeur(zone, {
         langage: q.langage,
         valeur: ancienne != null ? ancienne : q.depart || '',
         lignes: q.lignes || (q.langage === 'sql' ? 5 : 9),
@@ -360,8 +375,8 @@
           executer();
         },
       });
-      var barre = el('div', 'code-barre');
-      var b = O.bouton(
+      const barre = el('div', 'code-barre');
+      const b = O.bouton(
         T('code.executer'),
         'petit',
         function () {
@@ -374,20 +389,20 @@
         el('span', 'code-aide', A.connexion.executable(q.langage) ? T('code.raccourci') : messageHorsLigne()),
       );
       zone.appendChild(barre);
-      var sortie = el('div', 'code-sortie');
+      const sortie = el('div', 'code-sortie');
       sortie.hidden = true;
       sortie.setAttribute('aria-live', 'polite');
       zone.appendChild(sortie);
       function executer() {
         etat.executions = (etat.executions || 0) + 1;
-        var code = ed.valeur();
+        let code = ed.valeur();
         if (q.harnais && q.langage !== 'sql') code += '\n' + q.harnais;
         lancer(q.langage, code, scriptJeu(q.jeu), sortie, b);
         zone.dispatchEvent(new Event('change', { bubbles: true }));
       }
       return {
         lire: function () {
-          var v = ed.valeur();
+          const v = ed.valeur();
           return v.trim() ? v : null;
         },
         verrouiller: function () {
@@ -412,17 +427,17 @@
           .executer({ langage: 'sql', jeu: scriptJeu(q.jeu), requetes: [v, q.solution] })
           .then(function (r) {
             if (r.erreur) return { score: null, rapport: { type: 'indisponible', message: r.erreur } };
-            var c = comparerSql(r.resultats[0], r.resultats[1], q);
+            const c = comparerSql(r.resultats[0], r.resultats[1], q);
             return {
               score: c.ok ? 1 : 0,
               rapport: { type: 'sql', message: c.message, obtenu: r.resultats[0], attendu: r.resultats[1] },
             };
           });
       }
-      var liste = tests(q);
+      const liste = tests(q);
       if (!liste.length)
         return Promise.resolve({ score: null, rapport: { type: 'indisponible', message: T('code.sansTest') } });
-      var code = v + (q.harnais ? '\n' + q.harnais : '');
+      const code = v + (q.harnais ? '\n' + q.harnais : '');
       return A.connexion
         .executer({
           langage: q.langage,
@@ -434,9 +449,9 @@
         .then(function (r) {
           if (r.compilation) return { score: 0, rapport: { type: 'tests', compilation: r.compilation, tests: [] } };
           if (r.erreur) return { score: null, rapport: { type: 'indisponible', message: r.erreur } };
-          var res = liste.map(function (t, i) {
-            var x = r.executions[i] || {};
-            var ok = sortieNormale(x.sortie) === sortieNormale(t.sortie);
+          const res = liste.map(function (t, i) {
+            const x = r.executions[i] || {};
+            const ok = sortieNormale(x.sortie) === sortieNormale(t.sortie);
             return {
               nom: t.nom || T('code.test', { n: i + 1 }),
               entree: t.entree || '',
@@ -446,7 +461,7 @@
               ok: ok,
             };
           });
-          var passes = res.filter(function (x) {
+          const passes = res.filter(function (x) {
             return x.ok;
           }).length;
           return {
@@ -460,13 +475,13 @@
     },
     resume: function (q, v) {
       if (v == null) return null;
-      var c = el('code', 'language-' + (LANGUE_HLJS[q.langage] || 'plaintext'));
+      const c = el('code', 'language-' + (LANGUE_HLJS[q.langage] || 'plaintext'));
       c.textContent = v;
       return '<pre>' + c.outerHTML + '</pre>';
     },
     solution: function (q) {
       if (!q.solution) return '<em>' + T('code.pasDeSolution') + '</em>';
-      var c = el('code', 'language-' + (LANGUE_HLJS[q.langage] || 'plaintext'));
+      const c = el('code', 'language-' + (LANGUE_HLJS[q.langage] || 'plaintext'));
       c.textContent = q.solution;
       return '<pre>' + c.outerHTML + '</pre>';
     },
@@ -474,11 +489,11 @@
       return v == null ? null : '```' + q.langage + '\n' + v + '\n```';
     },
     details: function (q) {
-      var t = T('code.details.question', { langage: NOMS[q.langage] || q.langage });
-      var j = q.jeu && A.donnees && A.donnees.jeux && A.donnees.jeux[q.jeu];
+      let t = T('code.details.question', { langage: NOMS[q.langage] || q.langage });
+      const j = q.jeu && A.donnees && A.donnees.jeux && A.donnees.jeux[q.jeu];
       if (j) t += '\n' + T('code.details.jeu', { jeu: q.jeu }) + '\n```sql\n' + j.script.slice(0, 3000) + '\n```';
       if (q.depart) t += '\n' + T('code.details.depart') + '\n```' + q.langage + '\n' + q.depart + '\n```';
-      var l = tests(q);
+      const l = tests(q);
       if (l.length)
         t +=
           '\n' +
@@ -496,7 +511,7 @@
 
   // Rapport de correction d'une question de code, affiché dans le retour et la revue
   function rapport(r) {
-    var bloc = el('div', 'code-rapport');
+    const bloc = el('div', 'code-rapport');
     if (!r) return bloc;
     // Rapports d'autres types de questions (A.rapports[type], par exemple l'atelier)
     if (A.rapports && A.rapports[r.type]) {
@@ -505,7 +520,7 @@
     }
     if (r.message) bloc.appendChild(el('p', 'code-rapport-message', r.message));
     if (r.type === 'sql') {
-      var cols = el('div', 'colonnes');
+      const cols = el('div', 'colonnes');
       cols.appendChild(tableSql(r.obtenu, T('code.votreResultat')));
       cols.appendChild(tableSql(r.attendu, T('code.resultatAttendu')));
       bloc.appendChild(cols);
@@ -515,10 +530,10 @@
         bloc.appendChild(el('pre', 'brut sortie-erreur', r.compilation));
       }
       (r.tests || []).forEach(function (t) {
-        var d = el('details', 'test-resultat ' + (t.ok ? 'juste' : 'faux'));
+        const d = el('details', 'test-resultat ' + (t.ok ? 'juste' : 'faux'));
         if (!t.ok) d.open = true;
         d.appendChild(el('summary', null, (t.ok ? '✓ ' : '✗ ') + t.nom));
-        var g = el('div', 'test-detail');
+        const g = el('div', 'test-detail');
         if (t.entree) {
           g.appendChild(el('p', 'sortie-titre', T('code.entree')));
           g.appendChild(el('pre', 'brut sortie-texte', t.entree));
@@ -539,28 +554,28 @@
 
   function activerExtraits(zone) {
     zone.querySelectorAll('pre[data-executer]').forEach(function (pre) {
-      var figure = pre.closest('figure.code') || pre;
+      const figure = pre.closest('figure.code') || pre;
       if (figure.dataset.executable) return;
       figure.dataset.executable = '1';
-      var langage = pre.dataset.executer;
-      var legende = figure.querySelector('figcaption');
-      var b = O.bouton(T('code.essayer'), 'bouton-essayer', null, 'executer');
+      const langage = pre.dataset.executer;
+      const legende = figure.querySelector('figcaption');
+      const b = O.bouton(T('code.essayer'), 'bouton-essayer', null, 'executer');
       if (legende) legende.insertBefore(b, legende.lastChild);
       else figure.insertAdjacentElement('afterend', b);
-      var atelier = null;
+      let atelier = null;
       b.addEventListener('click', function () {
         if (atelier) {
           atelier.hidden = !atelier.hidden;
           return;
         }
         atelier = el('div', 'atelier-code');
-        var ed = editeur(atelier, { langage: langage, valeur: pre.textContent.replace(/\n$/, ''), surExecuter: go });
-        var barre = el('div', 'code-barre');
-        var run = O.bouton(T('code.executer'), 'petit', go, 'executer');
+        const ed = editeur(atelier, { langage: langage, valeur: pre.textContent.replace(/\n$/, ''), surExecuter: go });
+        const barre = el('div', 'code-barre');
+        const run = O.bouton(T('code.executer'), 'petit', go, 'executer');
         barre.appendChild(run);
         barre.appendChild(el('span', 'code-aide', T('code.modifier')));
         atelier.appendChild(barre);
-        var sortie = el('div', 'code-sortie');
+        const sortie = el('div', 'code-sortie');
         sortie.hidden = true;
         atelier.appendChild(sortie);
         figure.insertAdjacentElement('afterend', atelier);

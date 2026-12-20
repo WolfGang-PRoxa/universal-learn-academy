@@ -38,7 +38,7 @@ Règle d'or : **rien de ce que l'utilisateur produit n'est écrit dans `explore/
 - `/index.html` est l'accueil dynamique (`accueil.html`) : volet des profils, cursus, catalogue (onglets « Installés sur ce poste » et « Tous les cours »), outils. Un accueil de domaine absent (cours téléchargés) l'est aussi, filtré sur le domaine.
 - Une page d'un cours non installé renvoie au catalogue.
 
-Routes de l'extension (`serveur/extension.js`) : `POST profils` (avec `cursus`, `telecharger`), `POST cursus/appliquer`, `POST catalogue/installer-tout`, `GET catalogue/travail`, `POST catalogue/verifier`, `POST catalogue/installer-pack`, `POST cursus/ajouter-pack`, `GET etat`, `PUT profil`, `POST profils`, `POST profils/renommer`, `POST profils/supprimer` (`{ nom, confirmation }`, le nom retapé), `GET cursus`, `POST cursus/dossier|renommer|deplacer|retirer|ajouter`, `GET catalogue`, `POST catalogue/installer|supprimer`, `POST proposer`, `POST ouvrir`.
+Routes de l'extension (`serveur/extension.ts`) : `POST profils` (avec `cursus`, `telecharger`), `POST cursus/appliquer`, `POST catalogue/installer-tout`, `GET catalogue/travail`, `POST catalogue/verifier`, `POST catalogue/installer-pack`, `POST cursus/ajouter-pack`, `GET etat`, `PUT profil`, `POST profils`, `POST profils/renommer`, `POST profils/supprimer` (`{ nom, confirmation }`, le nom retapé), `GET cursus`, `POST cursus/dossier|renommer|deplacer|retirer|ajouter`, `GET catalogue`, `POST catalogue/installer|supprimer`, `POST proposer`, `POST ouvrir`.
 
 ## Catalogue à la demande
 
@@ -94,7 +94,7 @@ npm run catalogue -- cursus-ajouter-pack mathematiques licence-1-mathematiques
 Un cours fait dans son espace (un dossier avec `generated_courses/` ou `generated_quizzes/`, sans lien) se propose depuis l'accueil (« Proposer ce cours… ») :
 
 1. l'archive ne prend que les pages générées et la fiche du cours : ni sources d'enseignants (PDF, diapositives, sujets), ni travail, ni données personnelles ;
-2. le contrôle est bloquant (`lib/proposition.js`, mêmes règles que les builds : `lib/regles.js`), avec en plus les types de fichiers (pages, styles, scripts, données, images), les chemins locaux (`C:\Users\…`, `/home/…`) et le nom du profil ;
+2. le contrôle est bloquant (`lib/proposition.ts`, mêmes règles que les builds : `lib/regles.ts`), avec en plus les types de fichiers (pages, styles, scripts, données, images), les chemins locaux (`C:\Users\…`, `/home/…`) et le nom du profil ;
 3. l'archive est écrite dans `propositions/`, et une issue préremplie du dépôt public s'ouvre : on y joint l'archive.
 
 Côté catalogue : `cd app && npm run accepter-proposition -- <archive.zip> [--domaine d] [--id id] [--essai]` refait les contrôles, range le cours dans `explore/<domaine>/<id>/` (liens depuis la racine du serveur rendus relatifs), lance les vérificateurs et refait les accueils de domaine.
@@ -105,15 +105,29 @@ Côté catalogue : `cd app && npm run accepter-proposition -- <archive.zip> [--d
 _outils/ula/
 ├── README.md
 ├── accueil.html          accueil dynamique (servi à la place de index.html)
-├── assets/               accueil.js, accueil.css, textes.js (textes de l'accueil en français et en anglais)
+├── cadre-soumission.html cadre de suivi des soumissions
+├── assets/
+│   ├── accueil.ts        page de l'accueil (profils, cursus, catalogue, soumissions)
+│   ├── admin-soumissions.ts  soumissions reçues (administrateur du catalogue)
+│   ├── cadre-soumission.ts   cadre de suivi des soumissions
+│   ├── textes.ts         textes de l'accueil en français et en anglais
+│   ├── globales.d.ts     globales partagées par ces pages, réponses de l'API qu'elles lisent
+│   └── accueil.css, cadre-soumission.css
 ├── lib/
-│   ├── espace.js         catalogue local, profils, cursus, dossier de travail d'une page
-│   ├── catalogue.js      catalogue en ligne : lecture, téléchargement, installation
-│   ├── proposition.js    « Proposer ce cours » : contrôle et archive
-│   ├── regles.js         données personnelles : ce qui ne se publie jamais
-│   └── zip.js            archives zip, sans dépendance
-└── serveur/extension.js  routes /api/ula/… du serveur local
+│   ├── types.d.ts        types partagés (catalogue, profils, cursus, soumissions)
+│   ├── espace.ts         catalogue local, profils, cursus, dossier de travail d'une page
+│   ├── catalogue.ts      catalogue en ligne : lecture, téléchargement, installation
+│   ├── proposition.ts    « Proposer ce cours » : contrôle et archive
+│   ├── soumission.ts     soumissions : création, vérification, correction, suivi
+│   ├── envoi.ts          envoi au service de soumission et suivi de l'état distant
+│   ├── admin.ts          soumissions reçues : liste, analyse par l'IA, décision
+│   ├── sortes.ts         packs et cursus composés depuis un dossier du cursus
+│   ├── regles.ts         données personnelles : ce qui ne se publie jamais
+│   └── zip.ts            archives zip, sans dépendance
+└── serveur/extension.ts  routes /api/ula/… du serveur local
 ```
+
+Le code est en TypeScript (2.16.0). Chaque `.ts` a, à côté de lui, son `.js` compilé et commité : c'est lui que chargent le serveur local et les pages, sans étape de construction. On ne modifie jamais ces `.js` à la main : après une modification d'un `.ts`, `npm run outils-ts` (dans `app/`) les refait, et `npm run check` échoue si l'un d'eux n'est pas à jour. `lib/` et `serveur/` restent en CommonJS (`import x = require('…')`, `export =`) ; les pages de `assets/` restent des scripts classiques du navigateur, sans module, qui se partagent `window.ULA_*`.
 
 ## Historique
 

@@ -1,3 +1,5 @@
+// Fichier généré depuis canevas.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · canevas SVG (Atelier.Canevas) et géométrie (Atelier.geometrie)
    --------------------------------------------------------------------------
@@ -13,10 +15,11 @@
    Les rappels (options) préviennent la vue : surSelection, surDeplacer,
    surFinGeste, surDoubleClic, surLier, surSupprimer, surClic.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     tr = A.tr,
     GRILLE = 10;
 
@@ -24,14 +27,14 @@
 
   // Point du bord d'un rectangle { x, y, l, h } sur la droite qui va du centre vers (px, py)
   function bordRect(r, px, py) {
-    var cx = r.x + r.l / 2,
+    const cx = r.x + r.l / 2,
       cy = r.y + r.h / 2,
       dx = px - cx,
       dy = py - cy;
     if (!dx && !dy) return { x: cx, y: cy };
-    var sx = dx ? r.l / 2 / Math.abs(dx) : Infinity,
+    const sx = dx ? r.l / 2 / Math.abs(dx) : Infinity,
       sy = dy ? r.h / 2 / Math.abs(dy) : Infinity;
-    var s = Math.min(sx, sy);
+    const s = Math.min(sx, sy);
     return { x: cx + dx * s, y: cy + dy * s };
   }
   function dedans(r, x, y) {
@@ -39,9 +42,9 @@
   }
   // Point où le segment (x0, y0) -> (x1, y1), parti de l'intérieur du rectangle, en sort
   function sortieRect(r, x0, y0, x1, y1) {
-    var dx = x1 - x0,
-      dy = y1 - y0,
-      t = Infinity;
+    const dx = x1 - x0,
+      dy = y1 - y0;
+    let t = Infinity;
     if (dx > 0) t = Math.min(t, (r.x + r.l - x0) / dx);
     if (dx < 0) t = Math.min(t, (r.x - x0) / dx);
     if (dy > 0) t = Math.min(t, (r.y + r.h - y0) / dy);
@@ -51,19 +54,19 @@
     return { x: x0 + dx * t, y: y0 + dy * t };
   }
   function bordCercle(cx, cy, rayon, px, py) {
-    var dx = px - cx,
+    const dx = px - cx,
       dy = py - cy,
       d = Math.sqrt(dx * dx + dy * dy) || 1;
     return { x: cx + (dx / d) * rayon, y: cy + (dy / d) * rayon };
   }
   function longueur(x1, y1, x2, y2) {
-    var dx = x2 - x1,
+    const dx = x2 - x1,
       dy = y2 - y1;
     return Math.sqrt(dx * dx + dy * dy);
   }
   // Point à la distance d de (x1, y1) vers (x2, y2), décalé de p perpendiculairement
   function pointSur(x1, y1, x2, y2, d, p) {
-    var L = longueur(x1, y1, x2, y2) || 1,
+    const L = longueur(x1, y1, x2, y2) || 1,
       ux = (x2 - x1) / L,
       uy = (y2 - y1) / L;
     return { x: x1 + ux * d - uy * (p || 0), y: y1 + uy * d + ux * (p || 0) };
@@ -72,7 +75,7 @@
   // forme : ouverte | triangle | pleine | losange | losange-plein ; renvoie { d, recul }
   function pointe(x1, y1, x2, y2, forme, taille) {
     taille = taille || 12;
-    var L = longueur(x1, y1, x2, y2) || 1,
+    const L = longueur(x1, y1, x2, y2) || 1,
       ux = (x2 - x1) / L,
       uy = (y2 - y1) / L,
       px = -uy,
@@ -80,7 +83,7 @@
     function pt(a, b) {
       return (x2 - ux * a + px * b).toFixed(1) + ' ' + (y2 - uy * a + py * b).toFixed(1);
     }
-    var l = taille * 0.5;
+    const l = taille * 0.5;
     switch (forme) {
       case 'ouverte':
         return { d: 'M' + pt(taille, l) + ' L' + pt(0, 0) + ' L' + pt(taille, -l), recul: 0, ouverte: true };
@@ -123,10 +126,10 @@
 
   /* Canevas ---------------------------------------------------------------------- */
 
-  var compteur = 0;
+  let compteur = 0;
 
   function Canevas(conteneur, options) {
-    var self = this;
+    const self = this;
     this.options = options = options || {};
     this.id = 'cv' + ++compteur;
     this.vue = { x: 0, y: 0, echelle: 1 };
@@ -139,8 +142,8 @@
     // Hauteur donnée en pixels pour une page à 16 px ; en rem, elle suit l'échelle de la page
     if (options.hauteur) this.racine.style.setProperty('--hauteur', options.hauteur / 16 + 'rem');
     this.svg = N.svg('svg', { class: 'atelier-svg', width: '100%', height: '100%' }, this.racine);
-    var defs = N.svg('defs', null, this.svg);
-    var motif = N.svg(
+    const defs = N.svg('defs', null, this.svg);
+    const motif = N.svg(
       'pattern',
       { id: this.id + '-grille', width: GRILLE * 2, height: GRILLE * 2, patternUnits: 'userSpaceOnUse' },
       defs,
@@ -162,7 +165,7 @@
     this.fond.setAttribute('transform', '');
 
     // Boutons de zoom
-    var zoom = N.el('div', 'atelier-zoom');
+    const zoom = N.el('div', 'atelier-zoom');
     zoom.appendChild(
       N.bouton(
         '+',
@@ -200,40 +203,40 @@
     this.appliquerVue();
   }
 
-  var P = Canevas.prototype;
+  const P = Canevas.prototype;
 
   P.appliquerVue = function () {
-    var v = this.vue;
+    const v = this.vue;
     this.groupe.setAttribute(
       'transform',
       'translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.echelle.toFixed(3) + ')',
     );
     // La grille suit le déplacement (motif décalé), sans être mise à l'échelle au-delà du raisonnable
-    var motif = this.svg.querySelector('pattern');
-    var pas = GRILLE * 2 * v.echelle;
-    motif.setAttribute('width', pas);
-    motif.setAttribute('height', pas);
-    motif.setAttribute('x', v.x % pas);
-    motif.setAttribute('y', v.y % pas);
+    const motif = this.svg.querySelector('pattern');
+    const pas = GRILLE * 2 * v.echelle;
+    motif.setAttribute('width', String(pas));
+    motif.setAttribute('height', String(pas));
+    motif.setAttribute('x', String(v.x % pas));
+    motif.setAttribute('y', String(v.y % pas));
   };
 
   // Coordonnées du monde d'un événement
   P.point = function (e) {
-    var r = this.svg.getBoundingClientRect(),
+    const r = this.svg.getBoundingClientRect(),
       v = this.vue;
     return { x: (e.clientX - r.left - v.x) / v.echelle, y: (e.clientY - r.top - v.y) / v.echelle };
   };
   P.versEcran = function (x, y) {
-    var r = this.svg.getBoundingClientRect(),
+    const r = this.svg.getBoundingClientRect(),
       v = this.vue;
     return { x: r.left + v.x + x * v.echelle, y: r.top + v.y + y * v.echelle };
   };
 
   P.zoomer = function (facteur, centre) {
-    var r = this.svg.getBoundingClientRect(),
+    const r = this.svg.getBoundingClientRect(),
       v = this.vue;
-    var c = centre || { x: r.width / 2, y: r.height / 2 };
-    var nouvelle = Math.max(0.25, Math.min(3, v.echelle * facteur));
+    const c = centre || { x: r.width / 2, y: r.height / 2 };
+    const nouvelle = Math.max(0.25, Math.min(3, v.echelle * facteur));
     v.x = c.x - ((c.x - v.x) * nouvelle) / v.echelle;
     v.y = c.y - ((c.y - v.y) * nouvelle) / v.echelle;
     v.echelle = nouvelle;
@@ -246,10 +249,10 @@
   // les textes sont en pixels, grandit avec une page agrandie sur grand écran (quiz).
   P.ajuster = function (maxEchelle, toutVoir) {
     if (maxEchelle) this.maxEchelle = maxEchelle;
-    var r = this.svg.getBoundingClientRect();
+    const r = this.svg.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    var page = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
-    var b;
+    const page = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+    let b;
     try {
       b = this.monde.getBBox();
     } catch (e) {
@@ -260,8 +263,8 @@
       this.appliquerVue();
       return;
     }
-    var marge = 24 * page;
-    var e = Math.min((r.width - 2 * marge) / b.width, (r.height - 2 * marge) / b.height, (maxEchelle || 1) * page);
+    const marge = 24 * page;
+    let e = Math.min((r.width - 2 * marge) / b.width, (r.height - 2 * marge) / b.height, (maxEchelle || 1) * page);
     if (!toutVoir && e < 0.6 * page) {
       e = 0.6 * page;
       this.vue = {
@@ -287,12 +290,12 @@
     if (!silencieux && this.options.surSelection) this.options.surSelection(this.selection);
   };
   P.marquerSelection = function () {
-    var sel = this.selection;
+    const sel = this.selection;
     this.monde.querySelectorAll('.selectionne').forEach(function (e) {
       e.classList.remove('selectionne');
     });
     if (!sel) return;
-    var attr = sel.type === 'lien' ? 'data-lien' : 'data-noeud';
+    const attr = sel.type === 'lien' ? 'data-lien' : 'data-noeud';
     this.monde.querySelectorAll('[' + attr + '="' + CSS.escape(sel.id) + '"]').forEach(function (e) {
       e.classList.add('selectionne');
     });
@@ -304,27 +307,27 @@
   };
 
   function cibleDe(e) {
-    var n = e.target.closest && e.target.closest('[data-noeud]');
+    const n = e.target.closest && e.target.closest('[data-noeud]');
     if (n) return { type: 'noeud', id: n.getAttribute('data-noeud'), element: n };
-    var l = e.target.closest && e.target.closest('[data-lien]');
+    const l = e.target.closest && e.target.closest('[data-lien]');
     if (l) return { type: 'lien', id: l.getAttribute('data-lien'), element: l };
     return null;
   }
 
   P.brancher = function () {
-    var self = this,
-      o = this.options,
-      geste = null,
+    const self = this,
+      o = this.options;
+    let geste = null,
       dernier = null;
-    var svg = this.svg;
+    const svg = this.svg;
 
     svg.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       self.racine.focus({ preventScroll: true });
-      var c = cibleDe(e),
+      const c = cibleDe(e),
         p = self.point(e);
       // Double-clic (ou double appui) détecté ici : la capture du pointeur empêche souvent l'événement dblclick
-      var cle = c ? c.type + ':' + c.id : '',
+      const cle = c ? c.type + ':' + c.id : '',
         t = Date.now();
       if (
         dernier &&
@@ -351,7 +354,7 @@
       if (c) {
         self.selectionner({ type: c.type, id: c.id });
         if (c.type === 'noeud' && !o.lectureSeule && c.element.hasAttribute('data-mobile') && o.position) {
-          var pos = o.position(c.id);
+          const pos = o.position(c.id);
           geste = { type: 'deplacer', id: c.id, depart: p, x0: pos.x, y0: pos.y, bouge: false };
           svg.setPointerCapture(e.pointerId);
         }
@@ -370,14 +373,14 @@
         self.vue.y = geste.vy + e.clientY - geste.ey;
         self.appliquerVue();
       } else if (geste.type === 'deplacer') {
-        var p = self.point(e),
+        const p = self.point(e),
           dx = p.x - geste.depart.x,
           dy = p.y - geste.depart.y;
         if (!geste.bouge && Math.abs(dx) + Math.abs(dy) < 3) return;
         geste.bouge = true;
         o.surDeplacer(geste.id, aligner(geste.x0 + dx), aligner(geste.y0 + dy));
       } else if (geste.type === 'lier') {
-        var q = self.point(e);
+        const q = self.point(e);
         while (self.dessus.firstChild) self.dessus.removeChild(self.dessus.firstChild);
         N.svg('line', { x1: geste.depart.x, y1: geste.depart.y, x2: q.x, y2: q.y, class: 'cv-elastique' }, self.dessus);
       }
@@ -385,7 +388,7 @@
 
     function finir(e) {
       if (!geste) return;
-      var g = geste;
+      const g = geste;
       geste = null;
       if (dernier && (Math.abs(e.clientX - dernier.x) > 8 || Math.abs(e.clientY - dernier.y) > 8)) dernier = null; // un glisser n'est pas un clic
       self.racine.classList.remove('glisse');
@@ -397,8 +400,8 @@
       if (g.type === 'deplacer' && g.bouge && o.surFinGeste) o.surFinGeste();
       if (g.type === 'lier') {
         while (self.dessus.firstChild) self.dessus.removeChild(self.dessus.firstChild);
-        var sous = document.elementFromPoint(e.clientX, e.clientY);
-        var n = sous && sous.closest && sous.closest('[data-noeud]');
+        const sous = document.elementFromPoint(e.clientX, e.clientY);
+        const n = sous && sous.closest && sous.closest('[data-noeud]');
         if (n && self.racine.contains(n) && o.surLier) o.surLier(g.de, n.getAttribute('data-noeud'));
       }
     }
@@ -414,7 +417,7 @@
       function (e) {
         if (!e.ctrlKey && !e.metaKey) return; // sans Ctrl, la molette fait défiler la page
         e.preventDefault();
-        var r = svg.getBoundingClientRect();
+        const r = svg.getBoundingClientRect();
         self.zoomer(e.deltaY < 0 ? 1.1 : 1 / 1.1, { x: e.clientX - r.left, y: e.clientY - r.top });
       },
       { passive: false },
@@ -422,7 +425,7 @@
 
     this.racine.addEventListener('keydown', function (e) {
       if (e.target !== self.racine) return;
-      var sel = self.selection;
+      const sel = self.selection;
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel && !o.lectureSeule && o.surSupprimer) {
         e.preventDefault();
         o.surSupprimer(sel);
@@ -439,12 +442,17 @@
         o.surDoubleClic(sel, null, e);
         return;
       }
-      var fleches = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const fleches = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      };
       if (fleches[e.key] && sel && sel.type === 'noeud' && !o.lectureSeule && o.position && o.surDeplacer) {
-        var el = self.monde.querySelector('[data-noeud="' + CSS.escape(sel.id) + '"]');
+        const el = self.monde.querySelector('[data-noeud="' + CSS.escape(sel.id) + '"]');
         if (!el || !el.hasAttribute('data-mobile')) return;
         e.preventDefault();
-        var pos = o.position(sel.id),
+        const pos = o.position(sel.id),
           pas = e.shiftKey ? GRILLE * 4 : GRILLE;
         o.surDeplacer(sel.id, pos.x + fleches[e.key][0] * pas, pos.y + fleches[e.key][1] * pas);
         if (o.surFinGeste) o.surFinGeste();
@@ -454,7 +462,7 @@
 
   // Marque des éléments (surlignage des erreurs, des écarts, des remarques de Claude)
   P.surligner = function (liste) {
-    var self = this;
+    const self = this;
     this.effacerSurlignage();
     (liste || []).forEach(function (s) {
       (s.elements || []).forEach(function (e) {
@@ -465,7 +473,7 @@
   };
   P.effacerSurlignage = function () {
     this.monde.querySelectorAll('.surligne').forEach(function (e) {
-      var aRetirer = Array.prototype.filter.call(e.classList, function (c) {
+      const aRetirer = Array.prototype.filter.call(e.classList, function (c) {
         return c.indexOf('surligne') === 0;
       });
       aRetirer.forEach(function (c) {

@@ -37,28 +37,31 @@ _outils/atelier/
 ├── demo.html               chaque éditeur en situation (sert de modèle et de test)
 ├── modele-td.html          squelette d'un TD interactif
 ├── assets/
-│   ├── atelier.js          point d'entrée : charge js/*.js dans l'ordre (listes LOGIQUE et INTERFACE)
+│   ├── atelier.ts          point d'entrée : charge js/*.js dans l'ordre (listes LOGIQUE et INTERFACE)
+│   ├── globales.d.ts       espace de noms window.Atelier : contrats des éditeurs et des vues, modèles, espace
 │   ├── atelier.css         point d'entrée des styles : importe quiz.css et css/*.css
 │   ├── css/                espace, canevas, formulaire, editeurs, impression
 │   └── js/
-│       ├── noyau.js, syntaxe.js          outils communs (noms comparables, multiplicités, score, lecture des lignes)
-│       ├── editeurs/*.js                 LOGIQUE de chaque éditeur : lecture, écriture, contrôles, comparaison
-│       ├── vues/*.js                     INTERFACE de chaque éditeur : dessin et édition
-│       ├── canevas.js, disposition.js    surface SVG commune (zoom, sélection, liens), placement automatique
-│       ├── formulaire.js, historique.js  formulaire flottant, annuler et rétablir
-│       ├── espace.js                     espace de travail : barre, vues, résultats, synchronisation
-│       ├── sauvegarde.js, claude.js      enregistrement, aide et correction par Claude
-│       ├── quiz.js                       type de question « atelier » pour l'outil de quiz
-│       └── demarrage.js                  création des ateliers de la page
+│       ├── noyau.ts, syntaxe.ts          outils communs (noms comparables, multiplicités, score, lecture des lignes)
+│       ├── editeurs/*.ts                 LOGIQUE de chaque éditeur : lecture, écriture, contrôles, comparaison
+│       ├── vues/*.ts                     INTERFACE de chaque éditeur : dessin et édition
+│       ├── canevas.ts, disposition.ts    surface SVG commune (zoom, sélection, liens), placement automatique
+│       ├── formulaire.ts, historique.ts  formulaire flottant, annuler et rétablir
+│       ├── espace.ts                     espace de travail : barre, vues, résultats, synchronisation
+│       ├── sauvegarde.ts, claude.ts      enregistrement, aide et correction par Claude
+│       ├── quiz.ts                       type de question « atelier » pour l'outil de quiz
+│       └── demarrage.ts                  création des ateliers de la page
 ├── serveur/
-│   ├── extension.js        routes /api/atelier/… du serveur local (travail, aide, corriger)
+│   ├── extension.ts        routes /api/atelier/… du serveur local (travail, aide, corriger)
 │   └── prompts/            consignes données à Claude : aide.md, correction.md
 └── outils/
-    ├── verifier.js         contrôle des ateliers d'une page ou d'un quiz
-    ├── saisir.js           enregistre dans td_results/ le travail fait sur papier (champ « papier »)
-    ├── tests.js            tests de la logique des éditeurs
-    └── charger.js          charge la logique dans Node (pour les deux précédents)
+    ├── verifier.ts         contrôle des ateliers d'une page ou d'un quiz
+    ├── saisir.ts           enregistre dans td_results/ le travail fait sur papier (champ « papier »)
+    ├── tests.ts            tests de la logique des éditeurs
+    └── charger.ts          charge la logique dans Node (pour les trois précédents)
 ```
+
+Le code est en TypeScript (2.16.0). Chaque `.ts` a, à côté de lui, son `.js` compilé et commité : c'est lui que chargent les pages, le serveur et Node, sans étape de construction. On ne modifie jamais ces `.js` à la main : `npm run outils-ts` (dans `app/`) les refait, et `npm run check` échoue si l'un d'eux n'est pas à jour. Les scripts des pages restent des scripts classiques, sans modules : chacun range ce qu'il offre dans `window.Atelier` (`(function (A: Atelier) {…})(window.Atelier as Atelier)`), dont `assets/globales.d.ts` décrit le contenu ; il reprend les types de l'outil de quiz (`_outils/quiz/assets/globales.d.ts`). Le serveur et les outils sont en CommonJS (`import x = require('…')`, `export =`) ; `tsconfig.json` (serveur, outils) et `assets/tsconfig.json` (pages) règlent leurs vérifications.
 
 L'atelier s'appuie sur l'outil de quiz, qu'il charge s'il est absent : connexion au serveur, panneau de Claude, éditeur de code, Markdown. Ses couleurs et polices viennent de la charte.
 
@@ -364,15 +367,15 @@ La page charge alors `atelier.css` et `atelier.js`, comme un TD.
 ## Faire évoluer l'outil
 
 - **Nouvel éditeur** :
-  1. la logique dans `assets/js/editeurs/<nom>.js`, selon le contrat décrit en tête de `editeurs/texte.js` (`lire`, `ecrire`, `controler`, `comparer`, `options`…), sans rien toucher au DOM : elle tourne aussi dans Node ;
-  2. la vue dans `assets/js/vues/<nom>.js` (`creer`, `statique`, et `libelleVue`, `aideVide` au besoin), sur le `Canevas` pour un diagramme ;
-  3. les deux noms dans les listes `LOGIQUE` et `INTERFACE` de `assets/atelier.js`, les styles dans `css/editeurs.css` ;
-  4. des tests dans `outils/tests.js`, un exemple dans `demo.html`, une section dans ce README.
+  1. la logique dans `assets/js/editeurs/<nom>.ts`, selon le contrat `Editeur` de `assets/globales.d.ts` (décrit aussi en tête de `editeurs/texte.ts` : `lire`, `ecrire`, `controler`, `comparer`, `options`…), sans rien toucher au DOM : elle tourne aussi dans Node ;
+  2. la vue dans `assets/js/vues/<nom>.ts`, selon le contrat `Vue` (`creer`, `statique`, et `libelleVue`, `aideVide` au besoin), sur le `Canevas` pour un diagramme ;
+  3. les deux noms dans les listes `LOGIQUE` et `INTERFACE` de `assets/atelier.ts`, ses types dans `assets/globales.d.ts` (`EditeursAtelier`, `VuesAtelier`), les styles dans `css/editeurs.css` ;
+  4. des tests dans `outils/tests.ts`, un exemple dans `demo.html`, une section dans ce README.
 - **Nouvelle option** : la déclarer dans `options` de l'éditeur (le vérificateur signale les options inconnues) et la documenter ici.
 - **Nouveau contrôle ou nouvelle règle de comparaison** : dans l'éditeur, avec un test.
-- **Nouvelle route** : dans `serveur/extension.js` ; la page l'appelle par `QuizApp.connexion` (`atelier/<route>`). Le serveur n'est pas à modifier : il charge l'extension au démarrage (redémarrer le serveur).
+- **Nouvelle route** : dans `serveur/extension.ts` ; la page l'appelle par `QuizApp.connexion` (`atelier/<route>`). Le serveur n'est pas à modifier : il charge l'extension au démarrage (redémarrer le serveur).
 - Après une modification :
-  - `node --check` sur les fichiers JavaScript modifiés ;
+  - `npm run outils-ts` puis `npm run check` (dans `app/`) : `.js` refaits, types, lint ;
   - `node _outils/atelier/outils/tests.js` ;
   - `node _outils/atelier/outils/verifier.js --executer _outils/atelier/demo.html` et les dossiers `generated_courses/` qui ont des ateliers ;
   - `python _outils/quiz/outils/verifier_quiz.py --executer _outils/quiz/demo.html` ;

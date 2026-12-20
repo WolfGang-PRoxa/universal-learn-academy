@@ -1,3 +1,5 @@
+// Fichier généré depuis archives.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · archives et progression (QuizApp.archives)
    --------------------------------------------------------------------------
@@ -11,17 +13,18 @@
    Sans serveur, les tentatives terminées restent dans le navigateur et
    peuvent être téléchargées en JSON.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     C = A.connexion;
-  var MAX_LOCALES = 15;
-  var attente = null,
+  const MAX_LOCALES = 15;
+  let attente = null,
     enVol = null,
     rejouer = false,
     derniere = null;
-  var auditeurs = [];
+  const auditeurs = [];
 
   function cleEnCours(idQuiz) {
     return 'quiz-encours:' + idQuiz;
@@ -41,7 +44,7 @@
   }
 
   function resumeDe(t) {
-    var qs = t.questions || [];
+    const qs = t.questions || [];
     return {
       id: t.id,
       statut: t.statut,
@@ -62,13 +65,13 @@
 
   // Copie dans le navigateur : la tentative en cours, et l'historique local des tentatives finies
   function sauverLocal(t) {
-    var idQuiz = t.quiz.id;
+    const idQuiz = t.quiz.id;
     if (t.statut === 'en_cours') {
       O.ecrireMemoire(cleEnCours(idQuiz), t);
     } else {
-      var courante = O.lireMemoire(cleEnCours(idQuiz));
+      const courante = O.lireMemoire(cleEnCours(idQuiz));
       if (courante && courante.id === t.id) O.supprimerMemoire(cleEnCours(idQuiz));
-      var h = (O.lireMemoire(cleHistorique(idQuiz)) || []).filter(function (x) {
+      let h = (O.lireMemoire(cleHistorique(idQuiz)) || []).filter(function (x) {
         return x.id !== t.id;
       });
       if (t.statut === 'terminee') h.unshift(t);
@@ -102,7 +105,7 @@
   function sauver(obtenir, options) {
     options = options || {};
     derniere = obtenir;
-    var t = obtenir();
+    const t = obtenir();
     t.enregistre = new Date().toISOString();
     sauverLocal(t);
     clearTimeout(attente);
@@ -120,7 +123,7 @@
       rejouer = true;
       return enVol;
     }
-    var t = derniere();
+    const t = derniere();
     t.enregistre = new Date().toISOString();
     enVol = envoyer(t, keepalive).then(function (f) {
       enVol = null;
@@ -135,21 +138,21 @@
 
   // Tentatives d'un quiz (serveur et navigateur fusionnés), de la plus récente à la plus ancienne
   function lister(idQuiz) {
-    var locales = (O.lireMemoire(cleHistorique(idQuiz)) || []).map(resumeDe);
-    var enCours = O.lireMemoire(cleEnCours(idQuiz));
+    const locales = (O.lireMemoire(cleHistorique(idQuiz)) || []).map(resumeDe);
+    const enCours = O.lireMemoire(cleEnCours(idQuiz));
     if (enCours) locales.unshift(resumeDe(enCours));
-    var serveur = C.enLigne
+    const serveur = C.enLigne
       ? C.tentatives().catch(function () {
           return [];
         })
       : Promise.resolve([]);
     return serveur.then(function (liste) {
-      var parId = {};
+      const parId = {};
       liste.forEach(function (t) {
         parId[t.id] = t;
       });
       locales.forEach(function (t) {
-        var s = parId[t.id];
+        const s = parId[t.id];
         if (!s || (t.maj && s.maj && t.maj > s.maj))
           parId[t.id] = s ? Object.assign({}, s, t, { fichier: s.fichier }) : t;
       });
@@ -165,8 +168,8 @@
 
   // Tentative complète, depuis le serveur ou le navigateur (la plus récente des deux)
   function lire(idQuiz, resume) {
-    var locale = null;
-    var enCours = O.lireMemoire(cleEnCours(idQuiz));
+    let locale = null;
+    const enCours = O.lireMemoire(cleEnCours(idQuiz));
     if (enCours && enCours.id === resume.id) locale = enCours;
     else
       (O.lireMemoire(cleHistorique(idQuiz)) || []).forEach(function (t) {
@@ -185,7 +188,7 @@
   // Tentative en cours d'un quiz (ou null)
   function enCours(idQuiz) {
     return lister(idQuiz).then(function (liste) {
-      var r = liste.filter(function (t) {
+      const r = liste.filter(function (t) {
         return t.statut === 'en_cours';
       })[0];
       return r ? lire(idQuiz, r) : null;
@@ -194,9 +197,9 @@
 
   // Abandon : supprimée si aucune réponse n'a été donnée, sinon gardée comme « abandonnée »
   function abandonner(t) {
-    var idQuiz = t.quiz.id;
+    const idQuiz = t.quiz.id;
     O.supprimerMemoire(cleEnCours(idQuiz));
-    var vide = !(t.questions || []).some(function (q) {
+    const vide = !(t.questions || []).some(function (q) {
       return q.repondue;
     });
     if (vide) return C.enLigne ? C.supprimerTentative(t.id).catch(function () {}) : Promise.resolve();

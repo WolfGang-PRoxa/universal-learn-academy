@@ -1,20 +1,23 @@
+// Fichier généré depuis ecran-accueil.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · écran d'accueil (prototype de QuizApp.Quiz)
    Reprise d'un quiz en cours, réglages (mode, thèmes, types, nombre),
    historique des tentatives, génération et questions à Claude.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     T = A.t,
     Tn = A.tn;
-  var P = A.Quiz.prototype;
+  const P = A.Quiz.prototype;
 
   P.accueil = function () {
-    var self = this,
+    const self = this,
       R = this.reglages,
       C = A.connexion;
     A.archives.oublier();
@@ -22,18 +25,18 @@
     this.ecran = 'accueil';
     this.session = null;
     this.revue = false;
-    var themes = this.themes(),
+    const themes = this.themes(),
       noms = Object.keys(themes);
-    var types = this.typesPresents(),
+    const types = this.typesPresents(),
       nomsTypes = Object.keys(types);
     if (!R.themes) R.themes = noms.slice();
     if (!R.types) R.types = nomsTypes.slice();
 
-    var sec = el('section', 'quiz-accueil');
+    const sec = el('section', 'quiz-accueil');
 
     // Bandeau hors ligne
     if (!C.enLigne) {
-      var hl = el('div', 'quiz-bandeau hors-ligne');
+      const hl = el('div', 'quiz-bandeau hors-ligne');
       hl.appendChild(html('p', null, T('accueil.horsLigne')));
       hl.appendChild(
         O.bouton(C.serveurDetecte ? T('accueil.ouvrirServeur') : T('accueil.activerServeur'), 'petit', function () {
@@ -45,7 +48,7 @@
     }
 
     // Génération lancée précédemment depuis cette page ou une autre
-    var bandeauTache = el('div', 'quiz-bandeau tache');
+    const bandeauTache = el('div', 'quiz-bandeau tache');
     bandeauTache.hidden = true;
     sec.appendChild(bandeauTache);
     A.dialogues.tacheEnCours().then(function (t) {
@@ -70,14 +73,14 @@
     });
 
     // Quiz en cours
-    var reprise = el('div', 'quiz-reprise');
+    const reprise = el('div', 'quiz-reprise');
     reprise.hidden = true;
     sec.appendChild(reprise);
 
     // Chiffres clés
-    var resume = el('div', 'quiz-resume');
+    const resume = el('div', 'quiz-resume');
     function tuile(val, txt) {
-      var d = el('div');
+      const d = el('div');
       d.appendChild(el('strong', null, val));
       d.appendChild(el('span', null, txt));
       resume.appendChild(d);
@@ -89,15 +92,15 @@
     sec.appendChild(resume);
 
     // Mode
-    var fsMode = el('fieldset', 'quiz-reglage');
+    const fsMode = el('fieldset', 'quiz-reglage');
     fsMode.appendChild(el('legend', null, T('accueil.mode')));
-    var modes = el('div', 'modes');
+    const modes = el('div', 'modes');
     [
       ['entrainement', T('mode.entrainement'), T('accueil.entrainementDesc')],
       ['examen', T('mode.examen'), T('accueil.examenDesc')],
     ].forEach(function (m) {
-      var lab = el('label', 'mode');
-      var inp = el('input');
+      const lab = el('label', 'mode');
+      const inp = el('input');
       inp.type = 'radio';
       inp.name = 'quiz-mode';
       inp.value = m[0];
@@ -115,16 +118,16 @@
 
     // Filtres : thèmes et types
     function filtre(titre, liste, compte, choisis, libelle) {
-      var fs = el('fieldset', 'quiz-reglage');
+      const fs = el('fieldset', 'quiz-reglage');
       fs.appendChild(el('legend', null, titre));
-      var zone = el('div', 'themes');
+      const zone = el('div', 'themes');
       liste.forEach(function (n) {
-        var lab = el('label', 'theme-puce');
-        var inp = el('input');
+        const lab = el('label', 'theme-puce');
+        const inp = el('input');
         inp.type = 'checkbox';
         inp.checked = choisis.indexOf(n) >= 0;
         inp.addEventListener('change', function () {
-          var i = choisis.indexOf(n);
+          const i = choisis.indexOf(n);
           if (inp.checked && i < 0) choisis.push(n);
           if (!inp.checked && i >= 0) choisis.splice(i, 1);
           majNombre();
@@ -141,15 +144,15 @@
     if (nomsTypes.length > 1) filtre(T('accueil.types'), nomsTypes, types, R.types, A.libelleType);
 
     // Nombre, mélange
-    var fsQ = el('fieldset', 'quiz-reglage');
+    const fsQ = el('fieldset', 'quiz-reglage');
     fsQ.appendChild(el('legend', null, T('accueil.questions')));
-    var ligne = el('div', 'reglages-ligne');
-    var labN = el('label', null, T('accueil.nombre'));
-    var selN = el('select');
+    const ligne = el('div', 'reglages-ligne');
+    const labN = el('label', null, T('accueil.nombre'));
+    const selN = el('select');
     labN.appendChild(selN);
     ligne.appendChild(labN);
-    var labM = el('label');
-    var chkM = el('input');
+    const labM = el('label');
+    const chkM = el('input');
     chkM.type = 'checkbox';
     chkM.checked = R.melanger;
     chkM.addEventListener('change', function () {
@@ -166,22 +169,22 @@
         return R.themes.indexOf(q.theme || 'Général') >= 0 && R.types.indexOf(q.type) >= 0;
       });
     }
-    var alerte = el('p', 'quiz-alerte');
+    const alerte = el('p', 'quiz-alerte');
     alerte.hidden = true;
     function majNombre() {
-      var n = disponibles().length;
+      const n = disponibles().length;
       selN.innerHTML = '';
-      var opts = [0].concat(
+      const opts = [0].concat(
         [5, 10, 15, 20, 30].filter(function (x) {
           return x < n;
         }),
       );
       opts.forEach(function (x) {
-        var o = el('option', null, x === 0 ? T('accueil.toutes', { n: n }) : String(x));
-        o.value = x;
+        const o = el('option', null, x === 0 ? T('accueil.toutes', { n: n }) : String(x));
+        o.value = String(x);
         selN.appendChild(o);
       });
-      selN.value = opts.indexOf(R.nombre) >= 0 ? R.nombre : 0;
+      selN.value = String(opts.indexOf(R.nombre) >= 0 ? R.nombre : 0);
       alerte.hidden = n > 0;
       alerte.textContent = T('accueil.aucuneQuestion');
       demarrer.disabled = n === 0;
@@ -190,9 +193,9 @@
       R.nombre = Number(selN.value);
     });
 
-    var actions = el('div', 'quiz-actions');
-    var demarrer = O.bouton(T('accueil.commencer'), 'principal', function () {
-      var qs = disponibles();
+    const actions = el('div', 'quiz-actions');
+    const demarrer = O.bouton(T('accueil.commencer'), 'principal', function () {
+      let qs = disponibles();
       if (R.melanger) qs = O.melanger(qs);
       if (R.nombre) qs = qs.slice(0, R.nombre);
       self.commencer(qs);
@@ -224,7 +227,7 @@
     sec.appendChild(el('p', 'quiz-cle-clavier', T('accueil.raccourcis')));
 
     // Historique
-    var hist = el('section', 'quiz-historique');
+    const hist = el('section', 'quiz-historique');
     hist.hidden = true;
     sec.appendChild(hist);
 
@@ -237,29 +240,29 @@
   /* Historique et reprise ------------------------------------------------------------ */
 
   P.chargerHistorique = function (reprise, hist) {
-    var self = this;
+    const self = this;
     A.archives
       .lister(this.d.id)
       .then(function (liste) {
         self.tentatives = liste;
-        var enCours =
+        const enCours =
           liste.filter(function (t) {
             return t.statut === 'en_cours';
           })[0] || null;
         self.resumeEnCours = enCours;
         if (enCours) self.afficherReprise(reprise, enCours);
-        var autres = liste.filter(function (t) {
+        const autres = liste.filter(function (t) {
           return t.statut !== 'en_cours';
         });
         if (!autres.length) return;
         hist.hidden = false;
-        var tete = el('div', 'quiz-historique-tete');
+        const tete = el('div', 'quiz-historique-tete');
         tete.appendChild(el('h2', null, T('accueil.tentatives')));
-        var finies = autres.filter(function (t) {
+        const finies = autres.filter(function (t) {
           return t.statut === 'terminee' && t.score;
         });
         if (finies.length) {
-          var meilleur = Math.max.apply(
+          const meilleur = Math.max.apply(
             null,
             finies.map(function (t) {
               return t.score.pourcent;
@@ -271,20 +274,20 @@
         }
         hist.appendChild(tete);
         if (finies.length > 1) hist.appendChild(self.courbe(finies.slice(0, 12).reverse()));
-        var table = el('div', 'tentatives');
+        const table = el('div', 'tentatives');
         autres.slice(0, 20).forEach(function (t) {
-          var ligne = el('div', 'tentative ' + t.statut);
-          var date = el('span', 'tentative-date', O.dateLisible(t.debut));
+          const ligne = el('div', 'tentative ' + t.statut);
+          const date = el('span', 'tentative-date', O.dateLisible(t.debut));
           ligne.appendChild(date);
           ligne.appendChild(
             el('span', 'tentative-mode', t.mode === 'examen' ? T('mode.examen') : T('mode.entrainement')),
           );
-          var sc = el('span', 'tentative-score');
+          const sc = el('span', 'tentative-score');
           if (t.statut === 'abandonnee')
             sc.appendChild(el('span', 'badge', T('accueil.abandonnee', { repondues: t.repondues, nb: t.nb })));
           else if (t.score) {
-            var barre = el('span', 'mini-barre');
-            var rem = el('span');
+            const barre = el('span', 'mini-barre');
+            const rem = el('span');
             rem.style.setProperty('--p', String(t.score.pourcent / 100));
             barre.appendChild(rem);
             sc.appendChild(barre);
@@ -292,7 +295,7 @@
           }
           ligne.appendChild(sc);
           ligne.appendChild(el('span', 'tentative-duree', t.duree_ms ? O.duree(t.duree_ms) : ''));
-          var marques = el('span', 'tentative-marques');
+          const marques = el('span', 'tentative-marques');
           if (t.evaluation) marques.appendChild(el('span', 'badge matiere', T('accueil.bilanClaude')));
           if (t.locale && !t.fichier) marques.appendChild(el('span', 'badge', T('accueil.navigateur')));
           ligne.appendChild(marques);
@@ -313,16 +316,16 @@
 
   // Petite courbe des scores des dernières tentatives terminées
   P.courbe = function (liste) {
-    var l = 240,
+    const l = 240,
       h = 48,
       n = liste.length;
-    var pts = liste.map(function (t, i) {
+    const pts = liste.map(function (t, i) {
       return [
         Math.round(6 + (i * (l - 12)) / Math.max(1, n - 1)),
         Math.round(h - 6 - (t.score.pourcent / 100) * (h - 12)),
       ];
     });
-    var svg =
+    const svg =
       '<svg class="quiz-courbe" viewBox="0 0 ' +
       l +
       ' ' +
@@ -366,10 +369,10 @@
   };
 
   P.afficherReprise = function (zone, t) {
-    var self = this;
+    const self = this;
     zone.hidden = false;
     zone.innerHTML = '';
-    var txt = el('div', 'quiz-reprise-texte');
+    const txt = el('div', 'quiz-reprise-texte');
     txt.appendChild(el('strong', null, T('accueil.quizEnCours')));
     txt.appendChild(
       el(
@@ -384,7 +387,7 @@
       ),
     );
     zone.appendChild(txt);
-    var b = el('div', 'quiz-reprise-actions');
+    const b = el('div', 'quiz-reprise-actions');
     b.appendChild(
       O.bouton(
         T('accueil.reprendre'),
@@ -420,15 +423,15 @@
   };
 
   P.commencer = function (questions) {
-    var self = this;
-    var go = function () {
+    const self = this;
+    const go = function () {
       self.session = self.nouvelleSession(questions, self.reglages.mode);
       self.revue = false;
       self.afficherQuestion(0);
       self.sauver(true);
     };
     if (!this.resumeEnCours) return go();
-    var t = this.resumeEnCours;
+    const t = this.resumeEnCours;
     A.dialogues
       .confirmer(
         T('accueil.dejaEnCours'),
@@ -457,16 +460,17 @@
 
   // Complète une session archivée par une version antérieure du moteur
   function completer(s) {
+    const tables = s;
     ['etats', 'reponses', 'scores', 'valide', 'rapports', 'corrections', 'indices', 'temps', 'conversations'].forEach(
       function (k) {
-        if (!s[k]) s[k] = {};
+        if (!tables[k]) tables[k] = {};
       },
     );
     return s;
   }
 
   P.reprendre = function (resume) {
-    var self = this;
+    const self = this;
     A.archives.lire(this.d.id, resume).then(function (t) {
       if (!t || !t.session) {
         O.notifier(T('accueil.tentativeIntrouvable'), 'erreur');
@@ -476,7 +480,7 @@
       self.session.statut = 'en_cours';
       self.session.fichier = resume.fichier || null;
       self.revue = false;
-      var n = self.questions().length;
+      const n = self.questions().length;
       if (!n) {
         O.notifier(T('accueil.questionsDisparues'), 'erreur');
         return;
@@ -486,7 +490,7 @@
   };
 
   P.revoirTentative = function (resume) {
-    var self = this;
+    const self = this;
     A.archives.lire(this.d.id, resume).then(function (t) {
       if (!t || !t.session) {
         O.notifier(T('accueil.tentativeIntrouvable'), 'erreur');
@@ -502,13 +506,13 @@
 
   // Liens du portail : #reprendre, #tentative=<id>
   P.suivreAncre = function () {
-    var h = location.hash;
+    const h = location.hash;
     if (!h) return;
     history.replaceState(null, '', location.pathname + location.search);
     if (h === '#reprendre' && this.resumeEnCours) return this.reprendre(this.resumeEnCours);
-    var m = h.match(/^#tentative=([\d_-]+)$/);
+    const m = h.match(/^#tentative=([\d_-]+)$/);
     if (m) {
-      var t = (this.tentatives || []).filter(function (x) {
+      const t = (this.tentatives || []).filter(function (x) {
         return x.id === m[1];
       })[0];
       if (t) this.revoirTentative(t);
@@ -516,7 +520,7 @@
   };
 
   P.dialogueGeneration = function () {
-    var derniere = (this.tentatives || []).filter(function (t) {
+    const derniere = (this.tentatives || []).filter(function (t) {
       return t.statut === 'terminee';
     })[0];
     A.dialogues.generer({ donnees: this.d, page: A.connexion.page(), derniere: derniere });

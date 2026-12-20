@@ -1,3 +1,5 @@
+// Fichier généré depuis catalogue.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Inventaire de studies/ : matières, cours générés, quiz et tentatives.
    Sert au portail, au contexte des demandes à Claude (texte d'une section de
@@ -5,7 +7,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { RACINE, relatif, espace } = require('./chemins');
+const chemins = require('./chemins');
+const { RACINE, relatif, espace } = chemins;
 const archives = require('./archives');
 
 /* Texte d'une page HTML ------------------------------------------------------- */
@@ -40,7 +43,7 @@ function decoder(t) {
 function texteHtml(html) {
   let t = String(html);
   t = t.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ');
-  t = t.replace(/<pre[^>]*>\s*<code([^>]*)>([\s\S]*?)<\/code>\s*<\/pre>/gi, (m, attrs, code) => {
+  t = t.replace(/<pre[^>]*>\s*<code([^>]*)>([\s\S]*?)<\/code>\s*<\/pre>/gi, (_m, attrs, code) => {
     const lang = (attrs.match(/language-([\w+-]+)/) || [])[1] || '';
     return '\n```' + (lang === 'plaintext' ? '' : lang) + '\n' + decoder(code.replace(/<[^>]+>/g, '')) + '\n```\n';
   });
@@ -83,7 +86,6 @@ function texteTitre(html) {
     .trim();
 }
 
-// Titres h2/h3 d'une page de cours : [{ niveau, texte, ancre, debut, fin }]
 function titres(source) {
   const res = [];
   const pris = new Set();
@@ -218,11 +220,6 @@ function quizDe(dossierQuiz, liste) {
   }
 }
 
-/**
- * Un cours : ses pages (dossier de contenu, dans explore/ ou dans l'espace du profil)
- * et ses quiz, avec les tentatives du profil actif. `travail` : dossier du cours dans
- * l'espace du profil (quiz générés pour lui) ; `niveau` : son dossier de cursus.
- */
 function matiere(dossier, { travail = null, niveau = null, fiche = null } = {}) {
   const rel = relatif(dossier);
   const cours = path.join(dossier, 'generated_courses');
@@ -284,6 +281,8 @@ function dossiersMatieres() {
 }
 
 function inventaire() {
+  // Chargé à la demande : extensions.js lit ce module à son tour
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
   const extensions = require('./extensions').lister();
   return dossiersMatieres().map((x) => {
     const m = matiere(x.dossier, x);

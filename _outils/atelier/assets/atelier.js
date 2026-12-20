@@ -1,3 +1,5 @@
+// Fichier généré depuis atelier.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · point d'entrée (_outils/atelier)
    --------------------------------------------------------------------------
@@ -16,10 +18,11 @@
    Pour ajouter un éditeur : écrire editeurs/<nom>.js (logique) et
    vues/<nom>.js (interface), puis les ajouter aux listes ci-dessous.
    ========================================================================== */
+
 (function () {
   'use strict';
 
-  var LOGIQUE = [
+  const LOGIQUE = [
     'noyau',
     'syntaxe',
     'editeurs/texte',
@@ -34,7 +37,7 @@
     'editeurs/cas',
     'editeurs/code',
   ];
-  var INTERFACE = [
+  const INTERFACE = [
     'historique',
     'disposition',
     'canevas',
@@ -57,10 +60,10 @@
     'demarrage',
   ];
 
-  var script = document.currentScript;
-  var base = script.src.replace(/atelier\.js(\?.*)?$/, '');
-  var resoudre;
-  var Atelier = (window.Atelier = {
+  const script = document.currentScript;
+  const base = script.src.replace(/atelier\.js(\?.*)?$/, '');
+  let resoudre;
+  const Atelier = (window.Atelier = {
     version: '1.1.0',
     base: base, // …/_outils/atelier/assets/
     racine: base.replace(/_outils\/atelier\/assets\/$/, ''), // …/studies/
@@ -75,13 +78,13 @@
 
   // L'outil de quiz fournit la connexion au serveur, le panneau Claude et l'éditeur de code
   if (!window.QuizApp && !document.querySelector('script[src*="_outils/quiz/assets/quiz.js"]')) {
-    var q = document.createElement('script');
+    const q = document.createElement('script');
     q.src = Atelier.racine + '_outils/quiz/assets/quiz.js';
     q.async = false;
     document.head.appendChild(q);
   }
   LOGIQUE.concat(INTERFACE).forEach(function (m) {
-    var s = document.createElement('script');
+    const s = document.createElement('script');
     s.src = base + 'js/' + m + '.js';
     s.async = false; // exécution dans l'ordre de la liste
     document.head.appendChild(s);

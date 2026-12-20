@@ -1,3 +1,5 @@
+// Fichier généré depuis admin-soumissions.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Accueil › Soumissions reçues (administrateur du catalogue seulement)
    Section montrée quand le serveur local a un jeton d'administration du service de
@@ -10,37 +12,39 @@
    qu'il relie ensuite à la soumission : l'auteur le voit dans son suivi).
    Aides de la page (el, T, api, demander…) : window.ULA_ACCUEIL (accueil.js).
    ========================================================================== */
+
 (function () {
   'use strict';
 
-  var etat = null; // { configure, depot }
-  var section = null;
-  var liste = [];
-  var ia = [];
-  var filtre = 'atraiter';
-  var filtreSorte = 'toutes';
-  var SORTES = ['toutes', 'cours', 'pack', 'cursus', 'sources'];
-  var choisies = {};
-  var ouvertes = {};
-  var details = {};
-  var file = [];
-  var minuterie = null;
-  var verifiee = null;
-  var releve = null; // relecture automatique, toutes les 5 min tant que la page est ouverte
-  var FILTRES = {
+  let etat = null; // { configure, depot }
+  // Posée avant la première lecture (rendre)
+  let section;
+  let liste = [];
+  let ia = [];
+  let filtre = 'atraiter';
+  let filtreSorte = 'toutes';
+  const SORTES = ['toutes', 'cours', 'pack', 'cursus', 'sources'];
+  let choisies = {};
+  const ouvertes = {};
+  const details = {};
+  let file = [];
+  let minuterie;
+  let verifiee = null;
+  let releve; // relecture automatique, toutes les 5 min tant que la page est ouverte
+  const FILTRES = {
     atraiter: ['recue', 'analyse'],
     acceptee: ['acceptee'],
     refusee: ['refusee'],
     toutes: null,
   };
-  var DOMAINES = ['informatique', 'mathematiques', 'langues', 'communication', 'sciences', 'lettres', 'autres'];
+  const DOMAINES = ['informatique', 'mathematiques', 'langues', 'communication', 'sciences', 'lettres', 'autres'];
 
   function A() {
     return window.ULA_ACCUEIL;
   }
 
   function charger() {
-    var a = A();
+    const a = A();
     return a
       .api('GET', 'ula/admin/soumissions')
       .then(function (r) {
@@ -87,7 +91,7 @@
     return filtreSorte === 'toutes' || sorteDe(s) === filtreSorte;
   }
   function visibles() {
-    var etats = FILTRES[filtre];
+    const etats = FILTRES[filtre];
     return liste.filter(function (s) {
       return deLaSorte(s) && (!etats || etats.indexOf(s.etat) >= 0);
     });
@@ -100,22 +104,22 @@
   }
 
   function choixIa() {
-    var a = A();
-    var sel = a.el('select', 'ula-admin-ia');
+    const a = A();
+    const sel = a.el('select', 'ula-admin-ia');
     sel.setAttribute('aria-label', a.T('admin.ia'));
     ia.forEach(function (x) {
-      var o = a.el('option', null, x.nom);
+      const o = a.el('option', null, x.nom);
       o.value = x.fournisseur;
       sel.appendChild(o);
     });
     if (!ia.length) {
-      var o = a.el('option', null, a.T('admin.aucuneIa'));
+      const o = a.el('option', null, a.T('admin.aucuneIa'));
       o.value = '';
       sel.appendChild(o);
       sel.disabled = true;
     }
     try {
-      var memo = localStorage.getItem('ula-admin-ia');
+      const memo = localStorage.getItem('ula-admin-ia');
       if (
         memo &&
         ia.some(function (x) {
@@ -137,7 +141,7 @@
   }
 
   function analyser(ids, fournisseur) {
-    var a = A();
+    const a = A();
     if (!fournisseur) return a.afficherErreur(new Error(a.T('admin.aucuneIa')));
     if (!ids.length) return a.afficherErreur(new Error(a.T('admin.rienAAnalyser')));
     return a.api('POST', 'ula/admin/analyser', { ids: ids, fournisseur: fournisseur }).then(function () {
@@ -147,9 +151,9 @@
   }
 
   function peindre() {
-    var a = A();
-    var T = a.T;
-    var el = a.el;
+    const a = A();
+    const T = a.T;
+    const el = a.el;
     section.replaceChildren();
     section.appendChild(el('h2', null, T('admin.titre')));
     section.appendChild(el('p', 'ula-note', T(etat.depot ? 'admin.aideDepot' : 'admin.aide')));
@@ -160,16 +164,16 @@
     }
 
     // Barre : IA, analyses groupées, filtres
-    var barre = el('div', 'ula-admin-barre');
-    var sel = choixIa();
+    const barre = el('div', 'ula-admin-barre');
+    const sel = choixIa();
     barre.appendChild(sel);
-    var nChoisies = Object.keys(choisies).length;
+    const nChoisies = Object.keys(choisies).length;
     barre.appendChild(
       a.bouton(T('admin.analyserSelection', { n: nChoisies }), nChoisies ? 'principal' : null, function () {
         return analyser(Object.keys(choisies), sel.value);
       }),
     );
-    var aAnalyser = liste.filter(function (s) {
+    const aAnalyser = liste.filter(function (s) {
       return sorteDe(s) === 'cours' && s.etat === 'recue' && !(s.local && s.local.analyse) && !enFile(s.id);
     });
     barre.appendChild(
@@ -185,14 +189,14 @@
     barre.appendChild(a.bouton(T('admin.actualiser'), 'leger', charger));
     section.appendChild(barre);
 
-    var onglets = el('div', 'ula-admin-filtres');
+    const onglets = el('div', 'ula-admin-filtres');
     onglets.setAttribute('role', 'tablist');
     Object.keys(FILTRES).forEach(function (f) {
-      var etats = FILTRES[f];
-      var n = liste.filter(function (s) {
+      const etats = FILTRES[f];
+      const n = liste.filter(function (s) {
         return deLaSorte(s) && (!etats || etats.indexOf(s.etat) >= 0);
       }).length;
-      var b = el('button', 'ula-admin-filtre', T('admin.filtre.' + f) + ' (' + n + ')');
+      const b = el('button', 'ula-admin-filtre', T('admin.filtre.' + f) + ' (' + n + ')');
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(f === filtre));
@@ -205,7 +209,7 @@
     section.appendChild(onglets);
 
     // Sortes présentes : le filtre n'apparaît que s'il y en a plusieurs
-    var presentes = SORTES.filter(function (k) {
+    const presentes = SORTES.filter(function (k) {
       return (
         k === 'toutes' ||
         liste.some(function (s) {
@@ -215,14 +219,14 @@
     });
     if (presentes.indexOf(filtreSorte) < 0) filtreSorte = 'toutes';
     if (presentes.length > 2) {
-      var sortes = el('div', 'ula-admin-filtres ula-admin-sortes');
+      const sortes = el('div', 'ula-admin-filtres ula-admin-sortes');
       sortes.setAttribute('role', 'tablist');
       sortes.setAttribute('aria-label', T('admin.sortes'));
       presentes.forEach(function (k) {
-        var n = liste.filter(function (s) {
+        const n = liste.filter(function (s) {
           return k === 'toutes' || sorteDe(s) === k;
         }).length;
-        var b = el(
+        const b = el(
           'button',
           'ula-admin-filtre',
           T(k === 'toutes' ? 'admin.sorte.toutes' : 'admin.sorte.' + k) + ' (' + n + ')',
@@ -251,7 +255,7 @@
         ),
       );
 
-    var v = visibles();
+    const v = visibles();
     if (!liste.length) section.appendChild(el('p', 'ula-vide', T('admin.aucuneRecue')));
     else if (!v.length) section.appendChild(el('p', 'ula-note', T('admin.vide')));
     if (verifiee)
@@ -273,24 +277,24 @@
   }
 
   function badge(texte, genre) {
-    var b = A().el('span', 'ula-admin-badge', texte);
+    const b = A().el('span', 'ula-admin-badge', texte);
     if (genre) b.dataset.genre = genre;
     return b;
   }
 
   function carte(s, sel) {
-    var a = A();
-    var T = a.T;
-    var el = a.el;
-    var d = el('details', 'ula-soumission ula-admin-soumission');
+    const a = A();
+    const T = a.T;
+    const el = a.el;
+    const d = el('details', 'ula-soumission ula-admin-soumission');
     d.dataset.etat = s.etat;
     d.open = Boolean(ouvertes[s.id]);
     d.addEventListener('toggle', function () {
       ouvertes[s.id] = d.open;
       if (d.open && !details[s.id]) chargerDetail(s, d, sel);
     });
-    var resume = el('summary');
-    var cocher = el('input');
+    const resume = el('summary');
+    const cocher = el('input');
     cocher.type = 'checkbox';
     cocher.checked = Boolean(choisies[s.id]);
     cocher.setAttribute('aria-label', T('admin.choisir', { titre: s.titre || s.id }));
@@ -306,12 +310,12 @@
     resume.appendChild(el('strong', null, ' ' + (s.titre || s.id) + ' '));
     if (sorteDe(s) !== 'cours') resume.appendChild(badge(T('sorte.' + sorteDe(s)), 'sorte'));
     resume.appendChild(badge(T('etatSoumission.' + s.etat), s.etat));
-    var an = s.analyse || (s.local && s.local.analyse);
+    const an = s.analyse || (s.local && s.local.analyse);
     if (an && an.recommandation)
       resume.appendChild(
         badge(T('admin.ia.recommande', { r: T('recommandation.' + an.recommandation) }), an.recommandation),
       );
-    var f = enFile(s.id);
+    const f = enFile(s.id);
     if (f) resume.appendChild(badge('⏳ ' + T('admin.etape.' + f.etape)));
     resume.appendChild(
       el(
@@ -326,7 +330,7 @@
       ),
     );
     d.appendChild(resume);
-    var corps = el('div', 'ula-admin-corps');
+    const corps = el('div', 'ula-admin-corps');
     d.appendChild(corps);
     if (d.open) {
       if (details[s.id]) peindreDetail(s, details[s.id], corps, sel);
@@ -336,7 +340,7 @@
   }
 
   function chargerDetail(s, d, sel) {
-    var corps = d.querySelector('.ula-admin-corps');
+    const corps = d.querySelector('.ula-admin-corps');
     corps.replaceChildren(A().el('p', 'ula-note', A().T('admin.chargement')));
     return A()
       .api('GET', 'ula/admin/soumissions/' + s.id)
@@ -352,18 +356,18 @@
   function ligneInfo(dl, terme, valeur) {
     if (!valeur) return;
     dl.appendChild(A().el('dt', null, terme));
-    dl.appendChild(A().el('dd', null, valeur));
+    dl.appendChild(A().el('dd', null, String(valeur)));
   }
 
   function peindreDetail(s, x, corps, sel) {
-    var a = A();
-    var T = a.T;
-    var el = a.el;
+    const a = A();
+    const T = a.T;
+    const el = a.el;
     corps.replaceChildren();
-    var m = x.manifeste || {};
-    var fiche = m.fiche || {};
-    var sorte = sorteDe(s);
-    var dl = el('dl', 'ula-infos');
+    const m = x.manifeste || {};
+    const fiche = m.fiche || {};
+    const sorte = sorteDe(s);
+    const dl = el('dl', 'ula-infos');
     ligneInfo(dl, T('admin.info.description'), fiche.description);
     ligneInfo(dl, T('admin.info.niveau'), fiche.niveau);
     ligneInfo(dl, T('admin.info.origine'), fiche.origine);
@@ -372,8 +376,8 @@
     ligneInfo(dl, T('admin.info.attentes'), fiche.attentes);
     ligneInfo(dl, T('admin.info.pseudonyme'), m.pseudonyme);
     if (m.contenu) {
-      var titres = m.titres || {};
-      var nom = function (id) {
+      const titres = m.titres || {};
+      const nom = function (id) {
         return titres[id] ? titres[id] + ' (' + id + ')' : id;
       };
       ligneInfo(
@@ -398,7 +402,7 @@
           })
           .join('\n'),
       );
-      var decl = m.declarations || {};
+      const decl = m.declarations || {};
       ligneInfo(
         dl,
         T('admin.info.declarations'),
@@ -407,10 +411,10 @@
           .join(' · '),
       );
     }
-    var res = x.resultat || s.resultat;
+    const res = x.resultat || s.resultat;
     if (res) ligneInfo(dl, T('admin.info.resultat'), res.titre + (res.cours ? ' (' + res.cours + ')' : ''));
     ligneInfo(dl, T('admin.info.generations'), a.resumeGenerations(m.generations || [], true));
-    var dec = m.declare || {};
+    const dec = m.declare || {};
     ligneInfo(dl, T('admin.info.declare'), [dec.outil, dec.modele, dec.effort, dec.duree].filter(Boolean).join(' · '));
     ligneInfo(dl, T('admin.info.ressources'), dec.ressources);
     ligneInfo(dl, T('admin.info.notes'), dec.notes);
@@ -426,9 +430,9 @@
     ligneInfo(dl, T('admin.info.taille'), x.taille ? Math.max(1, Math.round(x.taille / 1024)) + ' Ko' : '');
     corps.appendChild(dl);
 
-    var an = (x.local && x.local.analyse) || x.analyse;
+    const an = (x.local && x.local.analyse) || x.analyse;
     if (an) {
-      var bloc = el('div', 'ula-admin-analyse');
+      const bloc = el('div', 'ula-admin-analyse');
       bloc.dataset.genre = an.recommandation || '';
       bloc.appendChild(
         el(
@@ -443,7 +447,7 @@
       );
       if (an.resume) bloc.appendChild(el('p', null, an.resume));
       if (an.details && an.details.length) {
-        var ul = el('ul');
+        const ul = el('ul');
         an.details.forEach(function (t) {
           ul.appendChild(el('li', null, t));
         });
@@ -469,7 +473,7 @@
       corps.appendChild(el('p', 'ula-erreur', T('admin.erreurAnalyse') + ' ' + x.local.erreur.texte));
     if (x.message) corps.appendChild(el('p', 'ula-note', T('admin.messageEnvoye') + ' ' + x.message));
 
-    var actions = el('div', 'ula-actions');
+    const actions = el('div', 'ula-actions');
     if (sorte === 'cours' && !enFile(s.id))
       actions.appendChild(
         a.bouton(T(an ? 'admin.reanalyser' : 'admin.analyser'), an ? null : 'principal', function () {
@@ -512,9 +516,9 @@
     );
     corps.appendChild(actions);
 
-    var hist = el('ol', 'ula-historique');
+    const hist = el('ol', 'ula-historique');
     (x.historique || []).forEach(function (h) {
-      var li = el('li');
+      const li = el('li');
       li.appendChild(el('time', null, a.dateHeure(h.date)));
       li.appendChild(el('span', null, ' ' + h.texte));
       hist.appendChild(li);
@@ -534,11 +538,11 @@
   }
 
   function accepter(s, fiche, m) {
-    var sorte = sorteDe(s);
+    const sorte = sorteDe(s);
     if (sorte !== 'cours') return accepterAutre(s, fiche, m || {}, sorte);
-    var a = A();
-    var T = a.T;
-    var champs = [
+    const a = A();
+    const T = a.T;
+    const champs = [
       {
         nom: 'domaine',
         libelle: T('admin.champ.domaine'),
@@ -566,7 +570,7 @@
       .then(function (x) {
         if (!x) return;
         delete details[s.id];
-        var i = x.decision && x.decision.integration;
+        const i = x.decision && x.decision.integration;
         return a
           .demander({
             titre: T('admin.accepteeTitre'),
@@ -581,11 +585,11 @@
   }
 
   // Pack, cursus ou cours de profs
-  function accepterAutre(s, fiche, m, sorte) {
-    var a = A();
-    var T = a.T;
-    var liste_ = sorte === 'pack' || sorte === 'cursus';
-    var champs = [];
+  function accepterAutre(s, fiche, _m, sorte) {
+    const a = A();
+    const T = a.T;
+    const liste_ = sorte === 'pack' || sorte === 'cursus';
+    const champs = [];
     if (liste_) {
       if (etat.depot)
         champs.push(
@@ -623,8 +627,8 @@
       .then(function (x) {
         if (!x) return;
         delete details[s.id];
-        var i = x.decision && x.decision.integration;
-        var texte = !liste_
+        const i = x.decision && x.decision.integration;
+        const texte = !liste_
           ? T('admin.accepteeSources')
           : i && i.mode === 'depot'
             ? T('admin.accepteeListeDepot') + (i.sortie && i.sortie.length ? '\n\n' + i.sortie.join('\n') : '')
@@ -635,8 +639,8 @@
 
   // Relier aux cours de profs le cours généré à partir d'eux
   function relier(s, res) {
-    var a = A();
-    var T = a.T;
+    const a = A();
+    const T = a.T;
     return a
       .demander({
         titre: T('admin.relierTitre', { titre: s.titre || s.id }),
@@ -666,8 +670,8 @@
   }
 
   function refuser(s, an) {
-    var a = A();
-    var T = a.T;
+    const a = A();
+    const T = a.T;
     return a
       .demander({
         titre: T('admin.refuserTitre', { titre: s.titre || s.id }),
@@ -687,8 +691,8 @@
   }
 
   function bloquer(s) {
-    var a = A();
-    var T = a.T;
+    const a = A();
+    const T = a.T;
     return a
       .demander({
         titre: T('admin.bloquerTitre'),
@@ -703,8 +707,8 @@
   }
 
   function placer(main) {
-    var apres = document.getElementById('soumissions') || document.getElementById('cursus-section');
-    var avant = apres ? apres.nextSibling : null;
+    const apres = document.getElementById('soumissions') || document.getElementById('cursus-section');
+    const avant = apres ? apres.nextSibling : null;
     // La section des cours installés suit sinon la section des profils
     if (avant) main.insertBefore(section, avant);
     else main.appendChild(section);

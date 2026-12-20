@@ -1,3 +1,5 @@
+// Fichier généré depuis journal.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Journal de génération d'un cours : <cours>/ula-generation.json, dans l'espace du
    profil (jamais dans explore/). Chaque génération faite par une IA depuis
@@ -14,7 +16,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { RACINE, OUTILS, VERSION } = require('./chemins');
+const chemins = require('./chemins');
+const { RACINE, OUTILS, VERSION } = chemins;
 
 const FICHIER = 'ula-generation.json';
 const MAX_GENERATIONS = 200;

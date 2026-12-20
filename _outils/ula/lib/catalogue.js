@@ -1,3 +1,5 @@
+// Fichier généré depuis catalogue.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Catalogue à la demande (studies/_outils/ula)
    --------------------------------------------------------------------------
@@ -23,10 +25,13 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { tr } = require('../../quiz/serveur/lib/langue');
-const { spawnSync } = require('child_process');
+const langue = require('../../quiz/serveur/lib/langue');
+const childProcess = require('child_process');
 const espace = require('./espace');
 const zip = require('./zip');
+
+const { tr } = langue;
+const { spawnSync } = childProcess;
 
 const DEPOT = { proprietaire: 'WolfGang-PRoxa', nom: 'universal-learn-academy' };
 const TAG = 'catalogue';
@@ -80,7 +85,9 @@ async function telecharger(nom, delai = 10 * 60 * 1000) {
   try {
     r = await obtenir(publique, {}, delai);
   } catch (e) {
-    throw new Error(tr('Pas de connexion à GitHub (', 'No connection to GitHub (') + e.message + ').', { cause: e });
+    throw new Error(tr('Pas de connexion à GitHub (', 'No connection to GitHub (') + e.message + ').', {
+      cause: e,
+    });
   }
   if (r.ok) return Buffer.from(await r.arrayBuffer());
   if (r.status !== 404)

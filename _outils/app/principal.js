@@ -1,3 +1,5 @@
+// Fichier généré depuis principal.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* ==========================================================================
    Programme de bureau d'Universal Learn Academy (_outils/app)
@@ -10,13 +12,17 @@
    Ce fichier est chargé par l'amorce (amorce/main.js) une fois Electron prêt.
    ========================================================================== */
 
-const { app, dialog, shell, BrowserWindow, Menu, Notification } = require('electron');
+const electron = require('electron');
 const fs = require('fs');
 const path = require('path');
 const serveur = require('./serveur');
 const fenetres = require('./fenetres');
-const { construireMenu } = require('./menu');
-const { t } = require('./textes');
+const menu = require('./menu');
+const textes = require('./textes');
+
+const { app, dialog, shell, BrowserWindow, Menu, Notification } = electron;
+const { construireMenu } = menu;
+const { t } = textes;
 
 const ID_APP = 'fr.studies.app';
 
@@ -55,10 +61,10 @@ function prevenirFinDeTache(tache) {
   if (tache.etat !== 'terminee' && tache.etat !== 'erreur') return;
   const n = new Notification(
     tache.etat === 'terminee'
-      ? { title: t('notif.quizPret'), body: path.basename(tache.fichier) }
+      ? { title: t('notif.quizPret'), body: path.basename(String(tache.fichier)) }
       : { title: t('notif.quizInterrompu'), body: t('notif.quizDetail') },
   );
-  if (tache.etat === 'terminee') n.on('click', () => fenetres.ouvrir(serveur.adresse() + tache.fichier));
+  if (tache.etat === 'terminee') n.on('click', () => fenetres.ouvrir(serveur.adresse() + String(tache.fichier)));
   n.show();
 }
 
@@ -73,9 +79,9 @@ function surArretServeur(code) {
     defaultId: 0,
     cancelId: 2,
   });
-  if (choix === 1) shell.openPath(serveur.JOURNAL);
+  if (choix === 1) void shell.openPath(serveur.JOURNAL);
   if (choix === 2) return app.quit();
-  demarrerServeur(BrowserWindow.getAllWindows().find((w) => !w.studiesAnnexe) || fenetres.ecranAttente());
+  void demarrerServeur(BrowserWindow.getAllWindows().find((w) => !w.studiesAnnexe) || fenetres.ecranAttente());
 }
 
 async function demarrerServeur(fenetre) {
@@ -85,7 +91,8 @@ async function demarrerServeur(fenetre) {
     fenetres.relier(adresse);
     await fenetres.afficherPageDeDepart(fenetre);
     serveur.surveillerTaches(prevenirFinDeTache);
-  } catch (e) {
+  } catch (erreur) {
+    const e = erreur;
     if (hote && typeof hote.showError === 'function') {
       await hote
         .showError({
@@ -130,7 +137,7 @@ let arretFait = false;
 app.on('will-quit', (e) => {
   if (arretFait) return;
   e.preventDefault();
-  serveur.arreter().finally(() => {
+  void serveur.arreter().finally(() => {
     arretFait = true;
     app.quit();
   });
@@ -140,4 +147,4 @@ Menu.setApplicationMenu(construireMenu());
 // Langue changée dans l'application installée : menu refait dans la nouvelle langue
 if (hote && typeof hote.surLangue === 'function') hote.surLangue(() => Menu.setApplicationMenu(construireMenu()));
 fenetres.preparerSession();
-demarrerServeur(fenetres.ecranAttente());
+void demarrerServeur(fenetres.ecranAttente());

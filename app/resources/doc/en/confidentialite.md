@@ -32,4 +32,4 @@ Neither the installer, nor the catalogue, nor the public repository contains per
    the submission service (`ula.romainpiau.dev`) only receives the archive, the manifest and a random installation key; the IP address is only kept as a salted hash, long enough to limit the rate;
 5. `npm run check` verifies that trapped packages, archives and proposals are refused.
 
-The rules are in `_outils/ula/lib/regles.js`.
+The rules are in `_outils/ula/lib/regles.ts`.

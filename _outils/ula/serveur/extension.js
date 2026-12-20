@@ -1,3 +1,5 @@
+// Fichier généré depuis extension.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Extension ula du serveur local (_outils/quiz/serveur) : routes /api/ula/…
    (chargée par _outils/quiz/serveur/lib/extensions.js au démarrage).
@@ -53,15 +55,19 @@
    Tout ce qui s'écrit ici va dans l'espace du profil ; explore/ ne change que par
    le catalogue (installer, supprimer). Voir _outils/ula/README.md. */
 
+const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const childProcess = require('child_process');
 const espace = require('../lib/espace');
 const catalogue = require('../lib/catalogue');
 const proposition = require('../lib/proposition');
 const soumission = require('../lib/soumission');
 const envoi = require('../lib/envoi');
 const admin = require('../lib/admin');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
+
+const { spawn } = childProcess;
+const { tr } = langue;
 
 function etat(RACINE) {
   const profils = espace.profils(RACINE).map((p) => ({ nom: p.nom, cree: p.fiche.cree || null }));
@@ -80,7 +86,7 @@ function etat(RACINE) {
       origine: c.fiche.origine || '',
       teinte: c.fiche.teinte || '',
       description: c.fiche.description || '',
-      accueil: require('fs').existsSync(path.join(RACINE, c.chemin, 'generated_courses', 'index.html'))
+      accueil: fs.existsSync(path.join(RACINE, c.chemin, 'generated_courses', 'index.html'))
         ? c.chemin + '/generated_courses/index.html'
         : null,
     })),
@@ -106,7 +112,7 @@ function ouvrirDossier(abs) {
   spawn(cmd[0], cmd[1], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
 }
 
-let installations = new Map(); // id -> { etat, journal, erreur }
+const installations = new Map();
 
 /* Téléchargements en arrière-plan (cursus exemple, « Tout télécharger ») : une seule file
    à la fois ; des cours demandés pendant qu'elle tourne s'y ajoutent ; un cours déjà
@@ -128,7 +134,7 @@ function lancerTravail(RACINE, ids, motif = 'telechargement') {
     fin: null,
   };
   const t = travail;
-  (async () => {
+  void (async () => {
     for (let i = 0; i < t.ids.length; i++) {
       const id = t.ids[i];
       t.enCours = id;
@@ -176,9 +182,10 @@ function etatTravail() {
    est versionné ; sans connexion, on réessaie à l'échéance suivante. */
 const PREMIERE_VERIFICATION = 5000;
 const PERIODE_VERIFICATION = 6 * 60 * 60 * 1000;
-let verification = null; // { date, maj: [ids], erreur }
+let verification = null;
 let verificationEnCours = null;
-const misAJour = new Map(); // cours mis à jour depuis le démarrage du serveur : id -> { id, titre, date }
+// Cours mis à jour depuis le démarrage du serveur
+const misAJour = new Map();
 
 function verifierMisesAJour(RACINE) {
   if (catalogue.estSource(RACINE)) return Promise.resolve(null);
@@ -305,7 +312,6 @@ async function agirSoumission(RACINE, id, action) {
 }
 
 async function routesAdmin(route, m, RACINE, corps, ok, q, res, o) {
-  const fs = require('fs');
   if (route === 'etat' && m === 'GET')
     return ok({
       configure: admin.configure(),
@@ -332,7 +338,8 @@ async function routesAdmin(route, m, RACINE, corps, ok, q, res, o) {
     try {
       return ok(await admin.decider(RACINE, r[1], b));
     } catch (e) {
-      return o.envoyerJson(res, 422, { erreur: e.message, problemes: e.detail || [] });
+      const x = e;
+      return o.envoyerJson(res, 422, { erreur: x.message, problemes: x.detail || [] });
     }
   }
   if (r[2] === 'bloquer') return ok(await admin.bloquer(RACINE, r[1], b.raison));
@@ -430,8 +437,7 @@ async function api(route, req, res, o) {
 
     if (route === 'catalogue' && m === 'GET') {
       const r = await catalogue.lister(RACINE);
-      r.installations = Object.fromEntries(installations);
-      return ok(r);
+      return ok(Object.assign(r, { installations: Object.fromEntries(installations) }));
     }
     if (route === 'catalogue/installer' && m === 'POST') {
       const b = await corps();
@@ -464,18 +470,19 @@ async function api(route, req, res, o) {
         const r = proposition.preparer(RACINE, p, b.chemin, b.infos || {});
         return ok(Object.assign({}, r, { archive: o.chemins.relatif(r.archive) }));
       } catch (e) {
-        return o.envoyerJson(res, 422, { erreur: e.message, problemes: e.problemes || [] });
+        const x = e;
+        return o.envoyerJson(res, 422, { erreur: x.message, problemes: x.problemes || [] });
       }
     }
 
     if (route.startsWith('admin/')) {
-      const q = new URL(req.url, 'http://local').searchParams;
+      const q = new URL(String(req.url), 'http://local').searchParams;
       const r = await routesAdmin(route.slice(6), m, RACINE, corps, ok, q, res, o);
       if (r !== false) return r;
     }
 
     if (route.startsWith('soumissions')) {
-      const q = new URL(req.url, 'http://local').searchParams;
+      const q = new URL(String(req.url), 'http://local').searchParams;
       const r = await routesSoumissions(route, m, RACINE, corps, ok, q);
       if (r !== false) return r;
     }
@@ -493,4 +500,5 @@ async function api(route, req, res, o) {
   return false;
 }
 
-module.exports = { nom: 'ula', api, demarrer };
+const extension = { nom: 'ula', api, demarrer };
+module.exports = extension;

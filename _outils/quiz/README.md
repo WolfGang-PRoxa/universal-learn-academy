@@ -70,19 +70,23 @@ _outils/quiz/
 ├── reglages.json           modèles de Claude par usage, port (écrit par le serveur)
 ├── assets/
 │   ├── quiz.css            point d'entrée des styles : importe css/*.css
-│   ├── quiz.js             point d'entrée du script : charge js/*.js dans l'ordre
+│   ├── quiz.ts             point d'entrée du script : charge js/*.js dans l'ordre
+│   ├── globales.d.ts       espace de noms window.QuizApp partagé par les scripts, données des quiz
 │   ├── css/                base, accueil, questions, code, resultats, claude, dialogues, portail, impression
 │   └── js/                 outils, markdown, connexion, types, code, claude, dialogues, archives,
 │                           moteur, ecran-accueil, ecran-question, ecran-resultats, portail, demarrage
 ├── serveur/
-│   ├── serveur.js          serveur HTTP : fichiers de la racine des données (ula/) et des outils et API
+│   ├── serveur.ts          serveur HTTP : fichiers de la racine des données (ula/) et des outils et API
+│   ├── types.d.ts          contrat avec les extensions, options et événements des appels aux IA
 │   ├── lib/                chemins, reglages, claude, executer (+ sql-worker), archives, catalogue,
 │   │                       assistant (demandes à Claude), taches (génération), extensions
 │   ├── prompts/            consignes données à Claude : aide, correction, evaluation, generation
-│   └── outils/             verifier-solutions.js (appelé par verifier_quiz.py --executer)
+│   └── outils/             verifier-solutions.ts (appelé par verifier_quiz.py --executer)
 └── outils/
     └── verifier_quiz.py    contrôle d'une page de quiz
 ```
+
+Le serveur et les scripts des pages sont en TypeScript (2.16.0). Chaque `.ts` a, à côté de lui, son `.js` compilé et commité : c'est lui que lancent Node et les pages, sans étape de construction. On ne modifie jamais ces `.js` à la main : après une modification d'un `.ts`, `npm run outils-ts` (dans `app/`) les refait, et `npm run check` échoue si l'un d'eux n'est pas à jour. Le serveur reste en CommonJS (`import x = require('…')`, `export =`). Les scripts des pages restent des scripts classiques, sans modules : chacun range ce qu'il offre dans `window.QuizApp`, dont `assets/globales.d.ts` décrit le contenu (l'objet `Quiz` et ses écrans, les types de questions, les sessions et les tentatives).
 
 ## Où ranger les quiz et les archives
 
@@ -251,11 +255,11 @@ Exemple de question SQL :
 
 ## Faire évoluer l'outil
 
-- **Nouveau type de question** : l'ajouter à `QuizApp.types` (fonctions `rendre`, `noter` ou `evaluer`, `resume`, `solution`, `details`) dans `assets/js/types.js` ou un nouveau module, ses styles dans `assets/css/questions.css`, son libellé dans `A.LIBELLES_TYPES` (`dialogues.js`), ses champs dans `CHAMPS` de `verifier_quiz.py`, un exemple dans `demo.html`, une ligne dans le tableau des types ci-dessus et dans `serveur/lib/taches.js`.
-- **Nouveau module ou nouvelle feuille** : l'écrire dans `assets/js/` ou `assets/css/` et l'ajouter à la liste de `quiz.js` ou aux `@import` de `quiz.css`. Aucune page n'est à modifier.
-- **Nouvelle route de l'API** : dans `serveur/serveur.js`, avec la logique dans `serveur/lib/` ; la page l'appelle par `QuizApp.connexion`.
-- **Nouveau langage exécutable** : dans `serveur/lib/executer.js` (et `LANGAGES` du vérificateur, `NOMS` et `LANGUE_HLJS` de `code.js`).
-- **Extensions du serveur** : un autre outil d’`ula/` ajoute ses routes sans toucher au serveur, par un fichier `_<outil>/serveur/extension.js` qui exporte `{ nom, api(route, req, res, outils), travauxMatiere(dossier, relatif) }`. Au démarrage, `serveur/lib/extensions.js` charge chaque extension trouvée ; les requêtes `/api/<nom>/…` lui sont confiées, avec les outils du serveur (`envoyerJson`, `lireCorps`, `claude`, `assistant`, `chemins`…). `travauxMatiere` alimente le portail. C'est ainsi que fonctionnent `_outils/atelier/` et `_outils/todo/` (suivi de `TODO.md`).
+- **Nouveau type de question** : l'ajouter à `QuizApp.types` (fonctions `rendre`, `noter` ou `evaluer`, `resume`, `solution`, `details`) dans `assets/js/types.ts` ou un nouveau module, ses styles dans `assets/css/questions.css`, son libellé dans `A.LIBELLES_TYPES` (`dialogues.ts`), ses champs dans `CHAMPS` de `verifier_quiz.py`, un exemple dans `demo.html`, une ligne dans le tableau des types ci-dessus et dans `serveur/lib/taches.ts`.
+- **Nouveau module ou nouvelle feuille** : l'écrire dans `assets/js/` ou `assets/css/` et l'ajouter à la liste de `quiz.ts` (et ce qu'il offre à `assets/globales.d.ts`) ou aux `@import` de `quiz.css`. Aucune page n'est à modifier.
+- **Nouvelle route de l'API** : dans `serveur/serveur.ts`, avec la logique dans `serveur/lib/` ; la page l'appelle par `QuizApp.connexion`.
+- **Nouveau langage exécutable** : dans `serveur/lib/executer.ts` (et `LANGAGES` du vérificateur, `NOMS` et `LANGUE_HLJS` de `code.ts`).
+- **Extensions du serveur** : un autre outil d’`ula/` ajoute ses routes sans toucher au serveur, par un fichier `_<outil>/serveur/extension.ts` (compilé en `extension.js`) qui exporte `{ nom, api(route, req, res, outils), travauxMatiere(dossier, relatif) }`. Au démarrage, `serveur/lib/extensions.ts` charge chaque extension trouvée ; les requêtes `/api/<nom>/…` lui sont confiées, avec les outils du serveur (`envoyerJson`, `lireCorps`, `claude`, `assistant`, `chemins`…). `travauxMatiere` alimente le portail. C'est ainsi que fonctionnent `_outils/atelier/` et `_outils/todo/` (suivi de `TODO.md`).
 - **Rapports et types venus d'un autre outil** : `QuizApp.rapports[type]` affiche un rapport de correction propre à un outil ; un type ajouté à `QuizApp.types` peut fournir `blocModele(q)` (solution affichée pour l'auto-évaluation). `QuizApp.pret` est une promesse résolue quand le quiz est prêt ; si la page charge `atelier.js`, le démarrage attend l'atelier avant d'afficher le quiz.
 - Après une modification : `node --check` sur les fichiers JavaScript, `verifier_quiz.py --executer` sur `demo.html` et les dossiers `generated_quizzes/`, puis un quiz complet dans chaque mode (clair, sombre, fenêtre étroite, avec et sans serveur).
 - Les couleurs et polices viennent de la charte : on ne les redéfinit pas ici.

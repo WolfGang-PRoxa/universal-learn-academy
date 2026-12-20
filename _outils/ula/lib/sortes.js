@@ -1,3 +1,5 @@
+// Fichier généré depuis sortes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Sortes de soumissions autres qu'un cours généré (soumission.js) :
    --------------------------------------------------------------------------
@@ -13,7 +15,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
+
+const { tr } = langue;
 
 const SORTES = ['cours', 'pack', 'cursus', 'sources'];
 // Mêmes types que le service ; rien d'exécutable, aucune archive imbriquée
@@ -58,7 +62,7 @@ function parcourir(n, liens = [], persos = []) {
   }
   return { liens, persos };
 }
-const uniques = (liens) => [...new Set(liens.map((l) => l.cours))];
+const uniques = (liens) => [...new Set(liens.map((l) => String(l.cours)))];
 
 /**
  * Pack ou cursus composé à partir d'un dossier du cursus :
@@ -82,11 +86,12 @@ function composer(n, type, infos = {}) {
   if (type === 'pack') {
     const { liens, persos } = parcourir(n);
     persos.forEach((p) => ignores.push(p.nom));
+    const coursDuPack = uniques(liens);
     contenu = Object.assign({ format: 'ula-pack-1' }, base, {
       dossier: texte(infos.dossier, 60) || n.nom,
-      cours: uniques(liens),
+      cours: coursDuPack,
     });
-    if (contenu.cours.length < 2)
+    if (coursDuPack.length < 2)
       problemes.push(
         tr(
           'Un pack réunit au moins deux cours du catalogue : en ajouter au dossier.',
@@ -140,9 +145,11 @@ function idsCours(contenu) {
 
 /** Nom de fichier sûr (sans dossier, ni caractère interdit sous Windows), ou ''. */
 function nomFichierSur(nom) {
-  const base = String(nom || '')
-    .split(/[\\/]/)
-    .pop()
+  const base = (
+    String(nom || '')
+      .split(/[\\/]/)
+      .pop() ?? ''
+  )
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f<>:"|?*]/g, '_')
     .replace(/^[.\s]+|[.\s]+$/g, '')

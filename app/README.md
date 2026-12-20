@@ -29,7 +29,7 @@ A small window in the app's style (`src/renderer/langue/`) first asks for the **
 
 Since version 2.6.0:
 
-- **Language** (`langue` in `parametres.json`, "Language" card in the settings): French or English for the menus, settings, notifications, the top bar of the pages, the home page, the documentation and the guide. The change applies immediately to all windows. Courses, quizzes and TD stay in French for now. Strings: `src/shared/i18n/fr.ts` (reference) and `en.ts`; `_outils/app/textes.js` (menu, dialogs); `TEXTES_BARRE` in `_outils/charte/assets/cours.js` (top bar); `_outils/ula/assets/textes.js` (home page). The language is announced to the pages in the user agent (`ULA-langue/<code>`) and `window.ulaLangue(code)` notifies them of a change. Without the host (`lancer.bat`, `lancer-app.bat`), everything stays in French.
+- **Language** (`langue` in `parametres.json`, "Language" card in the settings): French or English for the menus, settings, notifications, the top bar of the pages, the home page, the documentation and the guide. The change applies immediately to all windows. Courses, quizzes and TD stay in French for now. Strings: `src/shared/i18n/fr.ts` (reference) and `en.ts`; `_outils/app/textes.ts` (menu, dialogs); `TEXTES_BARRE` in `_outils/charte/assets/cours.ts` (top bar); `_outils/ula/assets/textes.ts` (home page). The language is announced to the pages in the user agent (`ULA-langue/<code>`) and `window.ulaLangue(code)` notifies them of a change. Without the host (`lancer.bat`, `lancer-app.bat`), everything stays in French.
 - **Built-in documentation** (`src/renderer/doc/`, `src/main/documentation.ts`): F1, the "?" button in the page bar, **Help › Documentation** menu, tray icon menu or "Help" card in the settings. A user guide and technical documentation, as Markdown pages per language (`resources/doc/<language>/<id>.md`, order in `sommaire.json`), with search (Ctrl+F) and links to the settings (`parametres:<section>`) or the guide (`guide:`). Since version 2.7.0 it opens like the settings, over the page in the course window (same overlay and centred panel, Esc or the cross close it); a settings link opens the settings on top of it. Since version 2.14.2 the page takes the whole width beside the contents (`clamp()` width): each section (`##` heading) is a card, and the cards flow into fluid columns (one in a small window, two around 1600 px, three at 2560 px).
 - **Guided setup** (`src/renderer/guide/`): button in the documentation, **Help › Guided setup…** menu or "Help" card. The settings one by one, with a short explanation and a link to the matching settings card: language, profile (and example curriculum if there is none yet), Claude, scale, window at launch, closing the window, updates, shortcuts, data folder, synchronisation (if the folder is a tracked repository), then a summary. Each choice applies immediately. Since version 2.14.2 it also opens over the page in the course window (same overlay, centred medium-size panel that follows the window; the cross, Esc, “Leave the guide” or a click on the overlay close it); opened from the documentation, it comes on top of it.
 
@@ -55,7 +55,7 @@ Since version 2.6.2, the settings are no longer a system window: like those of M
 
 ## Connection to Claude
 
-Quizzes call Claude (hints, grading of written answers, evaluation, quiz generation) through Claude Code (`claude -p`, see `_outils/quiz/serveur/lib/claude.js`).
+Quizzes call Claude (hints, grading of written answers, evaluation, quiz generation) through Claude Code (`claude -p`, see `_outils/quiz/serveur/lib/claude.ts`).
 
 What Anthropic allows, according to the Claude Code documentation read on 12 November 2026 ([Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)):
 
@@ -102,7 +102,7 @@ Next steps (proposal approved on 16 November 2026): link a GitHub repository fro
 
 ### What is shipped
 
-- **The installer** only contains the program (`app.asar`) and the **tools**: files tracked by git under `_outils/`, minus those excluded by the rules (`_outils/ula/lib/regles.js`: scans, local settings…). No courses any more: about 100 MB instead of 640.
+- **The installer** only contains the program (`app.asar`) and the **tools**: files tracked by git under `_outils/`, minus those excluded by the rules (`_outils/ula/lib/regles.ts`: scans, local settings…). No courses any more: about 100 MB instead of 640.
 - **Courses** are downloaded on demand from the public repository's `catalogue` release, one by one or as a level pack ("Licence 1 informatique"…, `explore/packs/`, see `_outils/ula/README.md`): `catalogue.json` and one archive per course, produced by `npm run catalogue` (`scripts/catalogue.mjs`). An archive contains the course's files tracked by git (`explore/<domain>/<course>/`), minus personal data; lab files only if they are in the whitelist, in their original version.
 
 What is **never** published (neither in an installer, nor in the catalogue, nor in the public repository): everything outside `explore/` and `_outils/` (the profile spaces: `romain/` with its labs, attempts, TODO, admin papers, Hop3x…), `quiz_results/` and `td_results/`, the "Mon suivi" tool (`_outils/todo/`, used to develop the app), lab files not in the list or modified, filled-in English worksheets, homework notebooks, scans, any path containing the student's name, and the email address of the git identity in a text file.
@@ -185,7 +185,8 @@ npm run check      # prettier --check and eslint, then checks: syntax, rules, tr
 npm run format     # format app/ and ../_outils/ with Prettier (.prettierrc.json and .prettierignore at the root of ula)
 npm run lint       # ESLint only, on app/ and ../_outils/ (eslint.config.js at the root of ula: Node for the main process, scripts, tests and tool servers, browser for the pages)
 npm test           # unit tests (test/*.test.ts, vitest)
-npm run typecheck  # TypeScript checks (also part of npm run check)
+npm run typecheck  # TypeScript checks (also part of npm run check), app/ and the tools (one tsconfig.json per folder of _outils/)
+npm run outils-ts  # compile the tools' .ts files to the .js next to them, which are committed and shipped (never edit those .js; npm run check fails if one is out of date)
 npm run test:layout # layout in the real window (test-ui/, Playwright): home and settings from 800 to 2560 px (xvfb-run -a on Linux without a screen)
 npm run dist       # build the Windows installer and the AppImage in dist/ without publishing them (-- --win or -- --linux for only one)
 npm run catalogue  # build the catalogue in app/.catalogue (-- --publier to upload it)

@@ -1,3 +1,5 @@
+// Fichier généré depuis table.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « table » : grille de valeurs (interface)
    --------------------------------------------------------------------------
@@ -5,24 +7,25 @@
    précédente. Selon les options : en-têtes modifiables ou non, cases du
    départ verrouillées, ajout et suppression de lignes et de colonnes.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     trad = A.tr;
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      o = ctx.options || {},
-      derniers = null;
-    var verrou = o.verrou || 'entetes';
-    var ajoutLignes = o.lignes !== false,
+    let m = null;
+    const ro = ctx.lectureSeule,
+      o = ctx.options || {};
+    let derniers = null;
+    const verrou = o.verrou || 'entetes';
+    const ajoutLignes = o.lignes !== false,
       ajoutColonnes = Boolean(o.colonnes);
-    var fixes = null; // cases verrouillées (« depart »), calculées au premier affichage
-    var racine = el('div', 'atelier-table' + (o.mono ? ' mono' : '') + (ro ? ' lecture' : ''));
-    var cadre = el('div', 'tableau compact');
+    let fixes = null; // cases verrouillées (« depart »), calculées au premier affichage
+    const racine = el('div', 'atelier-table' + (o.mono ? ' mono' : '') + (ro ? ' lecture' : ''));
+    const cadre = el('div', 'tableau compact');
     racine.appendChild(cadre);
     conteneur.appendChild(racine);
 
@@ -33,15 +36,15 @@
     function dessiner() {
       cadre.innerHTML = '';
       if (!m) return;
-      var t = el('table'),
+      const t = el('table'),
         tete = el('thead'),
         tr = el('tr');
       tr.appendChild(el('th', 'num', '#'));
       m.colonnes.forEach(function (c, j) {
-        var th = el('th');
+        const th = el('th');
         th.setAttribute('data-colonne', c);
         if (!ro && verrou === 'aucun') {
-          var e = champ(
+          const e = champ(
             c,
             function (v) {
               m.colonnes[j] = v;
@@ -69,7 +72,7 @@
         tr.appendChild(th);
       });
       if (!ro && ajoutColonnes) {
-        var thp = el('th', 'ajout');
+        const thp = el('th', 'ajout');
         thp.appendChild(
           N.bouton(
             '+',
@@ -88,11 +91,11 @@
       }
       tete.appendChild(tr);
       t.appendChild(tete);
-      var corps = el('tbody');
+      const corps = el('tbody');
       m.lignes.forEach(function (l, i) {
-        var ligne = el('tr');
+        const ligne = el('tr');
         ligne.setAttribute('data-ligne', String(i + 1));
-        var num = el('td', 'num', String(i + 1));
+        const num = el('td', 'num', String(i + 1));
         if (
           !ro &&
           ajoutLignes &&
@@ -117,7 +120,7 @@
         }
         ligne.appendChild(num);
         m.colonnes.forEach(function (_, j) {
-          var td = el('td');
+          const td = el('td');
           td.setAttribute('data-case', i + 1 + ':' + (j + 1));
           if (verrouillee(i, j)) {
             td.classList.add('fixe');
@@ -144,7 +147,7 @@
     }
 
     function champ(valeur, affecter, libelle, i, j) {
-      var e = el('input', 'atelier-case');
+      const e = el('input', 'atelier-case');
       e.type = 'text';
       e.value = valeur == null ? '' : valeur;
       e.spellcheck = false;
@@ -161,7 +164,7 @@
       });
       e.addEventListener('keydown', function (ev) {
         if (i == null) return;
-        var cible = null;
+        let cible = null;
         if (ev.key === 'Enter' || ev.key === 'ArrowDown') cible = [i + 1, j];
         else if (ev.key === 'ArrowUp') cible = [i - 1, j];
         if (!cible) return;
@@ -174,7 +177,7 @@
           );
           changer(true);
         }
-        var suivant = cadre.querySelector('[data-case="' + (cible[0] + 1) + ':' + (cible[1] + 1) + '"] input');
+        const suivant = cadre.querySelector('[data-case="' + (cible[0] + 1) + ':' + (cible[1] + 1) + '"] input');
         if (suivant) suivant.focus();
       });
       return e;
@@ -190,14 +193,14 @@
         e.className = e.className.replace(/\s*surligne(-\S+)?/g, '');
       });
       lst.forEach(function (s) {
-        var t = String(s.cible || ''),
-          els = [],
+        const t = String(s.cible || '');
+        let els = [],
           x;
         if ((x = t.match(/^ligne (\d+)$/i))) els = [cadre.querySelector('[data-ligne="' + x[1] + '"]')];
         else if ((x = t.match(/^case (\d+):(\d+)$/i)))
           els = [cadre.querySelector('[data-case="' + x[1] + ':' + x[2] + '"]')];
         else if ((x = t.match(/^colonne (.+)$/i))) {
-          var j = m.colonnes.findIndex(function (c) {
+          const j = m.colonnes.findIndex(function (c) {
             return c.toLowerCase() === x[1].toLowerCase();
           });
           if (j >= 0)
@@ -239,7 +242,7 @@
                 }),
               );
               changer(true);
-              var d = cadre.querySelector('[data-ligne="' + m.lignes.length + '"] input');
+              const d = cadre.querySelector('[data-ligne="' + m.lignes.length + '"] input');
               if (d) d.focus();
             },
             trad('Ajouter une ligne', 'Add a row'),
@@ -255,25 +258,25 @@
         appliquer([]);
       },
       focus: function () {
-        var i = cadre.querySelector('input');
+        const i = cadre.querySelector('input');
         if (i) i.focus();
       },
     };
   }
 
   function statique(modele, options) {
-    var d = el('div', 'tableau compact' + (options && options.mono ? ' mono' : ''));
-    var t = el('table'),
+    const d = el('div', 'tableau compact' + (options && options.mono ? ' mono' : ''));
+    const t = el('table'),
       tr = el('tr');
     (modele.colonnes || []).forEach(function (c) {
       tr.appendChild(el('th', null, c));
     });
-    var tete = el('thead');
+    const tete = el('thead');
     tete.appendChild(tr);
     t.appendChild(tete);
-    var corps = el('tbody');
+    const corps = el('tbody');
     (modele.lignes || []).forEach(function (l) {
-      var r = el('tr');
+      const r = el('tr');
       l.forEach(function (v) {
         r.appendChild(el('td', null, v));
       });

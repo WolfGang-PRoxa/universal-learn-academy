@@ -1,3 +1,5 @@
+// Fichier généré depuis types.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · types de questions (QuizApp.types)
    --------------------------------------------------------------------------
@@ -19,21 +21,22 @@
      attendu               true : afficher la réponse attendue quand c'est faux
    Le type « code » est défini dans code.js.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     echapper = O.echapper;
-  var Tx = A.t; // textes de l'interface (T est ici la table des types)
+  const Tx = A.t; // textes de l'interface (T est ici la table des types)
   // Nombre décimal à l'écrit : virgule en français
   function decimal(x) {
     return A.langue() === 'fr' ? String(x).replace('.', ',') : String(x);
   }
-  var LETTRES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  var compteurNoms = 0;
-  var T = {};
+  const LETTRES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let compteurNoms = 0;
+  const T = {};
 
   function verrouiller(zone) {
     zone.classList.add('verrou');
@@ -47,11 +50,11 @@
     });
   }
   function texteLettre(q, etat, k) {
-    var pos = etat && etat.ordre ? etat.ordre.indexOf(k) : k;
+    const pos = etat && etat.ordre ? etat.ordre.indexOf(k) : k;
     return LETTRES[pos] + '. ' + O.texteDe(q.choix[k]);
   }
   function listeChoix(q, etat) {
-    var ordre = etat && etat.ordre ? etat.ordre : O.indices(q.choix.length);
+    const ordre = etat && etat.ordre ? etat.ordre : O.indices(q.choix.length);
     return (
       Tx('types.choixProposes') +
       '\n' +
@@ -66,16 +69,16 @@
   function rendreChoix(q, zone, etat, ancienne, multiple, classeListe) {
     if (!etat.ordre)
       etat.ordre = q.melanger === false ? O.indices(q.choix.length) : O.melanger(O.indices(q.choix.length));
-    var liste = el('div', 'choix-liste' + (multiple ? ' multi' : '') + (classeListe ? ' ' + classeListe : ''));
+    const liste = el('div', 'choix-liste' + (multiple ? ' multi' : '') + (classeListe ? ' ' + classeListe : ''));
     liste.setAttribute('role', multiple ? 'group' : 'radiogroup');
-    var nom = 'q' + ++compteurNoms;
-    var labels = {};
+    const nom = 'q' + ++compteurNoms;
+    const labels = {};
     etat.ordre.forEach(function (k, pos) {
-      var lab = el('label', 'choix');
-      var inp = el('input');
+      const lab = el('label', 'choix');
+      const inp = el('input');
       inp.type = multiple ? 'checkbox' : 'radio';
       inp.name = nom;
-      inp.value = k;
+      inp.value = String(k);
       if (multiple ? (ancienne || []).indexOf(k) >= 0 : ancienne === k) inp.checked = true;
       lab.appendChild(inp);
       lab.appendChild(el('span', 'choix-lettre', LETTRES[pos]));
@@ -98,10 +101,10 @@
       return Tx('types.consigne.qcm');
     },
     rendre: function (q, zone, etat, ancienne) {
-      var r = rendreChoix(q, zone, etat, ancienne, false);
+      const r = rendreChoix(q, zone, etat, ancienne, false);
       return {
         lire: function () {
-          var c = r.liste.querySelector('input:checked');
+          const c = r.liste.querySelector('input:checked');
           return c ? Number(c.value) : null;
         },
         verrouiller: function () {
@@ -112,7 +115,7 @@
           if (v != null && v !== q.reponse) r.labels[v].classList.add('faux');
         },
         choisir: function (pos) {
-          var inp = r.liste.querySelectorAll('input')[pos];
+          const inp = r.liste.querySelectorAll('input')[pos];
           if (inp && !inp.disabled) {
             inp.checked = true;
             majCoches(r.liste);
@@ -143,10 +146,10 @@
       return Tx('types.consigne.qcmMulti');
     },
     rendre: function (q, zone, etat, ancienne) {
-      var r = rendreChoix(q, zone, etat, ancienne, true);
+      const r = rendreChoix(q, zone, etat, ancienne, true);
       return {
         lire: function () {
-          var v = Array.prototype.map.call(r.liste.querySelectorAll('input:checked'), function (i) {
+          const v = Array.prototype.map.call(r.liste.querySelectorAll('input:checked'), function (i) {
             return Number(i.value);
           });
           return v.length
@@ -161,7 +164,7 @@
         corriger: function (v) {
           v = v || [];
           q.choix.forEach(function (_, k) {
-            var bon = q.reponses.indexOf(k) >= 0,
+            const bon = q.reponses.indexOf(k) >= 0,
               coche = v.indexOf(k) >= 0;
             if (bon && coche) r.labels[k].classList.add('juste');
             else if (bon) r.labels[k].classList.add('manquee');
@@ -169,7 +172,7 @@
           });
         },
         choisir: function (pos) {
-          var inp = r.liste.querySelectorAll('input')[pos];
+          const inp = r.liste.querySelectorAll('input')[pos];
           if (inp && !inp.disabled) {
             inp.checked = !inp.checked;
             majCoches(r.liste);
@@ -180,7 +183,7 @@
     },
     noter: function (q, v) {
       if (!v) return 0;
-      var bons = v.filter(function (k) {
+      const bons = v.filter(function (k) {
         return q.reponses.indexOf(k) >= 0;
       }).length;
       return Math.max(0, (bons - (v.length - bons)) / q.reponses.length);
@@ -223,12 +226,12 @@
 
   T['vrai-faux'] = {
     rendre: function (q, zone, etat, ancienne) {
-      var pseudo = { choix: [Tx('types.vrai'), Tx('types.faux')], melanger: false };
-      var r = rendreChoix(pseudo, zone, etat, ancienne == null ? null : ancienne ? 0 : 1, false, 'vf');
-      var bon = q.reponse ? 0 : 1;
+      const pseudo = { choix: [Tx('types.vrai'), Tx('types.faux')], melanger: false };
+      const r = rendreChoix(pseudo, zone, etat, ancienne == null ? null : ancienne ? 0 : 1, false, 'vf');
+      const bon = q.reponse ? 0 : 1;
       return {
         lire: function () {
-          var c = r.liste.querySelector('input:checked');
+          const c = r.liste.querySelector('input:checked');
           return c ? c.value === '0' : null;
         },
         verrouiller: function () {
@@ -239,7 +242,7 @@
           if (v != null && (v ? 0 : 1) !== bon) r.labels[v ? 0 : 1].classList.add('faux');
         },
         choisir: function (pos) {
-          var inp = r.liste.querySelectorAll('input')[pos];
+          const inp = r.liste.querySelectorAll('input')[pos];
           if (inp && !inp.disabled) {
             inp.checked = true;
             majCoches(r.liste);
@@ -251,7 +254,7 @@
     noter: function (q, v) {
       return v === q.reponse ? 1 : 0;
     },
-    resume: function (q, v) {
+    resume: function (_q, v) {
       return v == null ? null : v ? Tx('types.vrai') : Tx('types.faux');
     },
     solution: function (q) {
@@ -265,8 +268,8 @@
   /* Réponse courte ----------------------------------------------------------------- */
 
   function champTexte(zone, ancienne, options) {
-    var ligne = el('div', 'champ-ligne');
-    var champ = el('input', 'champ');
+    const ligne = el('div', 'champ-ligne');
+    const champ = el('input', 'champ');
     champ.type = 'text';
     champ.autocomplete = 'off';
     champ.spellcheck = false;
@@ -283,11 +286,11 @@
     consigne: function () {
       return Tx('types.consigne.courte');
     },
-    rendre: function (q, zone, etat, ancienne) {
-      var champ = champTexte(zone, ancienne);
+    rendre: function (q, zone, _etat, ancienne) {
+      const champ = champTexte(zone, ancienne);
       return {
         lire: function () {
-          var v = champ.value.trim();
+          const v = champ.value.trim();
           return v ? v : null;
         },
         verrouiller: function () {
@@ -301,14 +304,14 @@
     },
     noter: function (q, v) {
       if (v == null) return 0;
-      var n = O.normaliser(v, q.casse, q.accents);
+      const n = O.normaliser(v, q.casse, q.accents);
       return q.reponses.some(function (r) {
         return O.normaliser(r, q.casse, q.accents) === n;
       })
         ? 1
         : 0;
     },
-    resume: function (q, v) {
+    resume: function (_q, v) {
       return v == null ? null : echapper(v);
     },
     solution: function (q) {
@@ -334,11 +337,11 @@
     consigne: function () {
       return Tx('types.consigne.numerique');
     },
-    rendre: function (q, zone, etat, ancienne) {
-      var champ = champTexte(zone, ancienne, { decimal: true, unite: q.unite });
+    rendre: function (q, zone, _etat, ancienne) {
+      const champ = champTexte(zone, ancienne, { decimal: true, unite: q.unite });
       return {
         lire: function () {
-          var v = champ.value.trim();
+          const v = champ.value.trim();
           return v ? v : null;
         },
         verrouiller: function () {
@@ -352,7 +355,7 @@
     },
     noter: function (q, v) {
       if (v == null) return 0;
-      var x = Number(String(v).replace(/\s/g, '').replace(',', '.'));
+      const x = Number(String(v).replace(/\s/g, '').replace(',', '.'));
       if (isNaN(x)) return 0;
       return Math.abs(x - q.reponse) <= (q.tolerance || 0) + 1e-9 ? 1 : 0;
     },
@@ -360,7 +363,7 @@
       return v == null ? null : echapper(v) + (q.unite ? ' ' + echapper(q.unite) : '');
     },
     solution: function (q) {
-      var s = decimal(q.reponse) + (q.unite ? ' ' + q.unite : '');
+      const s = decimal(q.reponse) + (q.unite ? ' ' + q.unite : '');
       return q.tolerance ? s + ' <small>' + Tx('types.tolerance', { tolerance: decimal(q.tolerance) }) + '</small>' : s;
     },
     details: function (q) {
@@ -381,28 +384,29 @@
       return Tx('types.consigne.trous');
     },
     rendre: function (q, zone, etat, ancienne) {
-      var conteneur = html(
+      const conteneur = html(
         'div',
         q.code ? 'trous-code' : 'trous-texte',
         q.texte.replace(/\{\{(\d+)\}\}/g, '<span data-trou="$1"></span>'),
       );
-      var champs = [];
+      const champs = [];
       if (!etat.ordres) etat.ordres = {};
       conteneur.querySelectorAll('[data-trou]').forEach(function (marque) {
-        var k = Number(marque.getAttribute('data-trou'));
-        var t = q.trous[k],
-          champ;
+        const k = Number(marque.getAttribute('data-trou'));
+        const t = q.trous[k];
+        let champ;
         if (t.choix) {
-          if (!etat.ordres[k])
-            etat.ordres[k] = t.melanger === false ? O.indices(t.choix.length) : O.melanger(O.indices(t.choix.length));
+          const ordres = etat.ordres;
+          if (!ordres[k])
+            ordres[k] = t.melanger === false ? O.indices(t.choix.length) : O.melanger(O.indices(t.choix.length));
           champ = el('select', 'trou');
           champ.appendChild(el('option', null, '…')).value = '';
-          etat.ordres[k].forEach(function (i) {
-            var o = el('option', null, t.choix[i]);
-            o.value = i;
+          ordres[k].forEach(function (i) {
+            const o = el('option', null, t.choix[i]);
+            o.value = String(i);
             champ.appendChild(o);
           });
-          if (ancienne && ancienne[k] != null) champ.value = ancienne[k];
+          if (ancienne && ancienne[k] != null) champ.value = String(ancienne[k]);
         } else {
           champ = el('input', 'champ trou');
           champ.type = 'text';
@@ -417,7 +421,7 @@
               }),
             ) + 2,
           );
-          if (ancienne && ancienne[k] != null) champ.value = ancienne[k];
+          if (ancienne && ancienne[k] != null) champ.value = String(ancienne[k]);
         }
         champ.setAttribute('aria-label', Tx('types.trou', { n: k + 1 }));
         marque.replaceWith(champ);
@@ -426,9 +430,9 @@
       zone.appendChild(conteneur);
       return {
         lire: function () {
-          var v = champs.map(function (c) {
+          const v = champs.map(function (c) {
             if (c.tagName === 'SELECT') return c.value === '' ? null : Number(c.value);
-            var t = c.value.trim();
+            const t = c.value.trim();
             return t ? t : null;
           });
           return v.some(function (x) {
@@ -444,10 +448,10 @@
         },
         corriger: function (v) {
           champs.forEach(function (c, k) {
-            var ok = T.trous.bonTrou(q.trous[k], v ? v[k] : null, q);
+            const ok = T.trous.bonTrou(q.trous[k], v ? v[k] : null, q);
             c.classList.add(ok ? 'juste' : 'faux');
             if (!ok) {
-              var t = q.trous[k];
+              const t = q.trous[k];
               c.insertAdjacentElement(
                 'afterend',
                 el('span', 'trou-solution', t.choix ? t.choix[t.reponse] : t.reponses[0]),
@@ -461,16 +465,16 @@
     bonTrou: function (t, v, q) {
       if (v == null) return false;
       if (t.choix) return v === t.reponse;
-      var casse = t.casse != null ? t.casse : q.casse,
+      const casse = t.casse != null ? t.casse : q.casse,
         accents = t.accents != null ? t.accents : q.accents;
-      var n = O.normaliser(v, casse, accents);
+      const n = O.normaliser(v, casse, accents);
       return t.reponses.some(function (r) {
         return O.normaliser(r, casse, accents) === n;
       });
     },
     noter: function (q, v) {
       if (!v) return 0;
-      var bons = q.trous.filter(function (t, k) {
+      const bons = q.trous.filter(function (t, k) {
         return T.trous.bonTrou(t, v[k], q);
       }).length;
       return bons / q.trous.length;
@@ -479,7 +483,7 @@
       if (v == null) return null;
       return v
         .map(function (x, k) {
-          var t = q.trous[k];
+          const t = q.trous[k];
           return k + 1 + '. ' + (x == null ? '—' : t.choix ? t.choix[x] : echapper(x));
         })
         .join(' · ');
@@ -497,12 +501,12 @@
       });
     },
     details: function (q) {
-      var texte = O.texteDe(
+      const texte = O.texteDe(
         q.texte.replace(/\{\{(\d+)\}\}/g, function (_, k) {
           return '[' + Tx('types.trouMin', { n: Number(k) + 1 }) + ']';
         }),
       );
-      var choix = q.trous.map(function (t, k) {
+      const choix = q.trous.map(function (t, k) {
         return t.choix
           ? Tx('types.details.trouListe', { n: k + 1, choix: t.choix.map(O.texteDe).join(', ') })
           : Tx('types.details.trouLibre', { n: k + 1 });
@@ -518,7 +522,7 @@
       return Tx('types.consigne.association');
     },
     rendre: function (q, zone, etat, ancienne) {
-      var droites = q.paires
+      const droites = q.paires
         .map(function (p) {
           return p[1];
         })
@@ -526,21 +530,21 @@
       if (!etat.ordre) etat.ordre = O.melanger(O.indices(droites.length));
       if (!etat.lignes)
         etat.lignes = q.melanger === false ? O.indices(q.paires.length) : O.melanger(O.indices(q.paires.length));
-      var grille = el('div', 'assoc');
-      var selects = [],
+      const grille = el('div', 'assoc');
+      const selects = [],
         lignes = [];
       etat.lignes.forEach(function (i) {
-        var ligne = el('div', 'assoc-ligne');
+        const ligne = el('div', 'assoc-ligne');
         ligne.appendChild(html('div', 'assoc-gauche', q.paires[i][0]));
-        var s = el('select');
+        const s = el('select');
         s.appendChild(el('option', null, Tx('types.choisir'))).value = '';
         etat.ordre.forEach(function (j) {
-          var o = el('option');
-          o.value = j;
+          const o = el('option');
+          o.value = String(j);
           o.textContent = O.texteDe(droites[j]);
           s.appendChild(o);
         });
-        if (ancienne && ancienne[i] != null && ancienne[i] >= 0) s.value = ancienne[i];
+        if (ancienne && ancienne[i] != null && ancienne[i] >= 0) s.value = String(ancienne[i]);
         s.setAttribute('aria-label', Tx('types.associeA', { texte: O.texteDe(q.paires[i][0]) }));
         ligne.appendChild(s);
         grille.appendChild(ligne);
@@ -550,7 +554,7 @@
       zone.appendChild(grille);
       return {
         lire: function () {
-          var v = selects.map(function (s) {
+          const v = selects.map(function (s) {
             return s.value === '' ? -1 : Number(s.value);
           });
           return v.some(function (x) {
@@ -566,7 +570,7 @@
         },
         corriger: function (v) {
           lignes.forEach(function (ligne, i) {
-            var ok = v && v[i] === i;
+            const ok = v && v[i] === i;
             ligne.classList.add(ok ? 'juste' : 'faux');
             if (!ok) ligne.appendChild(html('div', 'assoc-solution', '→ ' + q.paires[i][1]));
           });
@@ -583,7 +587,7 @@
     },
     resume: function (q, v) {
       if (v == null) return null;
-      var droites = q.paires
+      const droites = q.paires
         .map(function (p) {
           return p[1];
         })
@@ -610,7 +614,7 @@
       );
     },
     details: function (q) {
-      var droites = q.paires
+      const droites = q.paires
         .map(function (p) {
           return p[1];
         })
@@ -643,7 +647,7 @@
     },
     rendre: function (q, zone, etat, ancienne) {
       if (!etat.ordre) {
-        var o = O.melanger(O.indices(q.elements.length)),
+        let o = O.melanger(O.indices(q.elements.length)),
           essais = 0;
         while (
           o.every(function (x, i) {
@@ -654,28 +658,28 @@
           o = O.melanger(o);
         etat.ordre = o;
       }
-      var depart = ancienne || etat.ordre;
-      var liste = el('ol', 'ordre-liste');
-      var glisse = null;
+      const depart = ancienne || etat.ordre;
+      const liste = el('ol', 'ordre-liste');
+      let glisse = null;
       function signaler() {
         liste.dispatchEvent(new Event('change', { bubbles: true }));
       }
       function majBoutons() {
-        var items = liste.children;
-        for (var i = 0; i < items.length; i++) {
-          var b = items[i].querySelectorAll('.ordre-boutons button');
+        const items = liste.children;
+        for (let i = 0; i < items.length; i++) {
+          const b = items[i].querySelectorAll('.ordre-boutons button');
           b[0].disabled = i === 0 || liste.classList.contains('verrou');
           b[1].disabled = i === items.length - 1 || liste.classList.contains('verrou');
         }
       }
       depart.forEach(function (k) {
-        var li = el('li', 'ordre-item');
-        li.dataset.k = k;
+        const li = el('li', 'ordre-item');
+        li.dataset.k = String(k);
         li.draggable = true;
         li.appendChild(el('span', 'ordre-poignee', '⋮⋮')).setAttribute('aria-hidden', 'true');
         li.appendChild(html('span', 'ordre-texte', q.elements[k]));
-        var bs = el('span', 'ordre-boutons');
-        var haut = el('button', null, '↑'),
+        const bs = el('span', 'ordre-boutons');
+        const haut = el('button', null, '↑'),
           bas = el('button', null, '↓');
         haut.type = bas.type = 'button';
         haut.setAttribute('aria-label', Tx('types.monter'));
@@ -718,7 +722,7 @@
         li.addEventListener('dragover', function (e) {
           if (!glisse || glisse === li) return;
           e.preventDefault();
-          var r = li.getBoundingClientRect();
+          const r = li.getBoundingClientRect();
           liste.insertBefore(glisse, e.clientY < r.top + r.height / 2 ? li : li.nextSibling);
         });
         liste.appendChild(li);
@@ -776,7 +780,7 @@
       );
     },
     details: function (q, etat) {
-      var ordre = etat && etat.ordre ? etat.ordre : O.indices(q.elements.length);
+      const ordre = etat && etat.ordre ? etat.ordre : O.indices(q.elements.length);
       return (
         Tx('types.details.ordre') +
         '\n' +
@@ -795,8 +799,8 @@
     consigne: function () {
       return Tx('types.consigne.ouverte');
     },
-    rendre: function (q, zone, etat, ancienne) {
-      var zoneTexte = el('textarea', 'champ zone');
+    rendre: function (_q, zone, _etat, ancienne) {
+      const zoneTexte = el('textarea', 'champ zone');
       zoneTexte.setAttribute('aria-label', Tx('types.reponse'));
       zoneTexte.placeholder = Tx('types.reponse') + '…';
       if (ancienne != null) zoneTexte.value = ancienne;
@@ -817,7 +821,7 @@
     noter: function () {
       return null;
     },
-    resume: function (q, v) {
+    resume: function (_q, v) {
       return v ? echapper(v).replace(/\n/g, '<br>') : null;
     },
     solution: function (q) {
@@ -842,9 +846,9 @@
 
   // Réponse donnée, en texte (archives, Claude)
   function resumeTexte(q, v, etat) {
-    var t = T[q.type];
+    const t = T[q.type];
     if (t.resumeTexte) return t.resumeTexte(q, v, etat);
-    var r = t.resume(q, v);
+    const r = t.resume(q, v);
     return r == null ? null : O.texteDe(r);
   }
 

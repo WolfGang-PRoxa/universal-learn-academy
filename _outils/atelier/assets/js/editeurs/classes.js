@@ -1,3 +1,5 @@
+// Fichier généré depuis classes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « classes » : diagramme de classes UML (logique)
    --------------------------------------------------------------------------
@@ -24,35 +26,36 @@
    (le formulaire d'une classe propose aussi ses méthodes), objets (diagramme
    d'objets : le dessin crée des objets).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
-  var NOM = "[A-Za-zÀ-ÖØ-öø-ÿ_][A-Za-zÀ-ÖØ-öø-ÿ0-9_·']*";
-  var OPS = ['<|--', '--|>', '<|..', '..|>', '*--', '--*', 'o--', '--o', '<--', '-->', '<..', '..>', '--'];
-  var RE_OP = OPS.map(function (o) {
+  const NOM = "[A-Za-zÀ-ÖØ-öø-ÿ_][A-Za-zÀ-ÖØ-öø-ÿ0-9_·']*";
+  const OPS = ['<|--', '--|>', '<|..', '..|>', '*--', '--*', 'o--', '--o', '<--', '-->', '<..', '..>', '--'];
+  const RE_OP = OPS.map(function (o) {
     return o.replace(/[|*.]/g, '\\$&');
   }).join('|');
-  var RE_LIEN = new RegExp(
+  const RE_LIEN = new RegExp(
     '^(' + NOM + ')\\s*(?:"([^"]*)")?\\s*(' + RE_OP + ')\\s*(?:"([^"]*)")?\\s*(' + NOM + ')\\s*(.*)$',
   );
-  var RE_ENTETE = new RegExp(
+  const RE_ENTETE = new RegExp(
     '^(classe\\s+abstraite|abstraite|classe|interface|enumeration|énumération|enum)\\s+(' +
       NOM +
       ')\\s*(\\{abstraite\\})?\\s*(?:<<\\s*([^>]+?)\\s*>>|«\\s*([^»]+?)\\s*»)?\\s*$',
     'i',
   );
-  var RE_OBJET = new RegExp('^objet\\s+(' + NOM + ')\\s*:\\s*(' + NOM + ')\\s*$', 'i');
-  var OPERATEUR_RUBY = /^(<=>|===?|=~|!=|\[\]=?|\*\*|<<|>>|[+\-*/%<>]=?|[+-]@|!|~)$/;
-  var PRIMITIFS =
+  const RE_OBJET = new RegExp('^objet\\s+(' + NOM + ')\\s*:\\s*(' + NOM + ')\\s*$', 'i');
+  const OPERATEUR_RUBY = /^(<=>|===?|=~|!=|\[\]=?|\*\*|<<|>>|[+\-*/%<>]=?|[+-]@|!|~)$/;
+  const PRIMITIFS =
     /^(varchar\d*|char|character|text|string|int|integer|smallint|bigint|serial|bigserial|numeric|decimal|number|float|real|double|double precision|money|bool|boolean|date|time|timestamp|datetime|interval|blob|bytea|uuid|json|entier|réel|reel|chaîne|chaine|texte|booléen|booleen|caractère|caractere|void)(\s*\(.*\))?$/i;
 
-  var GENRES_SYMETRIQUES = { association: true };
-  var LIBELLES = {
+  const GENRES_SYMETRIQUES = { association: true };
+  const LIBELLES = {
     association: 'association',
     composition: 'composition',
     agregation: 'agrégation',
@@ -70,7 +73,7 @@
   // « 0..1 parrain » -> { mult: "0..1", role: "parrain" } ; « parrain » -> { role: "parrain" }
   function lireExtremite(t) {
     if (t == null) return { mult: '', role: '' };
-    var mots = t.trim().split(/\s+/).filter(Boolean);
+    const mots = t.trim().split(/\s+/).filter(Boolean);
     if (!mots.length) return { mult: '', role: '' };
     if (estMultiplicite(mots[0])) return { mult: mots[0], role: mots.slice(1).join(' ') };
     if (estMultiplicite(mots[mots.length - 1]))
@@ -79,8 +82,8 @@
   }
 
   function lireMembre(texte, num, erreurs, classe) {
-    var t = texte,
-      contraintes = [];
+    let t = texte;
+    const contraintes = [];
     t = t
       .replace(/\{([^}]*)\}/g, function (_, c) {
         c.split(',').forEach(function (x) {
@@ -89,14 +92,14 @@
         return ' ';
       })
       .trim();
-    var vis = '';
-    var mv = t.match(/^([+\-#~])\s*/);
+    let vis = '';
+    const mv = t.match(/^([+\-#~])\s*/);
     if (mv) {
       vis = mv[1];
       t = t.slice(mv[0].length);
     }
     if (t.indexOf('(') >= 0) {
-      var mm = t.match(/^(\S+?)\s*\((.*)\)\s*(?::\s*(.+))?$/);
+      const mm = t.match(/^(\S+?)\s*\((.*)\)\s*(?::\s*(.+))?$/);
       // Un nom de méthode Ruby peut finir par ? (prédicat), ! (modifie le receveur) ou = (écriture)
       // … ou être un opérateur redéfini (<=>, ==, +, [], <<…)
       if (!mm || !(S.nomValide(mm[1].replace(/[?!=]$/, '')) || OPERATEUR_RUBY.test(mm[1]))) {
@@ -120,21 +123,21 @@
       });
       return;
     }
-    var mult = '';
+    let mult = '';
     t = t
       .replace(/\[([^\]]*)\]/, function (_, x) {
         mult = x.trim();
         return ' ';
       })
       .trim();
-    var defaut = '';
-    var ie = S.indexHors(t, '=');
+    let defaut = '';
+    const ie = S.indexHors(t, '=');
     if (ie >= 0) {
       defaut = t.slice(ie + 1).trim();
       t = t.slice(0, ie).trim();
     }
-    var type = '';
-    var id = S.indexHors(t, ':');
+    let type = '';
+    const id = S.indexHors(t, ':');
     if (id >= 0) {
       type = t.slice(id + 1).trim();
       t = t.slice(0, id).trim();
@@ -176,17 +179,17 @@
   }
 
   function lire(texte) {
-    var erreurs = [],
+    const erreurs = [],
       classes = [],
-      liens = [],
-      courante = null,
+      liens = [];
+    let courante = null,
       indentEntete = 0;
     S.lignes(texte).forEach(function (l) {
-      var t = l.texte,
-        m;
+      const t = l.texte;
+      let m;
       if ((m = t.match(RE_ENTETE))) {
-        var mot = m[1].toLowerCase().replace(/\s+/g, ' ');
-        var genre =
+        const mot = m[1].toLowerCase().replace(/\s+/g, ' ');
+        const genre =
           mot.indexOf('abstraite') >= 0 || m[3]
             ? 'abstraite'
             : mot === 'interface'
@@ -214,7 +217,7 @@
       }
       if ((m = t.match(RE_LIEN)) && !(courante && l.indent > indentEntete && !/--|\.\./.test(t))) {
         courante = null;
-        var lien = lireLien(m, l.num, erreurs);
+        const lien = lireLien(m, l.num, erreurs);
         if (lien) liens.push(lien);
         return;
       }
@@ -267,16 +270,16 @@
   }
 
   function lireLien(m, num, erreurs) {
-    var gauche = m[1],
+    const gauche = m[1],
       op = m[3],
       droite = m[5],
       reste = m[6].trim();
-    var eg = lireExtremite(m[2]),
+    const eg = lireExtremite(m[2]),
       ed = lireExtremite(m[4]);
-    var nom = '',
+    let nom = '',
       sens = '',
       asso = '';
-    var ma = reste.match(/^(?::\s*(.*?))?\s*(?:\[\s*([^\]]+?)\s*\])?\s*$/);
+    const ma = reste.match(/^(?::\s*(.*?))?\s*(?:\[\s*([^\]]+?)\s*\])?\s*$/);
     if (!ma) {
       erreurs.push(
         S.erreur(
@@ -293,7 +296,7 @@
     }
     if (ma[1]) {
       nom = ma[1].trim();
-      var s = nom.match(/^(?:([<◂◀])\s*)?(.*?)\s*([>▸▶])?$/);
+      const s = nom.match(/^(?:([<◂◀])\s*)?(.*?)\s*([>▸▶])?$/);
       if (s) {
         nom = s[2].trim();
         sens = s[3] ? '>' : s[1] ? '<' : '';
@@ -312,7 +315,7 @@
           ),
         );
     });
-    var l = {
+    const l = {
       a: gauche,
       b: droite,
       genre: 'association',
@@ -327,7 +330,7 @@
       ligne: num,
     };
     function inverser() {
-      var x = l.a;
+      let x = l.a;
       l.a = l.b;
       l.b = x;
       x = l.ma;
@@ -389,7 +392,7 @@
   /* Écriture ------------------------------------------------------------------ */
 
   function ecrireMembre(a) {
-    var t = (a.vis || '') + (a.vis ? ' ' : '') + a.nom;
+    let t = (a.vis || '') + (a.vis ? ' ' : '') + a.nom;
     if (a.type) t += ' : ' + a.type;
     if (a.mult) t += ' [' + a.mult + ']';
     if (a.defaut) t += ' = ' + a.defaut;
@@ -397,13 +400,13 @@
     return t;
   }
   function ecrireMethode(m) {
-    var t = (m.vis || '') + (m.vis ? ' ' : '') + m.nom + '(' + (m.params || '') + ')';
+    let t = (m.vis || '') + (m.vis ? ' ' : '') + m.nom + '(' + (m.params || '') + ')';
     if (m.type) t += ' : ' + m.type;
     if (m.contraintes && m.contraintes.length) t += ' {' + m.contraintes.join(', ') + '}';
     return t;
   }
   function extremite(mult, role) {
-    var t = [mult, role].filter(Boolean).join(' ');
+    const t = [mult, role].filter(Boolean).join(' ');
     return t ? ' "' + t + '"' : '';
   }
   function operateur(l) {
@@ -423,15 +426,15 @@
     }
   }
   function ecrireLien(l) {
-    var t = l.a + extremite(l.ma, l.ra) + ' ' + operateur(l) + extremite(l.mb, l.rb) + ' ' + l.b;
+    let t = l.a + extremite(l.ma, l.ra) + ' ' + operateur(l) + extremite(l.mb, l.rb) + ' ' + l.b;
     if (l.nom) t += ' : ' + (l.sens === '<' ? '< ' : '') + l.nom + (l.sens === '>' ? ' >' : '');
     if (l.classeAsso) t += ' [' + l.classeAsso + ']';
     return t;
   }
   function ecrire(m) {
     if (!m) return '';
-    var blocs = m.classes.map(function (c) {
-      var entete =
+    const blocs = m.classes.map(function (c) {
+      const entete =
         c.genre === 'abstraite'
           ? 'classe abstraite '
           : c.genre === 'interface'
@@ -441,7 +444,7 @@
               : c.genre === 'objet'
                 ? 'objet '
                 : 'classe ';
-      var t =
+      let t =
         c.genre === 'objet'
           ? entete + c.nom + ' : ' + c.type
           : entete + c.nom + (c.stereotype ? ' <<' + c.stereotype + '>>' : '');
@@ -460,10 +463,10 @@
   // Garde les positions des classes existantes (par nom, puis une classe renommée seule)
   function fusionner(nouveau, ancien) {
     if (!ancien) return nouveau;
-    var restants = ancien.classes.slice();
-    var sansPlace = [];
+    const restants = ancien.classes.slice();
+    const sansPlace = [];
     nouveau.classes.forEach(function (c) {
-      var i = restants.findIndex(function (x) {
+      const i = restants.findIndex(function (x) {
         return x.nom.toLowerCase() === c.nom.toLowerCase();
       });
       if (i >= 0) {
@@ -494,12 +497,12 @@
 
   function controler(m, options) {
     options = options || {};
-    var res = [];
+    const res = [];
     if (!m || (!m.classes.length && !m.liens.length))
       return [msg('info', tr("Le diagramme est vide pour l'instant.", 'The diagram is empty for now.'))];
-    var vus = {};
+    const vus = {};
     m.classes.forEach(function (c) {
-      var k = c.nom.toLowerCase();
+      const k = c.nom.toLowerCase();
       if (vus[k])
         res.push(
           msg(
@@ -509,9 +512,9 @@
           ),
         );
       vus[k] = true;
-      var noms = {};
+      const noms = {};
       c.attributs.forEach(function (a) {
-        var ka = a.nom.toLowerCase();
+        const ka = a.nom.toLowerCase();
         if (noms[ka])
           res.push(
             msg(
@@ -526,9 +529,9 @@
         noms[ka] = true;
       });
     });
-    var parents = {};
+    const parents = {};
     m.liens.forEach(function (l) {
-      var c = cibleLien(l);
+      const c = cibleLien(l);
       [l.a, l.b].forEach(function (n) {
         if (!trouverClasse(m, n))
           res.push(
@@ -542,8 +545,8 @@
             ),
           );
       });
-      var structurel = l.genre === 'association' || l.genre === 'composition' || l.genre === 'agregation';
-      var ca = trouverClasse(m, l.a),
+      const structurel = l.genre === 'association' || l.genre === 'composition' || l.genre === 'agregation';
+      const ca = trouverClasse(m, l.a),
         cb = trouverClasse(m, l.b);
       if (ca && cb && ca.genre === 'objet' && cb.genre === 'objet') {
         if (l.ma || l.mb)
@@ -590,7 +593,7 @@
         );
       }
       if (l.genre === 'composition' && l.ma) {
-        var mc = N.multiplicite(l.ma);
+        const mc = N.multiplicite(l.ma);
         if (mc && mc.max > 1)
           res.push(
             msg(
@@ -639,7 +642,7 @@
         (parents[l.a.toLowerCase()] = parents[l.a.toLowerCase()] || []).push(l.b.toLowerCase());
       }
       if (l.genre === 'realisation') {
-        var cible = trouverClasse(m, l.b);
+        const cible = trouverClasse(m, l.b);
         if (cible && cible.genre !== 'interface')
           res.push(
             msg(
@@ -679,10 +682,10 @@
     });
     // Cycle d'héritage
     Object.keys(parents).forEach(function (depart) {
-      var vus2 = {},
+      const vus2 = {},
         pile = [depart];
       while (pile.length) {
-        var x = pile.pop();
+        const x = pile.pop();
         (parents[x] || []).forEach(function (p) {
           if (p === depart) {
             vus2.cycle = true;
@@ -704,7 +707,7 @@
         );
     });
 
-    var assoClasses = new Set(
+    const assoClasses = new Set(
       m.liens
         .filter(function (l) {
           return l.classeAsso;
@@ -713,7 +716,7 @@
           return l.classeAsso.toLowerCase();
         }),
     );
-    var enfants = new Set(
+    const enfants = new Set(
       m.liens
         .filter(function (l) {
           return l.genre === 'heritage';
@@ -727,7 +730,7 @@
         res.push(msg('info', tr('« ' + c.nom + " » n'a aucun attribut.", '“' + c.nom + '” has no attribute.'), c.nom));
       }
       if (!options.bdd) return;
-      var k = c.nom.toLowerCase();
+      const k = c.nom.toLowerCase();
       if (
         c.genre !== 'interface' &&
         c.genre !== 'enumeration' &&
@@ -749,7 +752,7 @@
         );
       }
       c.attributs.forEach(function (a) {
-        var mu = N.multiplicite(a.mult);
+        const mu = N.multiplicite(a.mult);
         if (mu && mu.max > 1) {
           res.push(
             msg(
@@ -818,17 +821,17 @@
 
   function similarite(a, b) {
     if ((a.genre === 'objet' || b.genre === 'objet') && N.cle(a.type) !== N.cle(b.type)) return 0;
-    var x = new Set(
+    const x = new Set(
       a.attributs.map(function (t) {
         return N.cle(t.nom);
       }),
     );
-    var y = new Set(
+    const y = new Set(
       b.attributs.map(function (t) {
         return N.cle(t.nom);
       }),
     );
-    var inter = 0;
+    let inter = 0;
     x.forEach(function (k) {
       if (y.has(k)) inter++;
     });
@@ -837,10 +840,10 @@
 
   // Faits d'un diagramme ; nomDe(nom de classe) donne le nom commun
   function faits(m, nomDe, avecMethodes) {
-    var f = [],
+    const f = [],
       vuPaire = {};
     m.classes.forEach(function (c) {
-      var cn = nomDe(c.nom);
+      const cn = nomDe(c.nom);
       f.push('C|' + cn);
       if (c.genre === 'abstraite' || c.genre === 'interface') f.push('G|' + cn + '|' + c.genre);
       if (c.genre === 'objet') f.push('T|' + cn + '|' + N.cle(c.type));
@@ -855,13 +858,13 @@
         });
     });
     m.liens.forEach(function (l) {
-      var a = nomDe(l.a),
-        b = nomDe(l.b),
-        cle;
+      const a = nomDe(l.a),
+        b = nomDe(l.b);
+      let cle;
       if (GENRES_SYMETRIQUES[l.genre]) {
-        var paire = [a, b].sort();
+        const paire = [a, b].sort();
         cle = paire.join('~');
-        var n = (vuPaire[cle] = (vuPaire[cle] || 0) + 1);
+        const n = (vuPaire[cle] = (vuPaire[cle] || 0) + 1);
         if (n > 1) cle += '#' + n;
         f.push('L|association|' + cle);
         if (a === b) f.push('X|' + cle + '|' + [N.multNormale(l.ma), N.multNormale(l.mb)].sort().join(','));
@@ -883,11 +886,11 @@
   }
 
   // Poids des faits dans le score : un lien (et sa classe d'association) compte plus qu'un attribut
-  var POIDS = { C: 1, G: 1, T: 1, A: 1, V: 1, K: 1, M: 1, L: 2, X: 1, AC: 2 };
+  const POIDS = { C: 1, G: 1, T: 1, A: 1, V: 1, K: 1, M: 1, L: 2, X: 1, AC: 2 };
 
   function comparer(m, sol) {
     if (!sol) return null;
-    var ap = N.apparier(
+    const ap = N.apparier(
       m.classes,
       sol.classes,
       function (c) {
@@ -895,7 +898,7 @@
       },
       similarite,
     );
-    var versSol = {},
+    const versSol = {},
       ecarts = [];
     ap.paires.forEach(function (p) {
       versSol[p[0].nom.toLowerCase()] = N.cle(p[1].nom);
@@ -912,25 +915,25 @@
         );
     });
     // Classe déclarée sans correspondante : nom marqué « ! » ; nom seulement cité par un lien : comparé tel quel
-    var declarees = new Set(
+    const declarees = new Set(
       m.classes.map(function (c) {
         return c.nom.toLowerCase();
       }),
     );
     function nomEtu(n) {
-      var k = versSol[String(n).toLowerCase()];
+      const k = versSol[String(n).toLowerCase()];
       return k || (declarees.has(String(n).toLowerCase()) ? '!' : '') + N.cle(n);
     }
     function nomSol(n) {
       return N.cle(n);
     }
-    var avecMethodes = sol.classes.some(function (c) {
+    const avecMethodes = sol.classes.some(function (c) {
       return (c.methodes || []).length;
     });
-    var res = N.f1(faits(m, nomEtu, avecMethodes), faits(sol, nomSol, avecMethodes), POIDS);
+    const res = N.f1(faits(m, nomEtu, avecMethodes), faits(sol, nomSol, avecMethodes), POIDS);
 
     // Noms lisibles
-    var solParCle = {},
+    const solParCle = {},
       etuParCle = {};
     sol.classes.forEach(function (c) {
       solParCle[N.cle(c.nom)] = c;
@@ -942,7 +945,7 @@
       return etuParCle[k] ? etuParCle[k].nom : solParCle[k] ? solParCle[k].nom : k.replace(/^!/, '');
     }
     function attr(c, k, liste) {
-      var a =
+      const a =
         c &&
         (c[liste || 'attributs'] || []).find(function (x) {
           return N.cle(x.nom) === k;
@@ -953,32 +956,32 @@
       return cle.replace(/#\d+$/, '').split(/[~>]/).map(lisible).join(' – ');
     }
     function cibleDe(cle) {
-      var p = cle.replace(/#\d+$/, '').split(/[~>]/).map(lisible);
+      const p = cle.replace(/#\d+$/, '').split(/[~>]/).map(lisible);
       return p[0] + '--' + p[1];
     }
-    var manque = new Set(res.manquants),
+    const manque = new Set(res.manquants),
       trop = new Set(res.exces);
 
     // Liens de même paire mais de genre différent
-    var liensManquants = res.manquants.filter(function (f) {
+    const liensManquants = res.manquants.filter(function (f) {
       return f.indexOf('L|') === 0;
     });
-    var liensEnTrop = res.exces.filter(function (f) {
+    const liensEnTrop = res.exces.filter(function (f) {
       return f.indexOf('L|') === 0;
     });
     function paireDe(f) {
-      var p = f.split('|');
+      const p = f.split('|');
       return p[2].replace(/#\d+$/, '').split(/[~>]/).sort().join('~');
     }
-    var traites = new Set();
+    const traites = new Set();
     liensManquants.forEach(function (f) {
-      var autre = liensEnTrop.find(function (g) {
+      const autre = liensEnTrop.find(function (g) {
         return !traites.has(g) && paireDe(g) === paireDe(f);
       });
       if (autre) {
         traites.add(f);
         traites.add(autre);
-        var gs = f.split('|')[1],
+        const gs = f.split('|')[1],
           ge = autre.split('|')[1];
         ecarts.push(
           ecart(
@@ -1009,7 +1012,7 @@
 
     res.manquants.forEach(function (f) {
       if (traites.has(f)) return;
-      var p = f.split('|');
+      const p = f.split('|');
       switch (p[0]) {
         case 'C':
           ecarts.push(
@@ -1125,11 +1128,11 @@
           );
           break;
         case 'X': {
-          var lien = p.length === 4 ? p[1] + '|' + p[2] : p[1];
-          var liee = p.length === 4 ? 'L|' + p[1] + '|' + p[2] : 'L|association|' + p[1];
+          const lien = p.length === 4 ? p[1] + '|' + p[2] : p[1];
+          const liee = p.length === 4 ? 'L|' + p[1] + '|' + p[2] : 'L|association|' + p[1];
           if (manque.has(liee) || traites.has(liee)) break;
-          var ext = p[p.length - 1];
-          var q = ext.split('=');
+          const ext = p[p.length - 1];
+          const q = ext.split('=');
           ecarts.push(
             ecart(
               'different',
@@ -1184,7 +1187,7 @@
     });
     res.exces.forEach(function (f) {
       if (traites.has(f)) return;
-      var p = f.split('|');
+      const p = f.split('|');
       switch (p[0]) {
         case 'C':
           ecarts.push(
@@ -1258,7 +1261,7 @@
   }
 
   function article(genre, majuscule) {
-    var t =
+    const t =
       (A.langue() === 'en'
         ? {
             association: 'an association',
@@ -1288,7 +1291,7 @@
   }
 
   function cibles(m) {
-    var t = [];
+    const t = [];
     ((m && m.classes) || []).forEach(function (c) {
       t.push(c.nom);
       c.attributs.forEach(function (a) {
@@ -1348,7 +1351,7 @@
     ecrireMembre: ecrireMembre,
     ecrireMethode: ecrireMethode,
     lireMembres: function (texte, classe) {
-      var erreurs = [],
+      const erreurs = [],
         c = { nom: classe || '?', attributs: [], methodes: [] };
       S.lignes(texte).forEach(function (l) {
         lireMembre(l.texte, l.num, erreurs, c);

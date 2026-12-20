@@ -1,3 +1,5 @@
+// Fichier généré depuis sequence.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « sequence » : diagramme de séquence UML (interface)
    --------------------------------------------------------------------------
@@ -8,13 +10,14 @@
    un participant ou un message pour le modifier, le déplacer ou le
    supprimer. Les fragments se créent dans la vue texte.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     G = A.geometrie,
     tr = A.tr;
-  var Y0 = 20,
+  const Y0 = 20,
     H_TETE = 38,
     PAS = 40,
     ECART = 60;
@@ -24,10 +27,10 @@
   }
 
   function colonnes(m) {
-    var x = 30,
-      res = {};
+    let x = 30;
+    const res = {};
     m.participants.forEach(function (p) {
-      var l = Math.max(90, Math.ceil(N.largeurTexte(libelle(p), N.police('--police-texte', 13.5, 600))) + 24);
+      const l = Math.max(90, Math.ceil(N.largeurTexte(libelle(p), N.police('--police-texte', 13.5, 600))) + 24);
       res[p.nom] = { x: x, l: l, cx: x + l / 2, p: p };
       x += l + ECART;
     });
@@ -47,9 +50,9 @@
   }
 
   function dessiner(g, m, avecId) {
-    var col = colonnes(m),
-      y = Y0 + H_TETE + 30,
-      messages = [],
+    const col = colonnes(m);
+    let y = Y0 + H_TETE + 30;
+    const messages = [],
       cadres = [],
       ys = new Map();
     // Positions verticales
@@ -61,7 +64,7 @@
           messages.push(e);
           return;
         }
-        var f = { e: e, y0: y - 18, sections: [], prof: prof };
+        const f = { e: e, y0: y - 18, sections: [], prof: prof };
         y += 22;
         e.sections.forEach(function (s, i) {
           if (i > 0) {
@@ -75,11 +78,11 @@
         cadres.push(f);
       });
     })(m.elements, 0);
-    var bas = y + 10;
+    const bas = y + 10;
 
-    var gLignes = N.svg('g', { class: 'cv-lignes-vie' }, g);
+    const gLignes = N.svg('g', { class: 'cv-lignes-vie' }, g);
     m.participants.forEach(function (p) {
-      var c = col[p.nom];
+      const c = col[p.nom];
       N.svg(
         'line',
         { x1: c.cx, y1: Y0 + H_TETE, x2: c.cx, y2: bas, class: 'cv-ligne-vie', 'data-noeud': avecId ? p.nom : null },
@@ -87,19 +90,19 @@
       );
     });
     // Fragments (derrière les messages)
-    var gCadres = N.svg('g', { class: 'cv-fragments' }, g);
+    const gCadres = N.svg('g', { class: 'cv-fragments' }, g);
     cadres.forEach(function (f) {
-      var noms = [];
+      const noms = [];
       parcourir([f.e], function (e) {
         if (e.type === 'message') noms.push(e.de, e.vers);
       });
-      var xs = noms
+      let xs = noms
         .map(function (n) {
           return col[n];
         })
         .filter(Boolean);
       if (!xs.length) xs = [col[m.participants[0].nom]];
-      var x0 =
+      const x0 =
         Math.min.apply(
           null,
           xs.map(function (c) {
@@ -108,7 +111,7 @@
         ) -
         50 -
         f.prof * 8;
-      var x1 =
+      const x1 =
         Math.max.apply(
           null,
           xs.map(function (c) {
@@ -117,9 +120,9 @@
         ) +
         60 +
         f.prof * 8;
-      var grp = N.svg('g', { class: 'cv-fragment' }, gCadres);
+      const grp = N.svg('g', { class: 'cv-fragment' }, gCadres);
       N.svg('rect', { x: x0, y: f.y0, width: x1 - x0, height: f.y1 - f.y0, class: 'cv-cadre-fragment' }, grp);
-      var titre = f.e.genre,
+      const titre = f.e.genre,
         lt = Math.ceil(N.largeurTexte(titre, N.police('--police-texte', 12, 700))) + 14;
       N.svg(
         'path',
@@ -127,7 +130,7 @@
         grp,
       );
       N.texteSvg(grp, x0 + 6, f.y0 + 13, titre, 'cv-titre-fragment');
-      var gardes = f.e.sections.map(function (s) {
+      const gardes = f.e.sections.map(function (s) {
         return s.garde;
       });
       if (gardes[0]) N.texteSvg(grp, x0 + lt + 8, f.y0 + 13, '[' + gardes[0] + ']', 'cv-garde');
@@ -137,19 +140,18 @@
       });
     });
     // Messages
-    var gMsg = N.svg('g', { class: 'cv-liens' }, g);
+    const gMsg = N.svg('g', { class: 'cv-liens' }, g);
     messages.forEach(function (e, i) {
-      var a = col[e.de],
+      const a = col[e.de],
         b = col[e.vers];
       if (!a || !b) return;
-      var grp = N.svg(
+      const grp = N.svg(
         'g',
         { class: 'cv-message ' + e.genre, 'data-lien': avecId ? String(i) : null, 'data-cible': 'message ' + (i + 1) },
         gMsg,
       );
-      var classe = e.genre === 'retour' ? 'cv-trait cv-pointille' : 'cv-trait',
-        d,
-        p;
+      const classe = e.genre === 'retour' ? 'cv-trait cv-pointille' : 'cv-trait';
+      let d, p;
       if (a === b) {
         d = 'M' + a.cx + ' ' + ys.get(e) + ' h40 v18 H' + (a.cx + 2);
         N.svg('path', { d: d, class: 'cv-zone-clic' }, grp);
@@ -164,7 +166,7 @@
         );
         N.texteSvg(grp, a.cx + 46, ys.get(e) + 5, e.texte, 'cv-texte-message');
       } else {
-        var x2 = b.cx + (b.cx > a.cx ? -1 : 1);
+        const x2 = b.cx + (b.cx > a.cx ? -1 : 1);
         d = 'M' + a.cx + ' ' + ys.get(e) + ' L' + x2 + ' ' + ys.get(e);
         N.svg('path', { d: d, class: 'cv-zone-clic' }, grp);
         N.svg('path', { d: d, class: classe }, grp);
@@ -174,16 +176,16 @@
       N.svg('path', { d: p.d, class: 'cv-pointe' + (p.ouverte ? ' ouverte' : ' pleine') }, grp);
     });
     // Têtes des participants (au-dessus)
-    var gTetes = N.svg('g', { class: 'cv-noeuds' }, g);
+    const gTetes = N.svg('g', { class: 'cv-noeuds' }, g);
     m.participants.forEach(function (p) {
-      var c = col[p.nom];
-      var grp = N.svg(
+      const c = col[p.nom];
+      const grp = N.svg(
         'g',
         { class: 'cv-participant ' + p.genre, 'data-noeud': avecId ? p.nom : null, 'data-nom': p.nom },
         gTetes,
       );
       if (p.genre === 'acteur') {
-        var x = c.cx,
+        const x = c.cx,
           t = Y0 + 2;
         N.svg('circle', { cx: x, cy: t + 5, r: 5, class: 'cv-boite' }, grp);
         N.svg(
@@ -215,7 +217,7 @@
         N.texteSvg(grp, x, Y0 + H_TETE + 4, p.nom, 'cv-nom-participant', 'middle');
       } else {
         N.svg('rect', { x: c.x, y: Y0, width: c.l, height: H_TETE - 6, rx: 2, class: 'cv-boite' }, grp);
-        var t2 = N.texteSvg(grp, c.cx, Y0 + 21, libelle(p), 'cv-nom-participant objet', 'middle');
+        const t2 = N.texteSvg(grp, c.cx, Y0 + 21, libelle(p), 'cv-nom-participant objet', 'middle');
         t2.setAttribute('text-decoration', 'underline');
       }
     });
@@ -223,11 +225,11 @@
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      derniers = null,
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let derniers = null,
       emetteur = null;
-    var cv = new A.Canevas(conteneur, {
+    const cv = new A.Canevas(conteneur, {
       hauteur: ctx.hauteur,
       lectureSeule: ro,
       libelle: tr('Diagramme de séquence', 'Sequence diagram'),
@@ -242,7 +244,7 @@
           aide(tr('Cliquer maintenant sur le destinataire.', 'Now click the receiver.'));
           return;
         }
-        var de = emetteur,
+        const de = emetteur,
           vers = c.id;
         emetteur = null;
         cv.definirMode('normal');
@@ -253,7 +255,7 @@
         ctx.modifie(m, true);
         editerMessage(A.editeurs.sequence.messages(m).length - 1, e);
       },
-      surDoubleClic: function (c, p, e) {
+      surDoubleClic: function (c, _p, e) {
         if (ro || !c) return;
         if (c.type === 'noeud') editerParticipant(c.id, e);
         else editerMessage(Number(c.id), e);
@@ -267,7 +269,7 @@
             return e.de === sel.id || e.vers === sel.id;
           });
         } else {
-          var cible = A.editeurs.sequence.messages(m)[Number(sel.id)];
+          const cible = A.editeurs.sequence.messages(m)[Number(sel.id)];
           retirerMessages(function (e) {
             return e === cible;
           });
@@ -282,7 +284,7 @@
         majOutils();
       },
     });
-    var bulle = N.el('p', 'atelier-canevas-aide');
+    const bulle = N.el('p', 'atelier-canevas-aide');
     bulle.hidden = true;
     cv.racine.appendChild(bulle);
     function aide(t) {
@@ -292,8 +294,8 @@
 
     function retirerMessages(critere) {
       (function nettoyer(liste) {
-        for (var i = liste.length - 1; i >= 0; i--) {
-          var e = liste[i];
+        for (let i = liste.length - 1; i >= 0; i--) {
+          const e = liste[i];
           if (e.type === 'message' && critere(e)) liste.splice(i, 1);
           else if (e.type === 'fragment')
             e.sections.forEach(function (s) {
@@ -304,8 +306,8 @@
     }
     // Liste qui contient le message numéro i, et sa position
     function emplacement(i) {
-      var cible = A.editeurs.sequence.messages(m)[i],
-        res = null;
+      const cible = A.editeurs.sequence.messages(m)[i];
+      let res = null;
       parcourir(m.elements, function (e, liste, k) {
         if (e === cible) res = { liste: liste, index: k, message: e };
       });
@@ -320,13 +322,13 @@
     }
     function position(e, sel) {
       if (e && e.clientX != null) return { x: e.clientX + 10, y: e.clientY + 10 };
-      var el = cv.monde.querySelector(sel);
+      const el = cv.monde.querySelector(sel);
       if (!el) return {};
-      var r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       return { x: r.right + 8, y: r.top };
     }
     function editerParticipant(nom, e) {
-      var p = m.participants.find(function (x) {
+      const p = m.participants.find(function (x) {
           return x.nom === nom;
         }),
         pos = position(e, '[data-nom="' + CSS.escape(nom) + '"]');
@@ -369,7 +371,7 @@
           },
         ],
         surValider: function (v) {
-          var n = v.nom.trim();
+          const n = v.nom.trim();
           if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·]+$/.test(n))
             return tr('Nom invalide : lettres, chiffres et _ seulement.', 'Invalid name: letters, digits and _ only.');
           if (
@@ -400,7 +402,7 @@
       });
     }
     function deplacerParticipant(p, sens) {
-      var i = m.participants.indexOf(p),
+      const i = m.participants.indexOf(p),
         j = i + sens;
       if (j < 0 || j >= m.participants.length) return;
       m.participants[i] = m.participants[j];
@@ -409,9 +411,9 @@
       ctx.modifie(m, true);
     }
     function editerMessage(i, e) {
-      var em = emplacement(i);
+      const em = emplacement(i);
       if (!em) return;
-      var x = em.message,
+      const x = em.message,
         pos = position(e, '[data-lien="' + i + '"]');
       A.formulaire.ouvrir(cv.racine, {
         x: pos.x,
@@ -455,7 +457,7 @@
             libelle: tr('Inverser', 'Reverse'),
             action: function () {
               A.formulaire.fermer(false);
-              var t = x.de;
+              const t = x.de;
               x.de = x.vers;
               x.vers = t;
               dessinerTout();
@@ -478,31 +480,31 @@
       });
     }
     function bouger(em, sens) {
-      var j = em.index + sens;
+      const j = em.index + sens;
       if (j < 0 || j >= em.liste.length) return;
       A.formulaire.fermer(false);
-      var t = em.liste[j];
+      const t = em.liste[j];
       em.liste[j] = em.liste[em.index];
       em.liste[em.index] = t;
       dessinerTout();
       ctx.modifie(m, true);
     }
-    var boutonMsg = null;
+    let boutonMsg = null;
     function majOutils() {
       if (boutonMsg) boutonMsg.classList.toggle('actif', cv.mode === 'message');
     }
     function appliquer(liste) {
       cv.surligner(
         liste.map(function (s) {
-          var t = String(s.cible || '').toLowerCase();
-          var els = Array.prototype.filter.call(cv.monde.querySelectorAll('[data-nom], [data-cible]'), function (e) {
+          const t = String(s.cible || '').toLowerCase();
+          const els = Array.prototype.filter.call(cv.monde.querySelectorAll('[data-nom], [data-cible]'), function (e) {
             return (e.getAttribute('data-nom') || e.getAttribute('data-cible') || '').toLowerCase() === t;
           });
           return { classe: s.classe, elements: els };
         }),
       );
     }
-    var premier = true;
+    let premier = true;
     return {
       canevas: cv,
       afficher: function (modele) {
@@ -517,11 +519,11 @@
       },
       outils: function () {
         if (ro) return [];
-        var ajout = N.bouton(
+        const ajout = N.bouton(
           '+ Participant',
           'petit',
           function () {
-            var i = m.participants.length + 1;
+            let i = m.participants.length + 1;
             while (
               m.participants.some(function (p) {
                 return p.nom === 'o' + i;
@@ -574,11 +576,11 @@
   }
 
   function statique(modele) {
-    var m = N.copie(modele);
-    var svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
-    var t = dessiner(N.svg('g', null, svg), m, false);
+    const m = N.copie(modele);
+    const svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
+    const t = dessiner(N.svg('g', null, svg), m, false);
     svg.setAttribute('viewBox', '10 10 ' + t.l + ' ' + t.h);
-    svg.setAttribute('width', Math.round(t.l));
+    svg.setAttribute('width', String(Math.round(t.l)));
     return svg;
   }
 

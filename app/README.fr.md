@@ -29,7 +29,7 @@ Une petite fenêtre au style de l'application (`src/renderer/langue/`) demande d
 
 Depuis la version 2.6.0 :
 
-- **Langue** (`langue` dans `parametres.json`, carte « Langue » des paramètres) : français ou anglais pour les menus, les paramètres, les notifications, la barre du haut des pages, l'accueil, la documentation et le guide. Le changement s'applique tout de suite à toutes les fenêtres. Les cours, les quiz et les TD restent en français pour le moment. Textes : `src/shared/i18n/fr.ts` (référence) et `en.ts` ; `_outils/app/textes.js` (menu, dialogues) ; `TEXTES_BARRE` de `_outils/charte/assets/cours.js` (barre du haut) ; `_outils/ula/assets/textes.js` (accueil). La langue est annoncée aux pages dans l'agent utilisateur (`ULA-langue/<code>`) et `window.ulaLangue(code)` les prévient d'un changement. Sans hôte (`lancer.bat`, `lancer-app.bat`), tout reste en français.
+- **Langue** (`langue` dans `parametres.json`, carte « Langue » des paramètres) : français ou anglais pour les menus, les paramètres, les notifications, la barre du haut des pages, l'accueil, la documentation et le guide. Le changement s'applique tout de suite à toutes les fenêtres. Les cours, les quiz et les TD restent en français pour le moment. Textes : `src/shared/i18n/fr.ts` (référence) et `en.ts` ; `_outils/app/textes.ts` (menu, dialogues) ; `TEXTES_BARRE` de `_outils/charte/assets/cours.ts` (barre du haut) ; `_outils/ula/assets/textes.ts` (accueil). La langue est annoncée aux pages dans l'agent utilisateur (`ULA-langue/<code>`) et `window.ulaLangue(code)` les prévient d'un changement. Sans hôte (`lancer.bat`, `lancer-app.bat`), tout reste en français.
 - **Documentation intégrée** (`src/renderer/doc/`, `src/main/documentation.ts`) : F1, bouton « ? » de la barre des pages, menu **Aide › Documentation**, menu de l'icône ou carte « Aide » des paramètres. Un guide d'utilisation et une documentation technique, en pages Markdown par langue (`resources/doc/<langue>/<id>.md`, ordre dans `sommaire.json`), avec recherche (Ctrl+F) et liens vers les paramètres (`parametres:<section>`) ou le guide (`guide:`). Depuis la version 2.7.0, elle s'ouvre comme les paramètres, par-dessus la page dans la fenêtre des cours (même voile et panneau centré, Échap ou la croix la referment) ; un lien vers les paramètres les ouvre par-dessus elle. Depuis la version 2.14.2, la page occupe toute la largeur à côté du sommaire (largeur en `clamp()`) : chaque section (titre `##`) est une carte, et les cartes se rangent en colonnes fluides (une sur une petite fenêtre, deux vers 1600 px, trois à 2560 px).
 - **Paramétrage guidé** (`src/renderer/guide/`) : bouton de la documentation, menu **Aide › Paramétrage guidé…** ou carte « Aide ». Les réglages un par un, avec une courte explication et le lien vers la carte des paramètres correspondante : langue, profil (et cursus exemple s'il n'y en a pas encore), Claude, échelle, fenêtre au lancement, fermeture de la fenêtre, mises à jour, raccourcis, dossier des données, synchronisation (si le dossier est un dépôt suivi), puis un récapitulatif. Chaque choix s'applique tout de suite. Depuis la version 2.14.2, il s'ouvre lui aussi par-dessus la page dans la fenêtre des cours (même voile, panneau centré de taille moyenne qui suit la fenêtre ; la croix, Échap, « Quitter le guide » ou un clic sur le voile le referment) ; ouvert depuis la documentation, il passe devant elle.
 
@@ -55,7 +55,7 @@ Depuis la version 2.6.2, les paramètres ne sont plus une fenêtre du système :
 
 ## Connexion à Claude
 
-Les quiz font appel à Claude (aide, correction des réponses rédigées, évaluation, génération de quiz) par Claude Code (`claude -p`, voir `_outils/quiz/serveur/lib/claude.js`).
+Les quiz font appel à Claude (aide, correction des réponses rédigées, évaluation, génération de quiz) par Claude Code (`claude -p`, voir `_outils/quiz/serveur/lib/claude.ts`).
 
 Ce qu'autorise Anthropic, d'après la documentation de Claude Code relue le 12 novembre 2026 ([Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)) :
 
@@ -102,7 +102,7 @@ Suite prévue (proposition validée le 16 novembre 2026) : lier un dépôt GitHu
 
 ### Ce qui est livré
 
-- **L'installeur** ne contient que le programme (`app.asar`) et les **outils** : les fichiers suivis par git sous `_outils/`, moins ceux qu'écartent les règles (`_outils/ula/lib/regles.js` : scans, réglages locaux…). Plus aucun cours : environ 100 Mo au lieu de 640.
+- **L'installeur** ne contient que le programme (`app.asar`) et les **outils** : les fichiers suivis par git sous `_outils/`, moins ceux qu'écartent les règles (`_outils/ula/lib/regles.ts` : scans, réglages locaux…). Plus aucun cours : environ 100 Mo au lieu de 640.
 - **Les cours** se téléchargent à la demande depuis la release `catalogue` du dépôt public, un par un ou par pack de niveau (« Licence 1 informatique »…, `explore/packs/`, voir `_outils/ula/README.md`) : `catalogue.json` et une archive par cours, produits par `npm run catalogue` (`scripts/catalogue.mjs`). Une archive contient les fichiers suivis par git du cours (`explore/<domaine>/<cours>/`), moins les données personnelles ; les fichiers de TP seulement s'ils sont dans la liste blanche, dans leur version d'origine.
 
 Ce qui n'est **jamais** publié (ni dans un installeur, ni dans le catalogue, ni dans le dépôt public) : tout ce qui est hors de `explore/` et `_outils/` (les espaces des profils : `romain/` avec ses TP, ses tentatives, son TODO, son administratif, Hop3x…), les `quiz_results/` et `td_results/`, l'outil « Mon suivi » (`_outils/todo/`, qui sert au développement de l'application), les fichiers de TP hors liste ou modifiés, les fiches d'anglais remplies, les notebooks de devoir maison, les scans, tout chemin contenant le nom de l'étudiant, et l'adresse électronique de l'identité git dans un fichier texte.
@@ -185,7 +185,8 @@ npm run check      # prettier --check et eslint, puis vérifications : syntaxe, 
 npm run format     # formate app/ et ../_outils/ avec Prettier (.prettierrc.json et .prettierignore à la racine d'ula)
 npm run lint       # ESLint seul, sur app/ et ../_outils/ (eslint.config.js à la racine d'ula : Node pour le processus principal, les scripts, les tests et les serveurs des outils, navigateur pour les pages)
 npm test           # tests unitaires (test/*.test.ts, vitest)
-npm run typecheck  # vérification des types TypeScript (comprise dans npm run check)
+npm run typecheck  # vérification des types TypeScript (comprise dans npm run check), app/ et les outils (un tsconfig.json par dossier de _outils/)
+npm run outils-ts  # compile les .ts des outils en .js à côté d'eux, commités et livrés (ne jamais modifier ces .js ; npm run check échoue si l'un n'est pas à jour)
 npm run test:layout # mise en page dans la vraie fenêtre (test-ui/, Playwright) : accueil et paramètres de 800 à 2560 px (xvfb-run -a sous Linux sans écran)
 npm run dist       # construit installeur Windows et AppImage dans dist/ sans les publier (-- --win ou -- --linux pour un seul)
 npm run catalogue  # construit le catalogue dans app/.catalogue (-- --publier pour l'envoyer)

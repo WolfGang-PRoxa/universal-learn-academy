@@ -1,3 +1,5 @@
+// Fichier généré depuis taches.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Tâches longues confiées à Claude Code : génération d'un nouveau quiz.
    Une tâche tourne en arrière-plan (plusieurs minutes) ; la page suit son
@@ -7,8 +9,10 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { tr } = require('./langue');
-const { RACINE, OUTILS, relatif, depuisUrl, pageQuiz } = require('./chemins');
+const langue = require('./langue');
+const { tr } = langue;
+const chemins = require('./chemins');
+const { RACINE, OUTILS, relatif, depuisUrl, pageQuiz } = chemins;
 const claude = require('./claude');
 const assistant = require('./assistant');
 const catalogue = require('./catalogue');

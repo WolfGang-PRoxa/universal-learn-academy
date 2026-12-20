@@ -9,8 +9,11 @@
 // - ponts (preload) : Node et navigateur ;
 // - TypeScript (conversion progressive, standard du 21/11/2026) : règles recommandées de
 //   typescript-eslint, sur les fichiers .ts et .tsx seulement ; règles des hooks de React sur
-//   les fenêtres de app/ (.tsx).
+//   les fenêtres de app/ (.tsx) ;
+// - outils en TypeScript (phase B) : le .js compilé à côté de chaque .ts (app/scripts/outils-ts.mjs)
+//   n'est pas vérifié, seul le .ts l'est.
 
+const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 
@@ -30,9 +33,24 @@ const pagesOutils = [
   '_outils/ula/assets/**/*.js',
 ];
 
+// Les .js générés depuis un .ts sous _outils (même nom, même dossier)
+function generes(dossier, relatif = '_outils') {
+  const trouves = [];
+  for (const entree of fs.readdirSync(dossier, { withFileTypes: true })) {
+    const chemin = path.join(dossier, entree.name);
+    if (entree.isDirectory()) {
+      if (!['node_modules', 'vendor', 'quiz_results', 'td_results'].includes(entree.name))
+        trouves.push(...generes(chemin, `${relatif}/${entree.name}`));
+    } else if (/(?<!\.d)\.ts$/.test(entree.name) && fs.existsSync(chemin.replace(/\.ts$/, '.js')))
+      trouves.push(`${relatif}/${entree.name.replace(/\.ts$/, '.js')}`);
+  }
+  return trouves;
+}
+
 module.exports = [
   {
     ignores: [
+      ...generes(path.join(__dirname, '_outils')),
       '**/node_modules/',
       'app/dist/',
       'app/out/',
@@ -85,6 +103,15 @@ module.exports = [
     files: ['app/src/renderer/**/*.tsx'],
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
+  },
+  {
+    // Outils en CommonJS : `import x = require('…')` est la forme typée de require
+    files: ['_outils/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-require-imports': ['error', { allowAsImport: true }],
+      // Pages en prototypes : `var self = this` garde l'objet pour les fonctions de rappel
+      '@typescript-eslint/no-this-alias': ['error', { allowedNames: ['self'] }],
+    },
   },
   {
     // Tests : les modules encore en JavaScript qu'ils exercent n'ont pas de types (phase B)

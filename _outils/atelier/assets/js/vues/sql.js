@@ -1,3 +1,5 @@
+// Fichier généré depuis sql.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « sql » (interface)
    --------------------------------------------------------------------------
@@ -6,10 +8,11 @@
    données de l'exercice est décrit au-dessus, script compris. L'exécution
    passe par le serveur local (PostgreSQL, PGlite).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
 
@@ -19,16 +22,16 @@
 
   function zoneJeu(jeu) {
     if (!jeu) return null;
-    var d = el('details', 'jeu-donnees');
+    const d = el('details', 'jeu-donnees');
     d.appendChild(el('summary', null, tr('Données : ' + (jeu.titre || jeu.nom), 'Data: ' + (jeu.titre || jeu.nom))));
     if (jeu.description) {
-      var x = el('div', 'jeu-description');
+      const x = el('div', 'jeu-description');
       x.innerHTML = jeu.description;
       d.appendChild(x);
     }
-    var voir = el('details', 'jeu-script');
+    const voir = el('details', 'jeu-script');
     voir.appendChild(el('summary', null, tr('Script SQL de création', 'SQL creation script')));
-    var p = el('pre'),
+    const p = el('pre'),
       c = el('code', 'language-sql');
     c.textContent = jeu.script || '';
     p.appendChild(c);
@@ -38,17 +41,17 @@
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      o = ctx.options || {},
+    let m = null;
+    const o = ctx.options || {},
       jeu = ctx.jeu ? ctx.jeu() : null;
-    var racine = el('div', 'atelier-sql');
-    var zj = zoneJeu(jeu);
+    const racine = el('div', 'atelier-sql');
+    const zj = zoneJeu(jeu);
     if (zj) racine.appendChild(zj);
-    var ed,
-      sortie = el('div', 'code-sortie');
+    let ed;
+    const sortie = el('div', 'code-sortie');
     sortie.hidden = true;
     sortie.setAttribute('aria-live', 'polite');
-    var q = Q();
+    const q = Q();
     function surSaisie() {
       m.code = ed.valeur();
       ctx.modifie(m, false);
@@ -66,7 +69,7 @@
         ctx.modifie(m, true);
       });
     } else {
-      var z = el('textarea', 'atelier-redaction mono');
+      const z = el('textarea', 'atelier-redaction mono');
       z.rows = o.lignes || 6;
       racine.appendChild(z);
       ed = {
@@ -83,23 +86,23 @@
       };
       z.addEventListener('input', surSaisie);
     }
-    var barre = el('div', 'code-barre');
-    var b = N.bouton(
+    const barre = el('div', 'code-barre');
+    const b = N.bouton(
       tr('Exécuter', 'Run'),
       'petit',
       executer,
       tr('Exécuter le code (Ctrl+Entrée)', 'Run the code (Ctrl+Enter)'),
     );
     barre.appendChild(b);
-    var aide = el('span', 'code-aide');
+    const aide = el('span', 'code-aide');
     barre.appendChild(aide);
     racine.appendChild(barre);
     racine.appendChild(sortie);
     conteneur.appendChild(racine);
 
     function majAide() {
-      var C = Q().connexion;
-      var ok = C && C.executable && C.executable('sql');
+      const C = Q().connexion;
+      const ok = C && C.executable && C.executable('sql');
       aide.textContent = tr(
         ok
           ? 'Ctrl+Entrée · chaque exécution repart des mêmes données'
@@ -114,7 +117,7 @@
     if (Q().connexion && Q().connexion.surChangement) Q().connexion.surChangement(majAide);
 
     function executer() {
-      var C = Q().connexion;
+      const C = Q().connexion;
       if (!C || !C.executable || !C.executable('sql')) {
         majAide();
         return;
@@ -151,7 +154,7 @@
   }
 
   function statique(modele) {
-    var p = el('pre'),
+    const p = el('pre'),
       c = el('code', 'language-sql');
     c.textContent = modele.code || '';
     p.appendChild(c);

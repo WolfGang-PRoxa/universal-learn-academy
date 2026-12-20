@@ -1,3 +1,5 @@
+// Fichier généré depuis code.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « code » (interface)
    --------------------------------------------------------------------------
@@ -6,10 +8,11 @@
    JavaScript), un bouton « Exécuter » et la sortie sous l'éditeur ; sinon
    (Ruby), le code s'écrit et se relit seulement.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
 
@@ -25,12 +28,12 @@
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      o = ctx.options || {},
+    let m = null;
+    const o = ctx.options || {},
       langage = langageDe(o);
-    var racine = el('div', 'atelier-code-libre');
-    var ed,
-      q = Q();
+    const racine = el('div', 'atelier-code-libre');
+    let ed;
+    const q = Q();
     function surSaisie() {
       m.code = ed.valeur();
       ctx.modifie(m, false);
@@ -50,7 +53,7 @@
         ctx.modifie(m, true);
       });
     } else {
-      var z = el('textarea', 'atelier-redaction mono');
+      const z = el('textarea', 'atelier-redaction mono');
       z.rows = o.lignes || 10;
       z.readOnly = Boolean(ctx.lectureSeule);
       z.spellcheck = false;
@@ -70,9 +73,9 @@
       z.addEventListener('input', surSaisie);
     }
     // Entrée standard (option « entree ») : ce que le programme lit au clavier, modifiable
-    var zoneEntree = null;
+    let zoneEntree = null;
     if (o.entree != null && ['c', 'c-posix', 'python', 'javascript'].indexOf(langage) >= 0) {
-      var blocEntree = el('label', 'code-entree');
+      const blocEntree = el('label', 'code-entree');
       blocEntree.appendChild(
         el('span', 'code-entree-titre', tr('Entrée standard (clavier)', 'Standard input (keyboard)')),
       );
@@ -83,10 +86,10 @@
       blocEntree.appendChild(zoneEntree);
       racine.appendChild(blocEntree);
     }
-    var barre = el('div', 'code-barre'),
-      b = null;
-    var aide = el('span', 'code-aide');
-    var sortie = el('div', 'code-sortie');
+    const barre = el('div', 'code-barre');
+    let b = null;
+    const aide = el('span', 'code-aide');
+    const sortie = el('div', 'code-sortie');
     sortie.hidden = true;
     sortie.setAttribute('aria-live', 'polite');
     if (['c', 'c-posix', 'python', 'javascript'].indexOf(langage) >= 0) {
@@ -104,11 +107,11 @@
     conteneur.appendChild(racine);
 
     function executable() {
-      var C = Q().connexion;
+      const C = Q().connexion;
       return Boolean(b && C && C.executable && C.executable(langage));
     }
     function majAide() {
-      var nom = A.editeurs.code.LANGAGES[langage] || langage;
+      const nom = A.editeurs.code.LANGAGES[langage] || langage;
       if (!b)
         aide.textContent = tr(
           nom + " · Tab indente · le code s'écrit et se relit, sans exécution",
@@ -130,7 +133,7 @@
         majAide();
         return;
       }
-      var C = Q().connexion;
+      const C = Q().connexion;
       b.disabled = true;
       sortie.hidden = false;
       sortie.innerHTML = '';
@@ -162,7 +165,7 @@
   }
 
   function statique(modele, options) {
-    var p = el('pre'),
+    const p = el('pre'),
       c = el('code', 'language-' + hljsDe(langageDe(options)));
     c.textContent = modele.code || '';
     p.appendChild(c);

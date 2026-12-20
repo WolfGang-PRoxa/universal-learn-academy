@@ -1,3 +1,5 @@
+// Fichier généré depuis textes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Textes de l'accueil d'Universal Learn Academy (accueil.js), en français et en
    anglais. Chargé avant accueil.js. La langue est celle de l'application
@@ -6,6 +8,7 @@
    Mêmes clés dans chaque langue ; `npm run check` (app/) le vérifie.
    Variables : {nom}. Ton impersonnel, jamais de tutoiement.
    ========================================================================== */
+
 window.ULA_TEXTES = {
   fr: {
     'page.titre': 'Universal Learn Academy · accueil',

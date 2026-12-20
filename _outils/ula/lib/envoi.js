@@ -1,3 +1,5 @@
+// Fichier généré depuis envoi.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Envoi des soumissions vérifiées au service de soumission (Cloudflare Worker de
    cloudflare/, https://ula.romainpiau.dev), puis suivi de leur état chez
@@ -14,8 +16,10 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
 const soumission = require('./soumission');
+
+const { tr } = langue;
 
 const SERVICE = 'https://ula.romainpiau.dev';
 const ETATS_DISTANTS = new Set(['recue', 'analyse', 'acceptee', 'refusee']);
@@ -46,7 +50,7 @@ function fusionnerHistorique(s, distant) {
   for (const h of distant || []) {
     if (!h || vus.has(h.date + '|' + h.texte)) continue;
     s.historique.push({
-      date: h.date,
+      date: String(h.date),
       type: 'distant-' + String(h.type || 'note'),
       texte: String(h.texte).slice(0, 600),
     });
@@ -119,15 +123,16 @@ async function actualiser(racine, id, options = {}) {
   let s = soumission.lire(racine, id);
   if (!s.distant) return s;
   try {
-    const r = await f(service() + '/v1/soumissions/' + encodeURIComponent(s.distant.id), {
-      headers: { Authorization: 'Bearer ' + s.distant.jeton },
+    const distant = s.distant;
+    const r = await f(service() + '/v1/soumissions/' + encodeURIComponent(distant.id), {
+      headers: { Authorization: 'Bearer ' + distant.jeton },
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) return s;
     const d = await r.json();
     s = soumission.lire(racine, id);
     const avant = s.etat;
-    if (ETATS_DISTANTS.has(d.etat)) s.etat = d.etat;
+    if (d.etat && ETATS_DISTANTS.has(d.etat)) s.etat = d.etat;
     s.distant = Object.assign(s.distant, {
       etat: d.etat,
       message: d.message || null,
@@ -149,7 +154,7 @@ async function actualiser(racine, id, options = {}) {
 function actualiserAnciennes(racine, liste) {
   for (const s of liste) {
     if (!s.distant || !A_SUIVRE.has(s.etat)) continue;
-    const t = Date.parse(s.distant.verifie || 0) || 0;
+    const t = Date.parse(s.distant.verifie || '0') || 0;
     if (Date.now() - t > INTERVALLE_SUIVI) actualiser(racine, s.id).catch(() => {});
   }
 }

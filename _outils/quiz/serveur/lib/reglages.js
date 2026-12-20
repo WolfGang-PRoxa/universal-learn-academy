@@ -1,3 +1,5 @@
+// Fichier généré depuis reglages.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Réglages de l'outil, dans _outils/quiz/reglages.json : assistant IA utilisé
    (Claude Code, Codex CLI pour ChatGPT, ou Gemini CLI), modèle et effort de Claude
@@ -8,7 +10,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { QUIZ } = require('./chemins');
+const chemins = require('./chemins');
+const { QUIZ } = chemins;
 
 const FICHIER = path.join(QUIZ, 'reglages.json');
 
@@ -71,7 +74,8 @@ function copie(x) {
 function fusion(base, ajout) {
   const r = copie(base);
   if (!ajout || typeof ajout !== 'object') return r;
-  if (Number.isInteger(ajout.port) && ajout.port > 1023 && ajout.port < 65536) r.port = ajout.port;
+  const port = ajout.port;
+  if (Number.isInteger(port) && port > 1023 && port < 65536) r.port = port;
   if (ajout.claude && typeof ajout.claude.executable === 'string') r.claude.executable = ajout.claude.executable.trim();
   if (Array.isArray(ajout.ordre)) {
     const vus = ajout.ordre.filter((f, i, l) => FOURNISSEURS.includes(f) && l.indexOf(f) === i);
@@ -79,8 +83,9 @@ function fusion(base, ajout) {
     r.fournisseur = r.ordre[0];
   } else if (FOURNISSEURS.includes(ajout.fournisseur) && !ajout.ordre) {
     // Ancien réglage (une seule IA) ou choix fait dans un menu : elle passe en tête
-    r.fournisseur = ajout.fournisseur;
-    r.ordre = [ajout.fournisseur].concat(r.ordre.filter((f) => f !== ajout.fournisseur));
+    const fournisseur = ajout.fournisseur;
+    r.fournisseur = fournisseur;
+    r.ordre = [fournisseur].concat(r.ordre.filter((f) => f !== fournisseur));
   }
   for (const f of ['codex', 'gemini']) {
     const a = ajout[f];

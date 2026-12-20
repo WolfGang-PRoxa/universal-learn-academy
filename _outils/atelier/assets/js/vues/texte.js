@@ -1,15 +1,18 @@
+// Fichier généré depuis texte.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « texte » : rédaction libre (interface)
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     tr = A.tr;
 
   function creer(conteneur, ctx) {
-    var m = null;
-    var zone = N.el('textarea', 'atelier-redaction');
+    let m = null;
+    const zone = N.el('textarea', 'atelier-redaction');
     zone.rows = (ctx.options && ctx.options.lignes) || 8;
     zone.placeholder = ctx.lectureSeule
       ? ''
@@ -38,11 +41,11 @@
   }
 
   function statique(modele) {
-    var d = N.el('div', 'atelier-redaction-statique');
+    const d = N.el('div', 'atelier-redaction-statique');
     String(modele.texte || '')
       .split(/\n{2,}/)
       .forEach(function (p) {
-        var x = N.el('p');
+        const x = N.el('p');
         p.split('\n').forEach(function (l, i) {
           if (i) x.appendChild(document.createElement('br'));
           x.appendChild(document.createTextNode(l));

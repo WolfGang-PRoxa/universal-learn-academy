@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Fichier généré depuis serveur.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* ==========================================================================
    Serveur local de l'outil de quiz (_outils/quiz)
@@ -26,9 +28,11 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { spawn } = require('child_process');
+const childProcess = require('child_process');
+const { spawn } = childProcess;
 
-const { RACINE, OUTILS, VERSION, depuisUrl, relatif, espace } = require('./lib/chemins');
+const cheminsModule = require('./lib/chemins');
+const { RACINE, OUTILS, VERSION, depuisUrl, relatif, espace } = cheminsModule;
 const reglages = require('./lib/reglages');
 const claude = require('./lib/claude');
 const executer = require('./lib/executer');
@@ -249,8 +253,8 @@ function servirFichier(req, res, chemin) {
   // dans une piste audio ou vidéo, ni en lire un passage (#t=début,fin).
   const plage = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   if (plage && stat.size > 0) {
-    let debut = plage[1] === '' ? Math.max(0, stat.size - Number(plage[2])) : Number(plage[1]);
-    let fin = plage[1] !== '' && plage[2] !== '' ? Math.min(Number(plage[2]), stat.size - 1) : stat.size - 1;
+    const debut = plage[1] === '' ? Math.max(0, stat.size - Number(plage[2])) : Number(plage[1]);
+    const fin = plage[1] !== '' && plage[2] !== '' ? Math.min(Number(plage[2]), stat.size - 1) : stat.size - 1;
     if (debut > fin || debut >= stat.size) {
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       return res.end();
@@ -338,7 +342,9 @@ async function api(req, res, url) {
     }
     if (m === 'POST') {
       const b = await lireCorps(req);
-      return envoyerJson(res, 200, { fichier: archives.enregistrer(b.page, b.tentative) });
+      return envoyerJson(res, 200, {
+        fichier: archives.enregistrer(b.page, b.tentative),
+      });
     }
   }
   if (route === 'tentatives/supprimer' && m === 'POST') {
@@ -381,6 +387,7 @@ async function api(req, res, url) {
   if (ia) {
     const f = m === 'GET' ? q.get('f') : (await lireCorps(req)).f;
     if (f !== 'codex' && f !== 'gemini') return erreur(res, 400, tr('Assistant inconnu.', 'Unknown assistant.'));
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
     const outil = require('./lib/' + f);
     if (ia[1] === 'statut' && m === 'GET') {
       const t = outil.trouver(true);
@@ -398,6 +405,7 @@ async function api(req, res, url) {
 
   if (route === 'claude/aide' && m === 'POST') {
     const b = await lireCorps(req);
+    // eslint-disable-next-line prefer-const -- le rappel peut le lire avant qu'il soit affecté
     let relais;
     const { session, appel } = assistant.aide(b, (e) => relais && relais.surEvenement(e));
     relais = relayer(res, session, appel);
@@ -406,6 +414,7 @@ async function api(req, res, url) {
 
   if (route === 'claude/evaluer' && m === 'POST') {
     const b = await lireCorps(req);
+    // eslint-disable-next-line prefer-const -- le rappel peut le lire avant qu'il soit affecté
     let relais;
     const { session, appel } = assistant.evaluer(b, (e) => relais && relais.surEvenement(e));
     relais = relayer(res, session, appel);
@@ -496,7 +505,7 @@ function outilsExtensions() {
     erreur,
     lireCorps,
     relayer,
-    chemins: require('./lib/chemins'),
+    chemins: cheminsModule,
     reglages,
     claude,
     catalogue,

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Fichier généré depuis saisir.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Enregistre le travail fait sur papier dans l'espace du profil actif (_outils/atelier).
 
@@ -19,9 +21,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { charger, ATELIER } = require('./charger');
+const chargerModule = require('./charger');
+const { charger, ATELIER } = chargerModule;
 
 const RACINE = process.env.ULA_RACINE ? path.resolve(process.env.ULA_RACINE) : path.resolve(ATELIER, '..', '..');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- module de l'outil ula, chargé par son chemin
 const espace = require(path.join(ATELIER, '..', 'ula', 'lib', 'espace.js'));
 const A = charger();
 const N = A.noyau;
@@ -48,7 +52,7 @@ function ateliers(source) {
   return res;
 }
 
-// Même emplacement que le serveur (_outils/atelier/serveur/extension.js) : le dossier
+// Même emplacement que le serveur (_outils/atelier/serveur/extension.ts) : le dossier
 // du cours dans l'espace du profil actif (lien ajouté au cursus au besoin)
 function fichierTravail(page) {
   const t = espace.travailDePage(RACINE, path.resolve(page), { creer: true });

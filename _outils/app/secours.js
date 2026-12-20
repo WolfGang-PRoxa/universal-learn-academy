@@ -1,3 +1,5 @@
+// Fichier généré depuis secours.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Barre de secours des pages sans barre de la charte (voir fenetres.js,
    brancherSecours). La fonction n'est pas appelée ici : fenetres.js la convertit
@@ -40,7 +42,7 @@ function barreDeSecours(o) {
   }
   const barre = document.createElement('nav');
   barre.setAttribute('aria-label', o.navigation);
-  function bouton(texte, titre, action, icone) {
+  function bouton(texte, titre, action, icone = false) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = texte;
@@ -54,18 +56,22 @@ function barreDeSecours(o) {
   const precedent = bouton('←', o.precedent, () => history.back(), true);
   const suivant = bouton('→', o.suivant, () => history.forward(), true);
   if (o.cours) {
-    const sansAncre = (u) => u.split('#')[0];
-    bouton('↩ ' + o.retourCours, o.retourCoursTitre, () => {
+    const cours = o.cours;
+    const sansAncre = (u) => (u ?? '').split('#')[0];
+    bouton('↩ ' + o.retourCours, o.retourCoursTitre ?? '', () => {
       // Revenir dans l'historique plutôt que d'y ajouter une page : Précédent
       // ramène ensuite là où on était avant le cours
       if (n) {
         const avant = n
           .entries()
-          .filter((e) => e.index < n.currentEntry.index && sansAncre(e.url) === sansAncre(o.cours))
+          .filter((e) => e.index < (n.currentEntry?.index ?? 0) && sansAncre(e.url) === sansAncre(cours))
           .pop();
-        if (avant) return n.traverseTo(avant.key);
+        if (avant) {
+          void n.traverseTo(avant.key);
+          return;
+        }
       }
-      location.href = o.cours;
+      location.href = cours;
     });
   }
   bouton('⌂ ' + o.accueil, o.accueil, () => {

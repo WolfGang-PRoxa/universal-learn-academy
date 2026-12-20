@@ -10,7 +10,7 @@ Mise en page commune (celle des cours 0 à 3 de POO) : couverture avec bandeau, 
 _outils/polycopies/
 ├── README.md        ce document
 ├── polycopie.css    la mise en page
-├── imprimer.js      imprime une source en PDF (Playwright)
+├── imprimer.ts      imprime une source en PDF (Playwright) ; imprimer.js, sa version compilée, est celui qu'on lance
 └── sources/         une source HTML par polycopié, au chemin du dossier du cours
     ├── explore/informatique/programmation-objet/04 - Manipuler des données.html  →  explore/informatique/programmation-objet/cours/04 - Manipuler des données.pdf
     └── explore/informatique/programmation-objet/05 - Ruby-POO Toolbox.html       →  explore/informatique/programmation-objet/cours/05 - Ruby-POO Toolbox.pdf

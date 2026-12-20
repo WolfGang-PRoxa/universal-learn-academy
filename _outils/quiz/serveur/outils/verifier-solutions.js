@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Fichier généré depuis verifier-solutions.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Exécute les solutions d'un quiz pour vérifier qu'elles sont justes.
    Appelé par _outils/quiz/outils/verifier_quiz.py --executer, qui envoie sur
@@ -125,7 +127,10 @@ function extraits(html) {
       continue;
     }
     const rates = tests
-      .map((t, i) => ({ t, x: r.executions[i] || {} }))
+      .map((t, i) => ({
+        t,
+        x: r.executions[i] || {},
+      }))
       .filter((c) => normal(c.x.sortie) !== normal(c.t.sortie));
     sortie.push({
       id: q.id,

@@ -1,3 +1,5 @@
+// Fichier généré depuis sql.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « sql » (logique)
    --------------------------------------------------------------------------
@@ -16,17 +18,18 @@
    La logique prépare les demandes d'exécution et interprète les réponses ;
    l'appel au serveur est fait par la vue (ou le vérificateur).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
 
   function valeurNormale(v) {
     if (v === null || v === undefined) return '∅';
-    var s = String(v).trim();
+    const s = String(v).trim();
     if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return String(Math.round(Number(s) * 1e6) / 1e6);
     return s;
   }
@@ -70,7 +73,7 @@
       };
     }
     if (options.colonnes) {
-      var noms = function (r) {
+      const noms = function (r) {
         return r.colonnes
           .map(function (c) {
             return c.toLowerCase();
@@ -95,16 +98,16 @@
         ),
       };
     }
-    var cle = function (l) {
+    const cle = function (l) {
       return JSON.stringify(l.map(valeurNormale));
     };
-    var a = obtenu.lignes.map(cle),
+    const a = obtenu.lignes.map(cle),
       b = attendu.lignes.map(cle);
     if (!options.ordre) {
       a.sort();
       b.sort();
     }
-    for (var i = 0; i < a.length; i++) {
+    for (let i = 0; i < a.length; i++) {
       if (a[i] !== b[i])
         return {
           ok: false,
@@ -130,25 +133,27 @@
   // Prépare l'évaluation : { demandes: [{ langage, jeu, requetes }], interpreter(reponses) }
   function evaluation(modele, solution, options, jeu) {
     options = options || {};
-    var code = String((modele && modele.code) || '');
-    var sol = solution ? String(solution.code || '') : '';
+    const code = String((modele && modele.code) || '');
+    const sol = solution ? String(solution.code || '') : '';
     jeu = jeu || '';
     if (options.mode === 'script') {
-      var tests = (options.tests || []).filter(function (t) {
+      const tests = (options.tests || []).filter(function (t) {
         return t && t.requete;
       });
-      var requetes = tests.map(function (t) {
+      const requetes = tests.map(function (t) {
         return t.requete;
       });
-      var demandes = [{ langage: 'sql', jeu: jeu + '\n' + code, requetes: requetes.length ? requetes : ['SELECT 1'] }];
-      var besoinSolution = tests.some(function (t) {
+      const demandes = [
+        { langage: 'sql', jeu: jeu + '\n' + code, requetes: requetes.length ? requetes : ['SELECT 1'] },
+      ];
+      const besoinSolution = tests.some(function (t) {
         return t.resultat;
       });
       if (besoinSolution && sol) demandes.push({ langage: 'sql', jeu: jeu + '\n' + sol, requetes: requetes });
       return {
         demandes: demandes,
         interpreter: function (reponses) {
-          var r = reponses[0] || {},
+          const r = reponses[0] || {},
             ecarts = [];
           if (r.erreur)
             return {
@@ -156,7 +161,7 @@
               ecarts: [ecart('different', r.erreur)],
               resume: tr('Exécution impossible.', 'Cannot run.'),
             };
-          var res = r.resultats || [];
+          const res = r.resultats || [];
           if (res[0] && /^Le jeu de données n'a pas pu être créé/.test(res[0].erreur || '')) {
             return {
               score: 0,
@@ -178,14 +183,13 @@
               resume: tr("Le script s'exécute sans erreur.", 'The script runs without errors.'),
               details: [],
             };
-          var reussis = 0,
-            details = [];
+          let reussis = 0;
+          const details = [];
           tests.forEach(function (t, i) {
-            var x = res[i] || {},
-              ok,
-              texte;
+            const x = res[i] || {};
+            let ok, texte;
             if (t.resultat) {
-              var c = comparerResultats(x, ((reponses[1] || {}).resultats || [])[i], options);
+              const c = comparerResultats(x, ((reponses[1] || {}).resultats || [])[i], options);
               ok = c.ok;
               texte = c.message;
             } else if (t.doit === 'echouer') {
@@ -203,7 +207,7 @@
             else ecarts.push(ecart('different', (t.nom || 'Test ' + (i + 1)) + ' : ' + texte));
             details.push({ nom: t.nom || 'Test ' + (i + 1), requete: t.requete, ok: ok, message: texte });
           });
-          var score = reussis / tests.length;
+          const score = reussis / tests.length;
           return {
             score: score,
             ecarts: ecarts,
@@ -226,14 +230,14 @@
     return {
       demandes: [{ langage: 'sql', jeu: jeu, requetes: sol ? [code, sol] : [code] }],
       interpreter: function (reponses) {
-        var r = reponses[0] || {};
+        const r = reponses[0] || {};
         if (r.erreur)
           return {
             score: 0,
             ecarts: [ecart('different', r.erreur)],
             resume: tr('Exécution impossible.', 'Cannot run.'),
           };
-        var res = r.resultats || [];
+        const res = r.resultats || [];
         if (!sol)
           return {
             score: null,
@@ -244,7 +248,7 @@
                 : tr('Requête exécutée.', 'Query run.'),
             obtenu: res[0],
           };
-        var c = comparerResultats(res[0], res[1], options);
+        const c = comparerResultats(res[0], res[1], options);
         return {
           score: c.ok ? 1 : 0,
           ecarts: c.ok ? [] : [ecart('different', c.message)],
@@ -286,11 +290,11 @@
       return m && m.code ? m.code : '';
     },
     controler: function (m) {
-      var code = String((m && m.code) || '').trim();
+      const code = String((m && m.code) || '').trim();
       if (!code) return [msg('info', tr("Le code est vide pour l'instant.", 'The code is empty for now.'))];
-      var res = [];
+      const res = [];
       if (/'[^']*$/.test(code.replace(/'[^']*'/g, ''))) res.push(msg('erreur', "Une apostrophe n'est pas refermée."));
-      var p = (code.match(/\(/g) || []).length - (code.match(/\)/g) || []).length;
+      const p = (code.match(/\(/g) || []).length - (code.match(/\)/g) || []).length;
       if (p)
         res.push(
           msg(

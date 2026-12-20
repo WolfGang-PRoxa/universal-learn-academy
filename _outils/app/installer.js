@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Fichier généré depuis installer.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Installe l'application de développement « ULA (dev) », puis la lance (appelé par lancer-app.bat et
    lancer-app.sh).
@@ -11,10 +13,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawn, spawnSync } = require('child_process');
-const { pathToFileURL } = require('url');
-const { RACINE, dossierLocal } = require('../quiz/serveur/lib/chemins');
+const childProcess = require('child_process');
+const url = require('url');
+const chemins = require('../quiz/serveur/lib/chemins');
 const paquet = require('./package.json');
+
+const { spawn, spawnSync } = childProcess;
+const { pathToFileURL } = url;
+const { RACINE, dossierLocal } = chemins;
 
 const WINDOWS = process.platform === 'win32';
 const DOSSIER = dossierLocal('app');
@@ -53,7 +59,7 @@ async function installer() {
   if (r.status !== 0) throw new Error('npm install a échoué.');
 
   const { packager } = await import(
-    pathToFileURL(path.join(DOSSIER, 'node_modules', '@electron', 'packager', 'dist', 'index.js'))
+    pathToFileURL(path.join(DOSSIER, 'node_modules', '@electron', 'packager', 'dist', 'index.js')).href
   );
   fs.rmSync(NOUVELLE, { recursive: true, force: true });
   await packager({
@@ -65,6 +71,8 @@ async function installer() {
     platform: process.platform,
     arch: process.arch,
     icon: path.join(__dirname, 'assets', 'icone.ico'),
+    // Sources TypeScript de l'amorce : seul main.js entre dans l'exécutable
+    ignore: [/\.ts$/],
     prune: false,
     asar: false,
     quiet: true,

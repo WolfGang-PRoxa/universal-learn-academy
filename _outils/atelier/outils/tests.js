@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+// Fichier généré depuis tests.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Tests de la logique de l'atelier : lecture des syntaxes, écriture (aller-
    retour texte -> modèle -> texte), contrôles et comparaisons.
    Usage : node _outils/atelier/outils/tests.js   (code de sortie 1 si un test échoue) */
 
-const { charger } = require('./charger');
+const chargerModule = require('./charger');
+const { charger } = chargerModule;
 const A = charger();
 const E = A.editeurs;
 
@@ -34,8 +37,9 @@ function lireOk(ed, texte, options) {
 }
 function allerRetour(ed, texte, options) {
   const m = lireOk(ed, texte, options);
-  const t = E[ed].ecrire(m, options);
-  egal(E[ed].ecrire(lireOk(ed, t, options), options), t, 'aller-retour ' + ed);
+  const e = E[ed];
+  const t = e.ecrire(m, options);
+  egal(e.ecrire(lireOk(ed, t, options), options), t, 'aller-retour ' + ed);
   return m;
 }
 function niveaux(liste) {

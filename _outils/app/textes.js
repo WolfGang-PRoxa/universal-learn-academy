@@ -1,3 +1,5 @@
+// Fichier généré depuis textes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Textes du programme de bureau (_outils/app : menu, menu contextuel, dialogues),
    en français et en anglais. La langue vient de l'application installée

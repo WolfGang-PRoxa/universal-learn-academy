@@ -1,3 +1,5 @@
+// Fichier généré depuis sequence.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « sequence » : diagramme de séquence UML (logique)
    --------------------------------------------------------------------------
@@ -15,17 +17,18 @@
      fin
    Un participant utilisé sans être déclaré est ajouté comme objet.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
-  var PART = "[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·]+";
-  var RE_MSG = new RegExp('^(' + PART + ')\\s*(->>|-->|->)\\s*(' + PART + ')\\s*(?::\\s*(.*))?$');
-  var FRAGMENTS = {
+  const PART = "[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·]+";
+  const RE_MSG = new RegExp('^(' + PART + ')\\s*(->>|-->|->)\\s*(' + PART + ')\\s*(?::\\s*(.*))?$');
+  const FRAGMENTS = {
     alt: 'alt',
     alternative: 'alt',
     boucle: 'boucle',
@@ -36,12 +39,12 @@
   };
 
   function lire(texte) {
-    var erreurs = [],
+    const erreurs = [],
       participants = [],
       racine = [],
       pile = [{ elements: racine, fragment: null }];
     function participant(nom, genre, classe) {
-      var p = participants.find(function (x) {
+      let p = participants.find(function (x) {
         return x.nom === nom;
       });
       if (!p) {
@@ -57,23 +60,23 @@
       return pile[pile.length - 1].elements;
     }
     S.lignes(texte).forEach(function (l) {
-      var t = l.texte,
-        x;
+      const t = l.texte;
+      let x;
       if ((x = t.match(/^acteur\s+(.+)$/i))) {
         participant(x[1].trim(), 'acteur');
         return;
       }
       if ((x = t.match(/^(objet|participant)\s+(.+)$/i))) {
-        var p = x[2].trim(),
+        const p = x[2].trim(),
           i = p.indexOf(':');
-        var nom = i >= 0 ? p.slice(0, i).trim() : p,
-          classe = i >= 0 ? p.slice(i + 1).trim() : '';
+        let nom = i >= 0 ? p.slice(0, i).trim() : p;
+        const classe = i >= 0 ? p.slice(i + 1).trim() : '';
         if (!nom) nom = ':' + classe;
         participant(nom, 'objet', classe);
         return;
       }
       if ((x = t.match(/^(alt|alternative|boucle|loop|opt|option|par)\b\s*(.*)$/i))) {
-        var f = {
+        const f = {
           type: 'fragment',
           genre: FRAGMENTS[x[1].toLowerCase()],
           sections: [{ garde: x[2].trim(), elements: [] }],
@@ -84,12 +87,12 @@
         return;
       }
       if ((x = t.match(/^(sinon|else)\b\s*(.*)$/i))) {
-        var haut = pile[pile.length - 1];
+        const haut = pile[pile.length - 1];
         if (!haut.fragment || (haut.fragment.genre !== 'alt' && haut.fragment.genre !== 'par')) {
           erreurs.push(S.erreur(l.num, tr("« sinon » hors d'un fragment alt.", '“sinon” outside an alt fragment.')));
           return;
         }
-        var s = { garde: x[2].trim(), elements: [] };
+        const s = { garde: x[2].trim(), elements: [] };
         haut.fragment.sections.push(s);
         haut.elements = s.elements;
         return;
@@ -136,12 +139,12 @@
 
   function ecrire(m) {
     if (!m) return '';
-    var t = [];
+    const t = [];
     m.participants.forEach(function (p) {
       t.push(p.genre === 'acteur' ? 'acteur ' + p.nom : 'objet ' + p.nom + (p.classe ? ' : ' + p.classe : ''));
     });
     (function elements(liste, niveau) {
-      var r = '  '.repeat(niveau);
+      const r = '  '.repeat(niveau);
       liste.forEach(function (e) {
         if (e.type === 'message') {
           t.push(
@@ -167,7 +170,7 @@
 
   // Liste à plat des messages, dans l'ordre (fragments compris)
   function messages(m) {
-    var res = [];
+    const res = [];
     (function parcourir(liste) {
       liste.forEach(function (e) {
         if (e.type === 'message') res.push(e);
@@ -183,10 +186,10 @@
   function controler(m) {
     if (!m || !m.participants.length)
       return [msg('info', tr("Le diagramme est vide pour l'instant.", 'The diagram is empty for now.'))];
-    var res = [],
+    const res = [],
       appels = {};
     messages(m).forEach(function (e, i) {
-      var k = e.de + '>' + e.vers;
+      const k = e.de + '>' + e.vers;
       if (e.genre === 'synchrone' && e.de !== e.vers)
         appels[e.vers + '>' + e.de] = (appels[e.vers + '>' + e.de] || 0) + 1;
       if (e.genre === 'retour') {
@@ -235,21 +238,22 @@
   }
 
   function cleMessage(e) {
-    var texte = N.cle(String(e.texte || '').replace(/\(.*\)/, ''));
+    const texte = N.cle(String(e.texte || '').replace(/\(.*\)/, ''));
     return N.cle(e.de) + '>' + N.cle(e.vers) + ':' + (e.genre === 'retour' ? 'r' : '') + texte;
   }
   // Plus longue sous-suite commune
   function lcs(a, b) {
-    var t = [];
-    for (var i = 0; i <= a.length; i++) {
+    const t = [];
+    let i, j;
+    for (i = 0; i <= a.length; i++) {
       t.push([]);
-      for (var j = 0; j <= b.length; j++) t[i].push(0);
+      for (j = 0; j <= b.length; j++) t[i].push(0);
     }
     for (i = 1; i <= a.length; i++)
       for (j = 1; j <= b.length; j++) {
         t[i][j] = a[i - 1] === b[j - 1] ? t[i - 1][j - 1] + 1 : Math.max(t[i - 1][j], t[i][j - 1]);
       }
-    var commun = [];
+    const commun = [];
     i = a.length;
     j = b.length;
     while (i && j) {
@@ -265,8 +269,8 @@
 
   function comparer(m, sol) {
     if (!sol) return null;
-    var ecarts = [];
-    var p = N.f1(
+    const ecarts = [];
+    const p = N.f1(
       m.participants.map(function (x) {
         return N.cle(x.nom);
       }),
@@ -275,7 +279,7 @@
       }),
     );
     p.manquants.forEach(function (k) {
-      var x = sol.participants.find(function (y) {
+      const x = sol.participants.find(function (y) {
         return N.cle(y.nom) === k;
       });
       ecarts.push(
@@ -286,7 +290,7 @@
       );
     });
     p.exces.forEach(function (k) {
-      var x = m.participants.find(function (y) {
+      const x = m.participants.find(function (y) {
         return N.cle(y.nom) === k;
       });
       ecarts.push(
@@ -300,10 +304,10 @@
         ),
       );
     });
-    var me = messages(m),
+    const me = messages(m),
       ms = messages(sol);
-    var commun = lcs(me.map(cleMessage), ms.map(cleMessage));
-    var vusE = new Set(
+    const commun = lcs(me.map(cleMessage), ms.map(cleMessage));
+    const vusE = new Set(
         commun.map(function (c) {
           return c[0];
         }),
@@ -366,8 +370,8 @@
           ),
         );
     });
-    var sm = ms.length || me.length ? (2 * commun.length) / (me.length + ms.length) : 1;
-    var score = (p.score + 2 * sm) / 3;
+    const sm = ms.length || me.length ? (2 * commun.length) / (me.length + ms.length) : 1;
+    const score = (p.score + 2 * sm) / 3;
     return {
       score: score,
       ecarts: ecarts,
@@ -408,7 +412,7 @@
     comparer: comparer,
     messages: messages,
     cibles: function (m) {
-      var t = ((m && m.participants) || []).map(function (p) {
+      const t = ((m && m.participants) || []).map(function (p) {
         return p.nom;
       });
       if (m)

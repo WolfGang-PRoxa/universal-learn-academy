@@ -1,3 +1,5 @@
+// Fichier généré depuis sql-worker.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Exécute du SQL dans une base PostgreSQL neuve (PGlite, en mémoire).
    Lancé dans un worker_thread par executer.js, qui l'interrompt s'il dépasse
@@ -6,8 +8,8 @@
    lignes (ou un compte rendu), ou l'erreur. */
 
 const fs = require('fs');
-const { parentPort, workerData } = require('worker_threads');
-
+const workerThreads = require('worker_threads');
+const { parentPort, workerData } = workerThreads;
 // Base neuve : depuis la copie d'une base déjà initialisée quand elle existe (1 s), sinon par une
 // initialisation complète (6 à 8 s), dont on garde alors une copie pour les fois suivantes
 async function baseNeuve(PGlite, base) {
@@ -47,6 +49,7 @@ function texte(v) {
 }
 
 (async () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- chemin donné par executer.js
   const { PGlite } = require(workerData.module);
   const db = await baseNeuve(PGlite, workerData.base);
   const sortie = { jeu: null, resultats: [] };
@@ -98,5 +101,6 @@ function texte(v) {
       /* déjà fermée */
     }
   }
+  // Toujours lancé comme worker : parentPort existe
   parentPort.postMessage(sortie);
 })().catch((e) => parentPort.postMessage({ fatal: e.message }));

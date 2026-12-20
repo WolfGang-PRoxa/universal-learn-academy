@@ -41,6 +41,12 @@ function placer(source, cible) {
   }
 }
 
+// Sources TypeScript des outils (phase B) : seul le .js généré à côté est livré. Règle propre à
+// l'installeur (pas dans regles.js) : le dépôt public garde les sources.
+export function sourceTypeScript(chemin) {
+  return /\.ts$|(^|\/)tsconfig(\.[\w-]+)?\.json$/.test(chemin) ? { raison: 'source TypeScript' } : null;
+}
+
 export function preparer({ silencieux = false } = {}) {
   const suivis = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z', '--', '_outils'], {
     cwd: racine,
@@ -58,7 +64,7 @@ export function preparer({ silencieux = false } = {}) {
   const ecartes = {};
   let octets = 0;
   for (const chemin of suivis) {
-    const regle = regles.exclusion(chemin);
+    const regle = regles.exclusion(chemin) || sourceTypeScript(chemin);
     if (regle) {
       ecartes[regle.raison] = (ecartes[regle.raison] || 0) + 1;
       continue;

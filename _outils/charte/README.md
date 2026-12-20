@@ -2,7 +2,7 @@
 
 Ce dossier fixe **une seule apparence et une seule structure** pour tous les cours que Claude met en forme en HTML à partir des supports de cours : diapos PDF, documents, énoncés de TD et de TP.
 
-Principe : une page de cours ne contient que du contenu balisé avec les composants décrits ici. Toute l'apparence vient de `assets/cours.css`, tout le comportement de `assets/cours.js`. Pour changer le rendu de tous les cours, on modifie ces deux fichiers, jamais une page.
+Principe : une page de cours ne contient que du contenu balisé avec les composants décrits ici. Toute l'apparence vient de `assets/cours.css`, tout le comportement de `assets/cours.ts` (compilé en `assets/cours.js`, le fichier que chargent les pages). Pour changer le rendu de tous les cours, on modifie ces deux sources, jamais une page.
 
 > Pour voir chaque composant rendu, ouvrir `composants.html` dans un navigateur. Le bouton en haut à droite bascule entre thème clair et thème sombre.
 
@@ -14,7 +14,10 @@ _outils/charte/
 ├── composants.html         catalogue visuel de tous les composants (modèle de balisage)
 ├── assets/
 │   ├── cours.css           feuille de style unique : jetons, thèmes, composants
-│   └── cours.js            comportements : thème, sommaire, code, maths…
+│   ├── cours.ts            comportements : thème, sommaire, code, maths… (source TypeScript)
+│   ├── cours.js            sa version compilée, chargée par les pages (ne pas modifier)
+│   ├── globales.d.ts       types des globales de la page (window.Charte, window.ula…)
+│   └── tsconfig.json       vérification des types de cours.ts
 ├── modeles/
 │   ├── cours.html          squelette d'une page de cours, de TD ou de TP
 │   └── index-matiere.html  squelette de la page d'accueil d'une matière
@@ -26,6 +29,8 @@ _outils/charte/
     ├── katex/              KaTeX 0.16.47 : formules
     └── highlight/          highlight.js 11.12.0 : coloration du code (+ langues/)
 ```
+
+Le script est en TypeScript (2.16.0) : `cours.ts` reste un script classique, sans module, et son `.js` compilé est commité à côté de lui, pour que les pages le chargent sans étape de construction. On ne modifie jamais `cours.js` à la main : `npm run outils-ts` (dans `app/`) le refait, et `npm run check` échoue s'il n'est pas à jour.
 
 ## Où ranger les pages produites
 

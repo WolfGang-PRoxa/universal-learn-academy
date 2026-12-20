@@ -1,3 +1,5 @@
+// Fichier généré depuis assistant.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Les demandes à Claude faites depuis les quiz : aide sur une question (ou
    question libre), correction d'une question ouverte, évaluation détaillée
@@ -5,10 +7,12 @@
    envoyé par la page ; les consignes données à Claude sont dans prompts/. */
 
 const fs = require('fs');
-const { tr } = require('./langue');
+const langue = require('./langue');
+const { tr } = langue;
 const path = require('path');
 const crypto = require('crypto');
-const { RACINE, OUTILS, depuisUrl, dansRacine, pageQuiz, dossierLocal } = require('./chemins');
+const chemins = require('./chemins');
+const { RACINE, OUTILS, depuisUrl, dansRacine, pageQuiz, dossierLocal } = chemins;
 const claude = require('./claude');
 const catalogue = require('./catalogue');
 const archives = require('./archives');

@@ -1,3 +1,5 @@
+// Fichier généré depuis quiz.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · point d'entrée (_outils/quiz)
    --------------------------------------------------------------------------
@@ -23,10 +25,11 @@
      portail         page d'accueil du serveur
      demarrage       barre du haut, lancement
    ========================================================================== */
+
 (function () {
   'use strict';
 
-  var MODULES = [
+  const MODULES = [
     'textes',
     'outils',
     'markdown',
@@ -44,9 +47,9 @@
     'demarrage',
   ];
 
-  var script = document.currentScript;
-  var base = script.src.replace(/quiz\.js(\?.*)?$/, '');
-  var resoudre;
+  const script = document.currentScript;
+  const base = script.src.replace(/quiz\.js(\?.*)?$/, '');
+  let resoudre;
   window.QuizApp = {
     version: '2.1.0',
     base: base, // …/_outils/quiz/assets/
@@ -59,7 +62,7 @@
   };
   window.QuizApp._pret = resoudre;
   MODULES.forEach(function (m) {
-    var s = document.createElement('script');
+    const s = document.createElement('script');
     s.src = base + 'js/' + m + '.js';
     s.async = false; // exécution dans l'ordre de la liste
     document.head.appendChild(s);

@@ -1,3 +1,5 @@
+// Fichier généré depuis relationnel.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « relationnel » : modèle relationnel (logique)
    --------------------------------------------------------------------------
@@ -14,10 +16,11 @@
    - commentaires : « -- » en début de ligne, « // » ailleurs.
    L'ordre des relations compte : c'est celui de l'implémentation.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
@@ -26,7 +29,7 @@
   /* Lecture -------------------------------------------------------------------- */
 
   function lireAttribut(brut, num, erreurs, nomRel) {
-    var t = brut.trim(),
+    let t = brut.trim(),
       type = null,
       ref = null;
     if (!t) {
@@ -41,12 +44,12 @@
       );
       return null;
     }
-    var deux = S.indexHors(t, ':');
+    const deux = S.indexHors(t, ':');
     if (deux >= 0) {
       type = t.slice(deux + 1).trim() || null;
       t = t.slice(0, deux).trim();
     }
-    var m = t.match(/^([^()]*?)\s*\(([^()]*)\)$/);
+    const m = t.match(/^([^()]*?)\s*\(([^()]*)\)$/);
     if (m) {
       t = m[1].trim();
       ref = m[2].trim();
@@ -62,7 +65,7 @@
       );
       return null;
     }
-    var cle = false,
+    let cle = false,
       etrangere = false;
     function souligne() {
       if (t.length > 2 && t[0] === '_' && t[t.length - 1] === '_') {
@@ -89,9 +92,9 @@
       );
       return null;
     }
-    var r = null;
+    let r = null;
     if (ref != null) {
-      var p = ref.split('.').map(function (x) {
+      const p = ref.split('.').map(function (x) {
         return x.trim();
       });
       if (!ref || p.length > 2 || !p.every(S.nomValide)) {
@@ -112,13 +115,13 @@
   }
 
   function lire(texte) {
-    var erreurs = [],
+    const erreurs = [],
       relations = [];
-    var ls = S.lignes(texte),
-      i = 0;
+    const ls = S.lignes(texte);
+    let i = 0;
     while (i < ls.length) {
-      var num = ls[i].num,
-        t = ls[i].texte.replace(/^[-*•¡]\s+/, '');
+      const num = ls[i].num;
+      let t = ls[i].texte.replace(/^[-*•¡]\s+/, '');
       // Une relation peut continuer sur plusieurs lignes, jusqu'à la parenthèse fermante
       while (t.indexOf('(') >= 0 && !S.equilibre(t) && i + 1 < ls.length) {
         i++;
@@ -126,7 +129,7 @@
       }
       i++;
       t = t.replace(/[;.,]\s*$/, '');
-      var m = t.match(/^([^\s(]+)\s*\((.*)\)$/);
+      const m = t.match(/^([^\s(]+)\s*\((.*)\)$/);
       if (!m) {
         erreurs.push(
           S.erreur(
@@ -141,14 +144,14 @@
         );
         continue;
       }
-      var nom = m[1];
+      const nom = m[1];
       if (!S.nomValide(nom)) {
         erreurs.push(
           S.erreur(num, tr('Nom de relation invalide : « ' + nom + ' ».', 'Invalid relation name: “' + nom + '”.')),
         );
         continue;
       }
-      var rel = { nom: nom, attributs: [], ligne: num };
+      const rel = { nom: nom, attributs: [], ligne: num };
       if (!m[2].trim())
         erreurs.push(
           S.erreur(
@@ -158,7 +161,7 @@
         );
       else
         S.decouper(m[2], ',').forEach(function (brut) {
-          var a = lireAttribut(brut, num, erreurs, nom);
+          const a = lireAttribut(brut, num, erreurs, nom);
           if (a) rel.attributs.push(a);
         });
       relations.push(rel);
@@ -169,7 +172,7 @@
   /* Écriture --------------------------------------------------------------------- */
 
   function ecrireAttribut(a) {
-    var t = (a.etrangere ? '#' : '') + a.nom;
+    let t = (a.etrangere ? '#' : '') + a.nom;
     if (a.cle) t = '_' + t + '_';
     if (a.ref) t += '(' + a.ref.table + (a.ref.colonne ? '.' + a.ref.colonne : '') + ')';
     if (a.type) t += ' : ' + a.type;
@@ -209,12 +212,12 @@
   // { cible, colonne, statut: ok | table-inconnue | colonne-inconnue | colonne-ambigue | introuvable | ambigue | pas-cle }
   function resoudre(m, rel, att) {
     if (!att.etrangere && !att.ref) return null;
-    var res = { cible: null, colonne: null, statut: 'ok' };
+    const res = { cible: null, colonne: null, statut: 'ok' };
     if (att.ref) {
-      var t = trouverRelation(m, att.ref.table);
+      const t = trouverRelation(m, att.ref.table);
       if (!t && !att.ref.colonne) {
         // (colonne) : colonne de la même relation, notation du cours « #id_parrain(id) »
-        var col = rel.attributs.find(function (a) {
+        const col = rel.attributs.find(function (a) {
           return a !== att && egal(a.nom, att.ref.table);
         });
         if (!col) {
@@ -238,7 +241,7 @@
             return res;
           }
         } else {
-          var pk = clesPrimaires(t);
+          const pk = clesPrimaires(t);
           res.colonne =
             pk.length === 1
               ? pk[0]
@@ -255,8 +258,8 @@
       // Par le nom : une clé étrangère vise une clé primaire entière, donc d'abord les relations dont la
       // clé est ce seul attribut (les tables d'association, dont la clé le contient, ne comptent pas) ;
       // à défaut, une clé composée qui contient l'attribut sans qu'il y soit lui-même une clé étrangère
-      var candidats = m.relations.filter(function (r) {
-        var pk = clesPrimaires(r);
+      let candidats = m.relations.filter(function (r) {
+        const pk = clesPrimaires(r);
         return pk.length === 1 && pk[0] !== att && egal(pk[0].nom, att.nom) && !(r === rel && pk[0].etrangere);
       });
       if (!candidats.length)
@@ -286,11 +289,11 @@
 
   function controler(m, options) {
     options = options || {};
-    var res = [];
+    const res = [];
     if (!m || !m.relations.length) return [msg('info', tr("Aucune relation pour l'instant.", 'No relation yet.'))];
-    var vus = {};
+    const vus = {};
     m.relations.forEach(function (r, ir) {
-      var k = r.nom.toLowerCase();
+      const k = r.nom.toLowerCase();
       if (vus[k])
         res.push(
           msg(
@@ -303,9 +306,9 @@
           ),
         );
       vus[k] = true;
-      var noms = {};
+      const noms = {};
       r.attributs.forEach(function (a) {
-        var ka = a.nom.toLowerCase();
+        const ka = a.nom.toLowerCase();
         if (noms[ka])
           res.push(
             msg(
@@ -332,9 +335,9 @@
         );
       }
       r.attributs.forEach(function (a) {
-        var x = resoudre(m, r, a);
+        const x = resoudre(m, r, a);
         if (!x) return;
-        var c = r.nom + '.' + a.nom,
+        const c = r.nom + '.' + a.nom,
           nomA = tr('« ' + a.nom + ' » (' + r.nom + ')', '“' + a.nom + '” (' + r.nom + ')');
         if (a.ref && !a.etrangere)
           res.push(
@@ -497,17 +500,17 @@
   /* Comparaison avec la solution ----------------------------------------------------- */
 
   function similarite(a, b) {
-    var x = new Set(
+    const x = new Set(
       a.attributs.map(function (t) {
         return N.cle(t.nom);
       }),
     );
-    var y = new Set(
+    const y = new Set(
       b.attributs.map(function (t) {
         return N.cle(t.nom);
       }),
     );
-    var inter = 0;
+    let inter = 0;
     x.forEach(function (k) {
       if (y.has(k)) inter++;
     });
@@ -515,20 +518,20 @@
   }
 
   // Poids des faits dans le score : les clés, et surtout les clés étrangères, sont l'essentiel d'une traduction
-  var POIDS = { R: 1, A: 1, K: 2, F: 4 };
+  const POIDS = { R: 1, A: 1, K: 2, F: 4 };
 
   // Faits d'un modèle ; nomDe(relation) donne le nom commun (celui de la solution quand il y a appariement),
   // alias (facultatif) le nom commun d'un attribut (clé étrangère nommée autrement que dans la solution)
   function faits(m, nomDe, alias) {
-    var f = [];
+    const f = [];
     m.relations.forEach(function (r) {
-      var rn = nomDe(r);
+      const rn = nomDe(r);
       f.push('R|' + rn);
       r.attributs.forEach(function (a) {
-        var an = alias && alias.has(a) ? alias.get(a) : N.cle(a.nom);
+        const an = alias && alias.has(a) ? alias.get(a) : N.cle(a.nom);
         f.push('A|' + rn + '|' + an);
         if (a.cle) f.push('K|' + rn + '|' + an);
-        var x = resoudre(m, r, a);
+        const x = resoudre(m, r, a);
         if (x) f.push('F|' + rn + '|' + an + '|' + (x.cible ? nomDe(x.cible) : '?'));
       });
     });
@@ -537,7 +540,7 @@
 
   function comparer(m, sol) {
     if (!sol) return null;
-    var ap = N.apparier(
+    const ap = N.apparier(
       m.relations,
       sol.relations,
       function (r) {
@@ -545,7 +548,7 @@
       },
       similarite,
     );
-    var nomEtudiant = new Map(),
+    const nomEtudiant = new Map(),
       nomSolution = new Map(),
       ecarts = [];
     ap.paires.forEach(function (p) {
@@ -572,30 +575,30 @@
 
     // Le nom d'une clé étrangère est libre : dans deux relations appariées, une clé étrangère de
     // l'étudiant qui vise la même relation qu'une clé étrangère de la solution de nom différent prend ce nom
-    var alias = new Map();
+    const alias = new Map();
     ap.paires.forEach(function (p) {
-      var re = p[0],
+      const re = p[0],
         rs = p[1];
-      var nomsS = new Set(
+      const nomsS = new Set(
         rs.attributs.map(function (a) {
           return N.cle(a.nom);
         }),
       );
-      var nomsE = new Set(
+      const nomsE = new Set(
         re.attributs.map(function (a) {
           return N.cle(a.nom);
         }),
       );
-      var libresS = rs.attributs.filter(function (a) {
-        var x = resoudre(sol, rs, a);
+      const libresS = rs.attributs.filter(function (a) {
+        const x = resoudre(sol, rs, a);
         return x && x.cible && !nomsE.has(N.cle(a.nom));
       });
       re.attributs.forEach(function (a) {
         if (nomsS.has(N.cle(a.nom))) return;
-        var x = resoudre(m, re, a);
+        const x = resoudre(m, re, a);
         if (!x || !x.cible) return;
-        var cible = nomEtudiant.get(x.cible);
-        var i = libresS.findIndex(function (b) {
+        const cible = nomEtudiant.get(x.cible);
+        const i = libresS.findIndex(function (b) {
           return nomSolution.get(resoudre(sol, rs, b).cible) === cible;
         });
         if (i < 0) return;
@@ -604,24 +607,24 @@
       });
     });
 
-    var fe = faits(
+    const fe = faits(
       m,
       function (r) {
         return nomEtudiant.get(r);
       },
       alias,
     );
-    var fs = faits(sol, function (r) {
+    const fs = faits(sol, function (r) {
       return nomSolution.get(r);
     });
-    var res = N.f1(fe, fs, POIDS);
+    const res = N.f1(fe, fs, POIDS);
 
     // Libellés lisibles
-    var parCle = {};
+    const parCle = {};
     sol.relations.forEach(function (r) {
       parCle[N.cle(r.nom)] = r;
     });
-    var etuParCle = {};
+    const etuParCle = {};
     m.relations.forEach(function (r) {
       etuParCle[nomEtudiant.get(r)] = r;
     });
@@ -632,18 +635,18 @@
       return etuParCle[k] ? etuParCle[k].nom : k.replace(/^!/, '');
     }
     function attr(r, k) {
-      var a =
+      const a =
         r &&
         r.attributs.find(function (x) {
           return (alias.has(x) ? alias.get(x) : N.cle(x.nom)) === k;
         });
       return a ? a.nom : k;
     }
-    var aManquer = new Set(res.manquants),
+    const aManquer = new Set(res.manquants),
       enTrop = new Set(res.exces);
 
     res.manquants.forEach(function (f) {
-      var p = f.split('|'),
+      const p = f.split('|'),
         rs = parCle[p[1]],
         re = etuParCle[p[1]];
       if (p[0] === 'R')
@@ -677,7 +680,7 @@
           ),
         );
       else if (p[0] === 'F' && !aManquer.has('A|' + p[1] + '|' + p[2])) {
-        var autre = res.exces.find(function (x) {
+        const autre = res.exces.find(function (x) {
           return x.indexOf('F|' + p[1] + '|' + p[2] + '|') === 0;
         });
         ecarts.push(
@@ -707,7 +710,7 @@
       }
     });
     res.exces.forEach(function (f) {
-      var p = f.split('|'),
+      const p = f.split('|'),
         re = etuParCle[p[1]];
       if (p[0] === 'R')
         ecarts.push(
@@ -778,7 +781,7 @@
   }
 
   function cibles(m) {
-    var t = [];
+    const t = [];
     ((m && m.relations) || []).forEach(function (r) {
       t.push(r.nom);
       r.attributs.forEach(function (a) {

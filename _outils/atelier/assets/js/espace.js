@@ -1,3 +1,5 @@
+// Fichier généré depuis espace.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · espace de travail (Atelier.Espace)
    --------------------------------------------------------------------------
@@ -16,18 +18,19 @@
    enregistré), lecture (dessin seul), annoter (le dessin est fixe : on
    pose des remarques sur ses éléments et on rédige une réponse), quiz.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
-  var LIBELLES_NIVEAU = {
+  const LIBELLES_NIVEAU = {
     erreur: ['Erreur', 'Error'],
     attention: ['Attention', 'Warning'],
     info: ['Remarque', 'Remark'],
   };
-  var LIBELLES_ECART = {
+  const LIBELLES_ECART = {
     manque: ['Manque', 'Missing'],
     exces: ['En trop', 'Extra'],
     different: ['Différent', 'Different'],
@@ -38,7 +41,7 @@
   function libelleEcart(n) {
     return LIBELLES_ECART[n] && tr(LIBELLES_ECART[n][0], LIBELLES_ECART[n][1]);
   }
-  var grammaireEnregistree = false;
+  let grammaireEnregistree = false;
 
   function Q() {
     return window.QuizApp || null;
@@ -102,11 +105,11 @@
       );
       return;
     }
-    var d = this.ed.lire(N.lignesDe(config.depart), this.options);
+    const d = this.ed.lire(N.lignesDe(config.depart), this.options);
     this.depart = d.modele;
     if (config.depart && d.erreurs.length) console.warn('[atelier] départ de « ' + config.id + ' » :', d.erreurs);
     if (config.solution != null) {
-      var s = this.ed.lire(N.lignesDe(config.solution), this.options);
+      const s = this.ed.lire(N.lignesDe(config.solution), this.options);
       this.solution = s.modele;
       if (s.erreurs.length) console.warn('[atelier] solution de « ' + config.id + ' » :', s.erreurs);
     }
@@ -124,7 +127,7 @@
       this.mode === 'exercice' && config.papier != null ? N.travailPapier(this.ed, config.papier, this.options) : null;
     if (this.papier && this.papier.erreurs.length)
       console.warn('[atelier] travail papier de « ' + config.id + ' » :', this.papier.erreurs);
-    var sauve = this.ctx.etat || null;
+    const sauve = this.ctx.etat || null;
     this.etat =
       sauve && sauve.editeur === config.editeur
         ? sauve
@@ -153,10 +156,10 @@
   }
 
   function appliquerDisposition(modele, disposition) {
-    var liste = modele.classes || modele.noeuds || (modele.cas && modele.acteurs.concat(modele.cas));
+    const liste = modele.classes || modele.noeuds || (modele.cas && modele.acteurs.concat(modele.cas));
     if (!liste) return;
     liste.forEach(function (x) {
-      var p = disposition[x.nom];
+      const p = disposition[x.nom];
       if (p) {
         x.x = p[0];
         x.y = p[1];
@@ -164,7 +167,7 @@
     });
   }
 
-  var P = Espace.prototype;
+  const P = Espace.prototype;
 
   // Langue de l'interface changée (événement « ula:langue ») : même travail, textes refaits
   P.reconstruire = function () {
@@ -192,7 +195,7 @@
   /* Construction ---------------------------------------------------------------- */
 
   P.construire = function () {
-    var self = this,
+    const self = this,
       r = this.racine,
       ed = this.ed;
     r.innerHTML = '';
@@ -200,10 +203,10 @@
     if (ed.sansDessin) r.classList.add('sans-dessin');
 
     // Barre du haut
-    var tete = el('div', 'atelier-tete');
+    const tete = el('div', 'atelier-tete');
     tete.appendChild(el('span', 'atelier-titre', this.config.titre || ed.libelle));
     if (!ed.sansDessin && this.mode !== 'lecture') {
-      var vues = el('div', 'atelier-vues');
+      const vues = el('div', 'atelier-vues');
       vues.setAttribute('role', 'group');
       vues.setAttribute('aria-label', tr('Affichage', 'Display'));
       this.boutonsVue = {};
@@ -219,7 +222,7 @@
           ['texte', 'Text'],
         ],
       ).forEach(function (v) {
-        var b = el('button', 'atelier-vue-choix', v[1]);
+        const b = el('button', 'atelier-vue-choix', v[1]);
         b.type = 'button';
         b.addEventListener('click', function () {
           self.choisirVue(v[0], true);
@@ -230,8 +233,8 @@
       tete.appendChild(vues);
     }
     tete.appendChild(el('span', 'espace'));
-    var actions = el('div', 'atelier-actions');
-    var editable = !this.lectureSeule;
+    const actions = el('div', 'atelier-actions');
+    const editable = !this.lectureSeule;
     if (editable) {
       this.bAnnuler = N.bouton(
         '↶',
@@ -267,7 +270,7 @@
             ),
           ),
         );
-      var attendus = this.mode === 'annoter' && (this.config.attendu || []).length;
+      const attendus = this.mode === 'annoter' && (this.config.attendu || []).length;
       if ((this.solution || attendus) && this.mode !== 'quiz') {
         if (!ed.sansDessin || ed.asynchrone || attendus)
           actions.appendChild(
@@ -297,7 +300,7 @@
         actions.appendChild(this.bSolution);
       }
       if (this.mode === 'exercice' || this.mode === 'annoter') {
-        var bc = N.bouton(
+        const bc = N.bouton(
           A.nomIa(),
           'petit bouton-claude',
           function (e) {
@@ -312,7 +315,7 @@
         actions.appendChild(bc);
       }
     }
-    var menu = N.bouton(
+    const menu = N.bouton(
       '⋯',
       'petit discret',
       function (e) {
@@ -325,7 +328,7 @@
     r.appendChild(tete);
 
     if (this.config.consigne) {
-      var c = el('div', 'atelier-consigne');
+      const c = el('div', 'atelier-consigne');
       c.innerHTML = this.config.consigne;
       r.appendChild(c);
     }
@@ -359,7 +362,7 @@
     }
     r.appendChild(this.corps);
 
-    var ctx = {
+    const ctx = {
       lectureSeule: this.lectureSeule,
       options: this.options,
       hauteur: this.config.hauteur || this.options.hauteur,
@@ -398,7 +401,7 @@
     // Raccourcis : Ctrl+Z / Ctrl+Y hors des champs de saisie
     r.addEventListener('keydown', function (e) {
       if (!(e.ctrlKey || e.metaKey) || self.lectureSeule) return;
-      var t = e.target;
+      const t = e.target;
       if (t.closest && t.closest('input, textarea, select, .atelier-formulaire')) return;
       if (e.key === 'z' || e.key === 'Z') {
         e.preventDefault();
@@ -410,7 +413,7 @@
       }
     });
 
-    var pref = lireMemoire('atelier:vue:' + ed.nom);
+    const pref = lireMemoire('atelier:vue:' + ed.nom);
     this.choisirVue(
       this.config.vue || pref || (r.clientWidth >= 960 && this.mode !== 'lecture' ? 'les-deux' : 'dessin'),
       false,
@@ -418,19 +421,19 @@
   };
 
   P.construireTexte = function () {
-    var self = this,
+    const self = this,
       q = Q();
     enregistrerGrammaire();
-    var entete = el('div', 'atelier-texte-entete');
+    const entete = el('div', 'atelier-texte-entete');
     entete.appendChild(el('span', 'atelier-texte-titre', tr('Vue texte', 'Text view')));
-    var aide = el('details', 'atelier-aide-syntaxe');
+    const aide = el('details', 'atelier-aide-syntaxe');
     aide.appendChild(el('summary', null, tr('Syntaxe', 'Syntax')));
-    var corps = el('div', 'atelier-aide-corps');
+    const corps = el('div', 'atelier-aide-corps');
     corps.innerHTML = this.ed.aide || '';
     aide.appendChild(corps);
     entete.appendChild(aide);
     this.panTexte.appendChild(entete);
-    var lignes = Math.max(8, Math.min(22, Math.round((this.config.hauteur || 380) / 21)));
+    const lignes = Math.max(8, Math.min(22, Math.round((this.config.hauteur || 380) / 21)));
     if (q && q.code && q.code.editeur) {
       this.editeurTexte = q.code.editeur(this.panTexte, {
         langage: 'atelier',
@@ -441,7 +444,7 @@
         libelle: tr('Vue texte : ' + this.ed.libelle, 'Text view: ' + this.ed.libelle),
       });
     } else {
-      var z = el('textarea', 'atelier-redaction mono');
+      const z = el('textarea', 'atelier-redaction mono');
       z.rows = lignes;
       z.readOnly = this.lectureSeule;
       this.panTexte.appendChild(z);
@@ -461,8 +464,8 @@
     this.erreursZone = el('ul', 'atelier-erreurs-syntaxe');
     this.erreursZone.hidden = true;
     this.panTexte.appendChild(this.erreursZone);
-    var attente = null,
-      saisie = this.editeurTexte.saisie;
+    let attente = null;
+    const saisie = this.editeurTexte.saisie;
     saisie.addEventListener('input', function () {
       clearTimeout(attente);
       attente = setTimeout(function () {
@@ -482,14 +485,14 @@
     if (this.mode === 'lecture') v = 'dessin';
     this.vueCourante = v;
     this.corps.setAttribute('data-vue', v);
-    var bs = this.boutonsVue || {};
+    const bs = this.boutonsVue || {};
     Object.keys(bs).forEach(function (k) {
       bs[k].classList.toggle('actif', k === v);
       bs[k].setAttribute('aria-pressed', k === v ? 'true' : 'false');
     });
     this.barreOutils.classList.toggle('masque', v === 'texte');
     if (memoriser) ecrireMemoire('atelier:vue:' + this.ed.nom, v);
-    var vue = this.vue;
+    const vue = this.vue;
     if (vue && vue.ajuster && v !== 'texte')
       requestAnimationFrame(function () {
         vue.ajuster();
@@ -513,16 +516,16 @@
   // Le texte a changé : s'il est valide, il remplace le modèle
   P.analyserTexte = function (initial) {
     if (!this.editeurTexte) return;
-    var t = this.editeurTexte.valeur();
+    const t = this.editeurTexte.valeur();
     this.texte = t;
-    var r = this.ed.lire(t, this.options);
+    const r = this.ed.lire(t, this.options);
     this.montrerErreursTexte(r.erreurs);
     if (r.erreurs.length) {
       if (!initial) this.changement();
       return;
     }
     if (initial && JSON.stringify(stripPositions(r.modele)) === JSON.stringify(stripPositions(this.modele))) return;
-    var m = this.ed.fusionner ? this.ed.fusionner(r.modele, this.modele) : r.modele;
+    const m = this.ed.fusionner ? this.ed.fusionner(r.modele, this.modele) : r.modele;
     this.modele = m;
     this.vue.afficher(m, this.depart);
     if (!initial) {
@@ -542,12 +545,12 @@
   P.montrerErreursTexte = function (erreurs) {
     this.erreursTexte = erreurs;
     if (!this.erreursZone) return;
-    var self = this;
+    const self = this;
     this.erreursZone.innerHTML = '';
     this.erreursZone.hidden = !erreurs.length;
     erreurs.forEach(function (e) {
-      var li = el('li');
-      var b = el(
+      const li = el('li');
+      const b = el(
         'button',
         'atelier-lien-erreur',
         tr(
@@ -578,21 +581,21 @@
 
   P.allerLigne = function (n) {
     if (!this.editeurTexte || !n) return;
-    var z = this.editeurTexte.saisie,
-      lignes = z.value.split('\n'),
-      pos = 0;
-    for (var i = 0; i < n - 1 && i < lignes.length; i++) pos += lignes[i].length + 1;
+    const z = this.editeurTexte.saisie,
+      lignes = z.value.split('\n');
+    let pos = 0;
+    for (let i = 0; i < n - 1 && i < lignes.length; i++) pos += lignes[i].length + 1;
     if (this.vueCourante === 'dessin') this.choisirVue('les-deux', false);
     z.focus();
     z.setSelectionRange(pos, pos + (lignes[n - 1] || '').length);
   };
 
   P.annuler = function () {
-    var m = this.historique.annuler();
+    const m = this.historique.annuler();
     if (m) this.remplacer(m);
   };
   P.retablir = function () {
-    var m = this.historique.retablir();
+    const m = this.historique.retablir();
     if (m) this.remplacer(m);
   };
   P.remplacer = function (m) {
@@ -645,7 +648,7 @@
 
   P.enregistrer = function () {
     if (!this.ctx.sauvegarde || this.mode === 'exemple' || this.mode === 'lecture' || this.mode === 'quiz') return;
-    var e = this.etat;
+    const e = this.etat;
     if (this.mode !== 'annoter') {
       e.modele = this.modele;
       e.texte = this.texte !== this.ed.ecrire(this.modele, this.options) ? this.texte : null;
@@ -653,7 +656,7 @@
     e.editeur = this.config.editeur;
     e.maj = new Date().toISOString();
     e.resume = this.ed.estVide(this.modele) && !(e.annotations && e.annotations.length) ? 'vide' : 'commencé';
-    var self = this;
+    const self = this;
     this.ctx.sauvegarde.enregistrer(this.config.id, e, function (statut) {
       self.statutSauvegarde = statut;
       self.majPied();
@@ -689,7 +692,7 @@
 
   P.majPied = function () {
     if (!this.pied) return;
-    var t = [];
+    const t = [];
     if (this.etat.papier)
       t.push(
         tr('Repris de la copie papier', 'Taken from the paper answer') +
@@ -702,7 +705,7 @@
           N.pluriel(this.erreursTexte.length, 'syntax error'),
         ),
       );
-    var s = this.statutSauvegarde;
+    const s = this.statutSauvegarde;
     if (this.mode === 'exemple')
       t.push(tr('Exemple : les modifications ne sont pas enregistrées', 'Example: changes are not saved'));
     else if (this.mode === 'quiz') t.push('');
@@ -737,11 +740,11 @@
   /* Résultats -------------------------------------------------------------------------- */
 
   P.section = function (cle, titre, classe) {
-    var self = this;
+    const self = this;
     this.fermerResultat(cle);
-    var s = el('section', 'atelier-resultat ' + (classe || cle));
-    var t = el('div', 'atelier-resultat-tete');
-    var p = el('p', 'atelier-resultat-titre', titre);
+    const s = el('section', 'atelier-resultat ' + (classe || cle));
+    const t = el('div', 'atelier-resultat-tete');
+    const p = el('p', 'atelier-resultat-titre', titre);
     p.dataset.perime = tr(' · le travail a changé depuis', ' · the work has changed since');
     t.appendChild(p);
     t.appendChild(
@@ -755,15 +758,15 @@
       ),
     );
     s.appendChild(t);
-    var ordre = ['controles', 'comparaison', 'correction', 'solution'];
-    var suivant = null;
-    for (var i = ordre.indexOf(cle) + 1; i < ordre.length && !suivant; i++) suivant = this.resultats[ordre[i]] || null;
+    const ordre = ['controles', 'comparaison', 'correction', 'solution'];
+    let suivant = null;
+    for (let i = ordre.indexOf(cle) + 1; i < ordre.length && !suivant; i++) suivant = this.resultats[ordre[i]] || null;
     this.zoneResultats.insertBefore(s, suivant);
     this.resultats[cle] = s;
     return s;
   };
   P.fermerResultat = function (cle) {
-    var s = this.resultats[cle];
+    const s = this.resultats[cle];
     if (s) s.remove();
     delete this.resultats[cle];
     if (cle === 'solution') {
@@ -775,11 +778,11 @@
 
   // Liste de messages cliquables ; chaque message peut viser un élément (cible)
   P.listeMessages = function (messages, libelleDe, classeDe) {
-    var self = this,
+    const self = this,
       ul = el('ul', 'atelier-messages');
     messages.forEach(function (m) {
-      var li = el('li', 'atelier-message ' + classeDe(m));
-      var b = el(m.cible ? 'button' : 'span', 'atelier-message-corps');
+      const li = el('li', 'atelier-message ' + classeDe(m));
+      const b = el(m.cible ? 'button' : 'span', 'atelier-message-corps');
       if (m.cible) {
         b.type = 'button';
         b.title = tr("Montrer l'élément concerné", 'Show the element concerned');
@@ -798,7 +801,7 @@
   P.montrerCible = function (cible, classe) {
     if (this.vueCourante === 'texte') this.choisirVue('les-deux', false);
     this.vue.surligner([{ cible: cible, classe: 'focus ' + classe }].concat(this.surlignagesCourants()));
-    var self = this;
+    const self = this;
     clearTimeout(this.minuterieFocus);
     this.minuterieFocus = setTimeout(function () {
       self.surlignerTout();
@@ -806,7 +809,7 @@
   };
 
   P.surlignagesCourants = function () {
-    var liste = [];
+    const liste = [];
     (this.derniersControles || []).forEach(function (m) {
       if (m.cible && m.niveau !== 'info') liste.push({ cible: m.cible, classe: m.niveau });
     });
@@ -825,14 +828,14 @@
   };
   P.surlignerTout = function () {
     if (!this.vue) return;
-    var l = this.surlignagesCourants();
+    const l = this.surlignagesCourants();
     if (l.length) this.vue.surligner(l);
     else this.vue.effacerSurlignage();
   };
 
   P.verifier = function (silencieux) {
-    var ed = this.ed;
-    var msgs = this.erreursTexte.map(function (e) {
+    const ed = this.ed;
+    let msgs = this.erreursTexte.map(function (e) {
       return N.message(
         'erreur',
         tr(
@@ -843,8 +846,8 @@
     });
     msgs = msgs.concat(ed.controler(this.modele, this.options, this.config.tests) || []);
     this.derniersControles = msgs;
-    var s = this.section('controles', tr('Contrôles', 'Checks'));
-    var graves = msgs.filter(function (m) {
+    const s = this.section('controles', tr('Contrôles', 'Checks'));
+    const graves = msgs.filter(function (m) {
       return m.niveau !== 'info';
     });
     s.appendChild(
@@ -930,9 +933,9 @@
 
   // Évaluation par le serveur (SQL), pour « Vérifier » comme pour « Comparer »
   P.evaluerAsynchrone = function (section) {
-    var self = this,
+    const self = this,
       C = Q() && Q().connexion;
-    var zone = el('div', 'atelier-evaluation');
+    const zone = el('div', 'atelier-evaluation');
     section.appendChild(zone);
     if (!C || !C.executable || !C.executable('sql')) {
       zone.appendChild(
@@ -947,8 +950,8 @@
       );
       return Promise.resolve(null);
     }
-    var jeu = this.jeu();
-    var ev = this.ed.evaluation(
+    const jeu = this.jeu();
+    const ev = this.ed.evaluation(
       this.modele,
       this.solution,
       Object.assign({}, this.options, { tests: this.config.tests }),
@@ -961,7 +964,7 @@
       }),
     )
       .then(function (reps) {
-        var r = ev.interpreter(reps);
+        const r = ev.interpreter(reps);
         zone.innerHTML = '';
         zone.appendChild(
           el('p', 'atelier-resultat-resume ' + (r.score === 1 ? 'ok' : r.score === null ? 'info' : 'erreur'), r.resume),
@@ -995,7 +998,7 @@
 
   P.comparer = function () {
     if (!this.solution && !(this.mode === 'annoter' && this.config.attendu)) return;
-    var s = this.section(
+    const s = this.section(
       'comparaison',
       tr(
         this.mode === 'annoter'
@@ -1016,7 +1019,7 @@
       this.evaluerAsynchrone(s);
       return;
     }
-    var c = this.ed.comparer(this.modele, this.solution, this.options);
+    const c = this.ed.comparer(this.modele, this.solution, this.options);
     this.derniereComparaison = c;
     if (!c) {
       s.appendChild(
@@ -1033,8 +1036,8 @@
       );
       return;
     }
-    var jauge = el('div', 'atelier-jauge');
-    var barre = el('span', 'atelier-jauge-barre');
+    const jauge = el('div', 'atelier-jauge');
+    const barre = el('span', 'atelier-jauge-barre');
     barre.style.setProperty('--score', Math.round(c.score * 100) + '%');
     jauge.appendChild(barre);
     s.appendChild(jauge);
@@ -1097,7 +1100,7 @@
 
   P.afficherSolution = function () {
     if (!this.solution && !this.config.attendu) return;
-    var s = this.section(
+    const s = this.section(
       'solution',
       tr(
         this.config.solution_source === 'enseignant'
@@ -1115,9 +1118,9 @@
     this.etat.solutionVue = true;
     if (this.bSolution) this.bSolution.classList.add('actif');
     if (this.mode === 'annoter' && this.config.attendu) {
-      var ol = el('ol', 'atelier-attendu');
+      const ol = el('ol', 'atelier-attendu');
       this.config.attendu.forEach(function (x) {
-        var li = el('li');
+        const li = el('li');
         li.innerHTML = (x.cible ? '<b>' + N.echapper(x.cible) + '</b> : ' : '') + x.texte;
         ol.appendChild(li);
       });
@@ -1130,9 +1133,9 @@
         console.error(e);
       }
       if (!this.ed.sansDessin && this.solutionTexte) {
-        var d = el('details', 'atelier-solution-texte');
+        const d = el('details', 'atelier-solution-texte');
         d.appendChild(el('summary', null, tr('Syntaxe texte de la solution', 'Text syntax of the solution')));
-        var p = el('pre'),
+        const p = el('pre'),
           c = el('code', 'language-plaintext');
         c.textContent = this.solutionTexte;
         p.appendChild(c);
@@ -1141,7 +1144,7 @@
       }
     }
     if (this.config.explication) {
-      var x = el('div', 'atelier-explication');
+      const x = el('div', 'atelier-explication');
       x.innerHTML = this.config.explication;
       s.appendChild(x);
     }
@@ -1158,7 +1161,7 @@
   /* Annotations (mode « annoter ») ------------------------------------------------------ */
 
   P.construireAnnotations = function () {
-    var self = this,
+    const self = this,
       z = this.zoneAnnotations;
     z.appendChild(el('p', 'atelier-annotations-titre', tr('Remarques', 'Remarks')));
     z.appendChild(
@@ -1173,7 +1176,7 @@
     );
     this.listeAnnotations = el('ol', 'atelier-liste-annotations');
     z.appendChild(this.listeAnnotations);
-    var lab = el('label', 'atelier-champ');
+    const lab = el('label', 'atelier-champ');
     lab.appendChild(
       el(
         'span',
@@ -1194,9 +1197,9 @@
 
   P.annoter = function (cible, e) {
     if (!cible || this.mode !== 'annoter') return;
-    var self = this,
+    const self = this,
       liste = (this.etat.annotations = this.etat.annotations || []);
-    var existante = liste.find(function (x) {
+    const existante = liste.find(function (x) {
       return x.cible === cible;
     });
     A.formulaire.ouvrir(this.panDessin, {
@@ -1213,7 +1216,7 @@
         },
       ],
       surValider: function (v) {
-        var t = v.texte.trim();
+        const t = v.texte.trim();
         if (existante) {
           if (t) existante.texte = t;
           else liste.splice(liste.indexOf(existante), 1);
@@ -1233,11 +1236,11 @@
 
   P.dessinerAnnotations = function () {
     if (!this.listeAnnotations) return;
-    var self = this;
+    const self = this;
     this.listeAnnotations.innerHTML = '';
     (this.etat.annotations || []).forEach(function (a) {
-      var li = el('li');
-      var b = el('button', 'atelier-annotation', '');
+      const li = el('li');
+      const b = el('button', 'atelier-annotation', '');
       b.type = 'button';
       b.appendChild(el('b', null, a.cible));
       b.appendChild(document.createTextNode(' : ' + a.texte));
@@ -1255,9 +1258,9 @@
   };
 
   P.comparerAnnotations = function (s) {
-    var attendu = this.config.attendu || [],
+    const attendu = this.config.attendu || [],
       faites = this.etat.annotations || [];
-    var trouves = attendu.filter(function (x) {
+    const trouves = attendu.filter(function (x) {
       return faites.some(function (a) {
         return N.memeCible(a.cible, x.cible);
       });
@@ -1291,12 +1294,12 @@
   /* Menus -------------------------------------------------------------------------------- */
 
   P.petitMenu = function (ancre, items) {
-    var self = this;
+    const self = this;
     A.formulaire.fermer(true);
-    var m = el('div', 'atelier-menu');
+    const m = el('div', 'atelier-menu');
     m.setAttribute('role', 'menu');
     items.filter(Boolean).forEach(function (it) {
-      var b = el('button', 'atelier-menu-item', it[0]);
+      const b = el('button', 'atelier-menu-item', it[0]);
       b.type = 'button';
       b.setAttribute('role', 'menuitem');
       b.addEventListener('click', function () {
@@ -1306,7 +1309,7 @@
       m.appendChild(b);
     });
     this.racine.appendChild(m);
-    var ra = this.racine.getBoundingClientRect(),
+    const ra = this.racine.getBoundingClientRect(),
       rb = ancre.getBoundingClientRect();
     m.style.top = rb.bottom - ra.top + 4 + 'px';
     m.style.right = Math.max(4, ra.right - rb.right) + 'px';
@@ -1320,7 +1323,7 @@
     setTimeout(function () {
       document.addEventListener('pointerdown', dehors, true);
     }, 0);
-    var premier = m.querySelector('button');
+    const premier = m.querySelector('button');
     if (premier) premier.focus();
     m.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
@@ -1332,7 +1335,7 @@
   };
 
   P.menu = function (ancre) {
-    var self = this;
+    const self = this;
     this.petitMenu(ancre, [
       this.vue.reorganiser && !this.lectureSeule
         ? [
@@ -1376,7 +1379,7 @@
         ? [
             tr('Copier le texte', 'Copy the text'),
             function () {
-              navigator.clipboard && navigator.clipboard.writeText(self.texte || '');
+              if (navigator.clipboard) navigator.clipboard.writeText(self.texte || '');
             },
           ]
         : null,
@@ -1384,7 +1387,7 @@
   };
 
   P.menuClaude = function (ancre) {
-    var self = this;
+    const self = this;
     this.petitMenu(ancre, [
       [
         tr("Poser une question sur l'exercice", 'Ask a question about the exercise'),
@@ -1411,9 +1414,9 @@
   };
 
   P.pleinEcran = function () {
-    var r = this.racine,
+    const r = this.racine,
       self = this;
-    var oui = !r.classList.contains('atelier-plein');
+    const oui = !r.classList.contains('atelier-plein');
     r.classList.toggle('atelier-plein', oui);
     document.body.classList.toggle('atelier-plein-ouvert', oui);
     if (oui) {
@@ -1444,9 +1447,9 @@
   /* Correction de Claude ------------------------------------------------------------------ */
 
   P.afficherCorrection = function (c) {
-    var s = this.section('correction', tr('Correction de ' + A.nomIa(), A.nomIa() + '’s marking'), 'correction');
+    const s = this.section('correction', tr('Correction de ' + A.nomIa(), A.nomIa() + '’s marking'), 'correction');
     if (c.note != null) {
-      var mots = tr(
+      const mots = tr(
         c.note >= 1
           ? 'juste'
           : c.note >= 0.75
@@ -1477,7 +1480,7 @@
         ),
       );
     }
-    var corps = el('div', 'atelier-correction-texte');
+    const corps = el('div', 'atelier-correction-texte');
     corps.innerHTML = Q() && Q().markdown ? Q().markdown(c.commentaire || '') : N.echapper(c.commentaire || '');
     s.appendChild(corps);
     if (c.remarques && c.remarques.length) {
@@ -1495,7 +1498,7 @@
         ),
       );
     }
-    var pied = el(
+    const pied = el(
       'p',
       'atelier-aide',
       tr(
@@ -1516,15 +1519,15 @@
   /* Contexte ------------------------------------------------------------------------------- */
 
   P.jeu = function () {
-    var nom = this.options.jeu;
+    const nom = this.options.jeu;
     if (!nom) return null;
-    var j = this.ctx.jeux && this.ctx.jeux[nom];
+    const j = this.ctx.jeux && this.ctx.jeux[nom];
     return j ? Object.assign({ nom: nom }, j) : null;
   };
 
   // Travail lisible par Claude et par les archives
   P.travailTexte = function () {
-    var t = this.mode === 'annoter' ? '' : this.texte || this.ed.ecrire(this.modele, this.options);
+    let t = this.mode === 'annoter' ? '' : this.texte || this.ed.ecrire(this.modele, this.options);
     if (this.mode === 'annoter') {
       t =
         'Remarques posées sur le diagramme :\n' +
@@ -1550,7 +1553,7 @@
       if (!/⋯/.test(b.textContent)) b.disabled = true;
     });
     // Le dessin reste consultable (déplacement de la vue, zoom), plus modifiable
-    var cv = this.vue.canevas;
+    const cv = this.vue.canevas;
     if (cv) {
       cv.options.lectureSeule = true;
       cv.options.surDoubleClic = cv.options.surSupprimer = cv.options.surLier = null;

@@ -1,3 +1,5 @@
+// Fichier généré depuis zip.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Archives zip, sans dépendance (Node seul) : écriture (catalogue, propositions de
    cours) et lecture (installation d'un cours téléchargé).
@@ -9,8 +11,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
 const zlib = require('zlib');
+
+const { tr } = langue;
 
 // CRC-32 (zlib.crc32 n'existe qu'à partir de Node 22.2)
 const TABLE = (() => {
@@ -50,9 +54,8 @@ function nomSur(nom) {
 
 /**
  * Écrit une archive zip.
- * @param {string} sortie  fichier .zip
- * @param {Array<{nom: string, donnees?: Buffer, fichier?: string}>} entrees
- * @returns {{ fichiers: number, octets: number }}
+ * @param sortie  fichier .zip
+ * @param entrees
  */
 function ecrire(sortie, entrees) {
   if (entrees.length > 65535)
@@ -136,7 +139,6 @@ function ecrire(sortie, entrees) {
 
 /**
  * Liste et lit une archive zip.
- * @returns {Array<{ nom: string, taille: number, lire: () => Buffer }>}
  */
 function lire(archive) {
   const buf = Buffer.isBuffer(archive) ? archive : fs.readFileSync(archive);

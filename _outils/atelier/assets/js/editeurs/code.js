@@ -1,3 +1,5 @@
+// Fichier généré depuis code.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « code » : programme écrit librement (logique)
    --------------------------------------------------------------------------
@@ -10,13 +12,14 @@
    quand le serveur local sait lancer ce langage ; c-posix pour le C qui
    emploie fork, sigaction… : WSL sous Windows), lignes (hauteur).
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     msg = N.message,
     tr = A.tr;
-  var LANGAGES = {
+  const LANGAGES = {
     ruby: 'Ruby',
     c: 'C',
     'c-posix': 'C POSIX',
@@ -29,9 +32,9 @@
 
   // Le code sans ses chaînes ni ses commentaires (remplacés par des espaces), ligne par ligne
   function nettoyer(code, langage) {
-    var diese = langage === 'ruby' || langage === 'python' || langage === 'bash';
-    var bloc = false; // commentaire Ruby =begin … =end
-    var etoile = false; // commentaire /* … */ (C, Java, JavaScript, SQL), sur plusieurs lignes
+    const diese = langage === 'ruby' || langage === 'python' || langage === 'bash';
+    let bloc = false; // commentaire Ruby =begin … =end
+    let etoile = false; // commentaire /* … */ (C, Java, JavaScript, SQL), sur plusieurs lignes
     return String(code || '')
       .split('\n')
       .map(function (l) {
@@ -45,10 +48,10 @@
             return '';
           }
         }
-        var res = '',
+        let res = '',
           dans = null;
-        for (var i = 0; i < l.length; i++) {
-          var c = l[i];
+        for (let i = 0; i < l.length; i++) {
+          const c = l[i];
           if (etoile) {
             if (c === '*' && l[i + 1] === '/') {
               etoile = false;
@@ -89,17 +92,17 @@
 
   // Blocs Ruby ouverts sur une ligne : mot-clé en tête d'instruction (pas en modificateur), ou « do »
   // « private def seuil » : def précédé d'un modificateur de visibilité ouvre aussi un bloc
-  var OUVRANTS =
+  const OUVRANTS =
     /^(?:(?:private|protected|public|module_function)\s+)?(def|class|module|if|unless|while|until|case|begin|for)\b/;
   function blocsRuby(lignes) {
-    var ouverts = 0,
+    let ouverts = 0,
       fermes = 0;
     lignes.forEach(function (l) {
-      var t = l.trim();
+      const t = l.trim();
       if (!t) return;
       // Une instruction peut suivre un « ; » ou une affectation (prenom = if …)
       t.split(';').forEach(function (instr) {
-        var s = instr.trim().replace(/^[\w@$.[\]]+\s*[+\-*/|&]?=[ \t]?(?=(if|unless|case|begin|while)\b)/, '');
+        const s = instr.trim().replace(/^[\w@$.[\]]+\s*[+\-*/|&]?=[ \t]?(?=(if|unless|case|begin|while)\b)/, '');
         if (
           OUVRANTS.test(s) &&
           !/^(?:(?:private|protected|public|module_function)\s+)?def\s+[\w.?!]+(?:\(.*\)\s*|\s+)=(?!=)/.test(s)
@@ -113,11 +116,11 @@
   }
 
   function controler(m, options) {
-    var o = options || {},
+    const o = options || {},
       langage = o.langage || 'ruby';
-    var code = String((m && m.code) || '');
+    const code = String((m && m.code) || '');
     if (!code.trim()) return [msg('info', tr("Le code est vide pour l'instant.", 'The code is empty for now.'))];
-    var res = [],
+    const res = [],
       lignes = nettoyer(code, langage),
       tout = lignes.join('\n');
     [
@@ -125,7 +128,7 @@
       ['[', ']', 'crochet', 'bracket', 'brackets'],
       ['{', '}', 'accolade', 'brace', 'braces'],
     ].forEach(function (p) {
-      var d = tout.split(p[0]).length - tout.split(p[1]).length;
+      const d = tout.split(p[0]).length - tout.split(p[1]).length;
       if (d > 0)
         res.push(
           msg(
@@ -148,7 +151,7 @@
         );
     });
     if (langage === 'ruby') {
-      var b = blocsRuby(lignes);
+      const b = blocsRuby(lignes);
       if (b.ouverts > b.fermes)
         res.push(
           msg(

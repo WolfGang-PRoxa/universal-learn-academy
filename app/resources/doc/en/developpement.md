@@ -29,7 +29,7 @@ From the `app/` folder:
 ## Adding a language
 
 1. Copy `app/src/shared/i18n/en.ts` to `<code>.ts`, translate each value without touching the keys or the `{…}` variables, and add it to `LANGUES` and `DICTIONNAIRES` in `app/src/main/i18n.ts` (and to the `Langue` type in `app/src/shared/api.ts`).
-2. Add the language to `_outils/app/textes.js`, to `TEXTES_BARRE` in `_outils/charte/assets/cours.js`, to `_outils/ula/assets/textes.js` and to `_outils/quiz/assets/js/textes.js`, then to `LANGUES` in `_outils/quiz/serveur/lib/langue.js` (server messages). Server and TD workshop (`_outils/atelier`) messages are written as `tr("français", "English")` pairs: a third language means going through them.
+2. Add the language to `_outils/app/textes.ts`, to `TEXTES_BARRE` in `_outils/charte/assets/cours.ts`, to `_outils/ula/assets/textes.ts` and to `_outils/quiz/assets/js/textes.ts`, then to `LANGUES` in `_outils/quiz/serveur/lib/langue.ts` (server messages). Server and TD workshop (`_outils/atelier`) messages are written as `tr("français", "English")` pairs: a third language means going through them.
 3. Translate the pages in `app/resources/doc/<code>/` and add the group titles in `sommaire.json`.
 4. Run `npm run check`: it reports any missing key, any differing variable and any missing page.
 

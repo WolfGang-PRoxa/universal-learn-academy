@@ -1,3 +1,5 @@
+// Fichier généré depuis fenetres.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Les fenêtres de Studies, et ce qu'un navigateur donne d'office et qu'Electron
    laisse à l'application : liens externes, menu du clic droit, zoom à la
@@ -8,24 +10,16 @@
    (sandbox, sans Node) : tout ce qui sort de cette origine part dans le
    navigateur du système. */
 
-const {
-  app,
-  BrowserWindow,
-  Menu,
-  WebContentsView,
-  clipboard,
-  dialog,
-  ipcMain,
-  nativeTheme,
-  screen,
-  session,
-  shell,
-} = require('electron');
+const electron = require('electron');
 const fs = require('fs');
 const path = require('path');
 const serveur = require('./serveur');
 const barreDeSecours = require('./secours');
-const { t, langue } = require('./textes');
+const textes = require('./textes');
+
+const { app, BrowserWindow, Menu, WebContentsView, clipboard, dialog, ipcMain, nativeTheme, screen, session, shell } =
+  electron;
+const { t, langue } = textes;
 
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
 const ETAT = path.join(app.getPath('userData'), 'fenetre.json');
@@ -89,7 +83,7 @@ function estPdf(url) {
 }
 
 function versNavigateur(url) {
-  if (/^(https?|mailto):/i.test(url)) shell.openExternal(url);
+  if (/^(https?|mailto):/i.test(url)) void shell.openExternal(url);
 }
 
 // Boutons « Paramètres » et nuage (synchronisation) de la barre des pages
@@ -100,7 +94,7 @@ function parametres(url) {
   const hote = global.studiesHote;
   if (!hote || !interne(url)) return false;
   const u = new URL(url);
-  if (u.pathname === '/_app/parametres') {
+  if (u.pathname === '/_app/parametres' && typeof hote.ouvrirParametres === 'function') {
     hote.ouvrirParametres(u.hash.slice(1) || undefined);
     return true;
   }
@@ -127,7 +121,10 @@ function parametres(url) {
 function brancherLiens(f) {
   const page = f.webContents;
   page.on('will-navigate', (e, url) => {
-    if (parametres(url)) return e.preventDefault();
+    if (parametres(url)) {
+      e.preventDefault();
+      return;
+    }
     if (interne(url) && !estPdf(url)) return;
     e.preventDefault();
     if (interne(url)) ouvrir(url);
@@ -139,7 +136,7 @@ function brancherLiens(f) {
     else versNavigateur(url);
     return { action: 'deny' };
   });
-  const noter = (e, url) => {
+  const noter = (_e, url) => {
     if (interne(url) && !estPdf(url)) f.pageCourante = url;
   };
   page.on('did-navigate', noter);
@@ -169,7 +166,7 @@ function accueil(url) {
 function brancherSecours(f) {
   const page = f.webContents;
   // Une page d'erreur du serveur peut avoir la barre : ce n'est pas un cours où revenir
-  page.on('did-navigate', (e, url, code) => {
+  page.on('did-navigate', (_e, _url, code) => {
     f.statutPage = code;
   });
   page.on('did-finish-load', async () => {
@@ -183,7 +180,7 @@ function brancherSecours(f) {
     }
     if (f.isDestroyed() || page.getURL() !== url) return;
     if (aLaCharte) {
-      if (!accueil(url) && !(f.statutPage >= 400)) f.dernierCours = { url, titre: page.getTitle() };
+      if (!accueil(url) && !((f.statutPage ?? 0) >= 400)) f.dernierCours = { url, titre: page.getTitle() };
       return;
     }
     const cours = f.dernierCours;
@@ -193,7 +190,7 @@ function brancherSecours(f) {
       suivant: t('menu.suivant'),
       accueil: t('menu.accueil'),
       adresseAccueil: origine + '/' + PORTAIL,
-      cours: cours ? cours.url : null,
+      cours: cours ? cours.url : undefined,
       retourCours: t('secours.retourCours'),
       retourCoursTitre: cours ? t('secours.retourCoursTitre', { titre: cours.titre }) : '',
     };
@@ -206,7 +203,7 @@ function brancherSecours(f) {
 function brancherPage(f) {
   const page = f.webContents;
 
-  page.on('zoom-changed', (e, sens) => page.setZoomLevel(page.getZoomLevel() + (sens === 'in' ? 0.5 : -0.5)));
+  page.on('zoom-changed', (_e, sens) => page.setZoomLevel(page.getZoomLevel() + (sens === 'in' ? 0.5 : -0.5)));
 
   // Page avec un enregistrement en cours (suivi) : Electron bloquerait la fermeture sans rien dire
   page.on('will-prevent-unload', (e) => {
@@ -221,14 +218,14 @@ function brancherPage(f) {
     if (choix === 0) e.preventDefault();
   });
 
-  f.on('app-command', (e, commande) => {
+  f.on('app-command', (_e, commande) => {
     if (commande === 'browser-backward') page.navigationHistory.goBack();
     if (commande === 'browser-forward') page.navigationHistory.goForward();
   });
 
-  page.on('context-menu', (e, p) => Menu.buildFromTemplate(menuContextuel(page, p)).popup({ window: f }));
+  page.on('context-menu', (_e, p) => Menu.buildFromTemplate(menuContextuel(page, p)).popup({ window: f }));
 
-  page.on('found-in-page', (e, r) => {
+  page.on('found-in-page', (_e, r) => {
     if (f.recherche) f.recherche.webContents.send('recherche:resultat', r.activeMatchOrdinal, r.matches);
   });
 
@@ -289,24 +286,26 @@ function placerRecherche(f) {
 // reste posé sur la page pour intercepter la molette, la souris ou le focus.
 function rechercher(f) {
   if (!f.recherche) {
-    f.recherche = new WebContentsView({
+    const vue = new WebContentsView({
       webPreferences: { preload: path.join(__dirname, 'recherche-pont.js'), contextIsolation: true, sandbox: true },
     });
-    f.recherche.setBackgroundColor('#00000000');
-    f.recherche.webContents.loadFile(path.join(__dirname, 'recherche.html'));
+    f.recherche = vue;
+    vue.setBackgroundColor('#00000000');
+    void vue.webContents.loadFile(path.join(__dirname, 'recherche.html'));
     f.once('closed', () => {
       if (f.recherche) f.recherche.webContents.close();
     });
   }
+  const recherche = f.recherche;
   if (!f.rechercheAffichee) {
-    f.contentView.addChildView(f.recherche);
+    f.contentView.addChildView(recherche);
     f.rechercheAffichee = true;
   }
   placerRecherche(f);
-  f.recherche.setVisible(true);
-  f.recherche.webContents.focus();
+  recherche.setVisible(true);
+  recherche.webContents.focus();
   // Textes dans la langue de l'application installée (français sans l'hôte)
-  const textes = {
+  const textesRecherche = {
     langue: langue(),
     champ: t('recherche.champ'),
     aucun: t('recherche.aucun'),
@@ -317,7 +316,7 @@ function rechercher(f) {
     fermer: t('recherche.fermer'),
     fermerTitre: t('recherche.fermerTitre'),
   };
-  f.recherche.webContents.send('recherche:ouvrir', textes);
+  recherche.webContents.send('recherche:ouvrir', textesRecherche);
 }
 
 function fermerRecherche(f) {
@@ -370,10 +369,11 @@ function placerCadre(f) {
 function montrerCadre(f) {
   if (f.cadreAffiche || !origine) return;
   if (!f.cadre) {
-    f.cadre = new WebContentsView({
+    const vue = new WebContentsView({
       webPreferences: { preload: path.join(__dirname, 'cadre-pont.js'), contextIsolation: true, sandbox: true },
     });
-    f.cadre.setBackgroundColor('#00000000');
+    f.cadre = vue;
+    vue.setBackgroundColor('#00000000');
     f.on('resize', () => placerCadre(f));
     f.once('closed', () => {
       if (f.cadre) f.cadre.webContents.close();
@@ -381,11 +381,12 @@ function montrerCadre(f) {
   }
   // Invisible tant que le cadre n'a pas donné sa taille : une vue transparente
   // intercepterait quand même les clics sur la page
-  f.cadre.setVisible(false);
-  f.contentView.addChildView(f.cadre);
+  const cadre = f.cadre;
+  cadre.setVisible(false);
+  f.contentView.addChildView(cadre);
   f.cadreAffiche = true;
   placerCadre(f);
-  f.cadre.webContents.loadURL(origine + '/_outils/ula/cadre-soumission.html').catch(() => {});
+  cadre.webContents.loadURL(origine + '/_outils/ula/cadre-soumission.html').catch(() => {});
 }
 
 function masquerCadre(f) {
@@ -401,7 +402,7 @@ function fenetreDuCadre(emetteur) {
 
 ipcMain.on('cadre:taille', (e, hauteur) => {
   const f = fenetreDuCadre(e.sender);
-  if (!f || !f.cadreAffiche) return;
+  if (!f || !f.cadre || !f.cadreAffiche) return;
   f.cadreHauteur = Number(hauteur) || CADRE.hauteur;
   placerCadre(f);
   f.cadre.setVisible(true);
@@ -415,7 +416,7 @@ ipcMain.on('cadre:ouvrir', (e, ancre) => {
   if (!f || !origine) return;
   if (f.isMinimized()) f.restore();
   f.show();
-  charger(f, origine + '/' + PORTAIL + (/^#[\w=-]*$/.test(ancre) ? ancre : ''));
+  void charger(f, origine + '/' + PORTAIL + (/^#[\w=-]*$/.test(ancre) ? ancre : ''));
 });
 
 // Soumissions actives du profil : le cadre apparaît sur les fenêtres des cours
@@ -443,8 +444,10 @@ function suivreSoumissions() {
 // journal », logger.js de l'hôte) ; sans hôte (lancer-app.bat), la boîte d'Electron
 function showError(f, { message, detail, error, fallback }) {
   const hote = global.studiesHote;
-  if (hote && typeof hote.showError === 'function')
-    return hote.showError({ parent: f, scope: 'window', message, detail, error }).catch(() => {});
+  if (hote && typeof hote.showError === 'function') {
+    hote.showError({ parent: f, scope: 'window', message, detail, error }).catch(() => {});
+    return;
+  }
   dialog.showErrorBox('Universal Learn Academy', fallback);
 }
 
@@ -474,7 +477,7 @@ async function enregistrerPdf(f) {
   if (r.canceled) return;
   try {
     fs.writeFileSync(r.filePath, await f.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }));
-    shell.openPath(r.filePath);
+    void shell.openPath(r.filePath);
   } catch (e) {
     showError(f, {
       message: t('dialogue.pdfMessage'),
@@ -526,7 +529,7 @@ function creer(bornes) {
     }
     if (f.fermetureConfirmee) return;
     e.preventDefault();
-    serveur.tachesMenacees().then(async (n) => {
+    void serveur.tachesMenacees().then(async (n) => {
       let quitter = !n;
       if (!quitter) {
         if (!f.isVisible()) f.show();
@@ -569,7 +572,7 @@ function ecranAttente() {
   const lancement = hote && hote.etatFenetre ? hote.etatFenetre() : null;
   const f = creer(lancement ? lancement.bornes : bornesValides(etat.bornes));
   if (lancement ? lancement.agrandie : etat.maximisee) f.maximize();
-  f.loadFile(path.join(__dirname, 'demarrage.html'));
+  void f.loadFile(path.join(__dirname, 'demarrage.html'));
   // Texte d'attente dans la langue de l'application installée
   if (hote) f.webContents.once('did-finish-load', () => noter(f, t('demarrage')));
   return f;
@@ -638,17 +641,17 @@ if (global.studiesHote && typeof global.studiesHote.surEchelle === 'function')
 function ouvrir(url) {
   const f = creer(TAILLE);
   appliquerEchelle(f, lireEtat());
-  charger(f, url);
+  void charger(f, url);
   return f;
 }
 
 // Depuis le menu : une page du site, dans la fenêtre active
 function allerA(f, chemin) {
-  if (origine) charger(f, origine + '/' + chemin);
+  if (origine) void charger(f, origine + '/' + chemin);
 }
 
 function preparerSession() {
-  session.defaultSession.setPermissionRequestHandler((page, permission, reponse) =>
+  session.defaultSession.setPermissionRequestHandler((_page, permission, reponse) =>
     reponse(PERMISSIONS.has(permission)),
   );
 }

@@ -1,24 +1,26 @@
+// Fichier généré depuis outils.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · outils communs (QuizApp.outils)
    Construction du DOM, textes, dates, mémoire du navigateur, presse-papiers,
    icônes. Aucun module ne dépend d'une bibliothèque externe.
    ========================================================================== */
+
 (function (A) {
   'use strict';
-
   function el(balise, classe, texte) {
-    var e = document.createElement(balise);
+    const e = document.createElement(balise);
     if (classe) e.className = classe;
     if (texte != null) e.textContent = texte;
     return e;
   }
   function html(balise, classe, code) {
-    var e = el(balise, classe);
+    const e = el(balise, classe);
     e.innerHTML = code == null ? '' : code;
     return e;
   }
   function bouton(texte, classe, action, icone) {
-    var b = el('button', 'bouton' + (classe ? ' ' + classe : ''));
+    const b = el('button', 'bouton' + (classe ? ' ' + classe : ''));
     b.type = 'button';
     if (icone) b.insertAdjacentHTML('beforeend', A.outils.icone(icone));
     if (texte) b.appendChild(el('span', null, texte));
@@ -31,15 +33,15 @@
     });
   }
   function indices(n) {
-    var t = [];
-    for (var i = 0; i < n; i++) t.push(i);
+    const t = [];
+    for (let i = 0; i < n; i++) t.push(i);
     return t;
   }
   function melanger(t) {
-    var r = t.slice();
-    for (var i = r.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var x = r[i];
+    const r = t.slice();
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const x = r[i];
       r[i] = r[j];
       r[j] = x;
     }
@@ -51,13 +53,13 @@
       .normalize('NFD')
       .split('')
       .filter(function (c) {
-        var k = c.charCodeAt(0);
+        const k = c.charCodeAt(0);
         return k < 0x300 || k > 0x36f;
       })
       .join('');
   }
   function normaliser(s, casse, accents) {
-    var t = String(s)
+    let t = String(s)
       .trim()
       .replace(/\s+/g, ' ')
       .replace(/[.;!]+$/, '');
@@ -69,15 +71,15 @@
     return Math.round((x || 0) * 100);
   }
   function chrono(ms) {
-    var s = Math.round((ms || 0) / 1000),
-      m = Math.floor(s / 60);
+    let s = Math.round((ms || 0) / 1000);
+    const m = Math.floor(s / 60);
     s = s % 60;
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
   function duree(ms) {
-    var s = Math.round((ms || 0) / 1000);
+    const s = Math.round((ms || 0) / 1000);
     if (s < 60) return s + ' s';
-    var m = Math.floor(s / 60);
+    const m = Math.floor(s / 60);
     if (m < 60) return m + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : '');
     return Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
   }
@@ -103,9 +105,13 @@
   }
   function dateLisible(iso, avecHeure) {
     if (!iso) return '';
-    var d = new Date(iso);
+    const d = new Date(iso);
     if (isNaN(d)) return String(iso);
-    var t = d.toLocaleDateString(A.locale ? A.locale() : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const t = d.toLocaleDateString(A.locale ? A.locale() : 'fr-FR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
     return avecHeure === false
       ? t
       : A.t
@@ -115,24 +121,24 @@
   function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      var r = (Math.random() * 16) | 0;
+      const r = (Math.random() * 16) | 0;
       return (c === 'x' ? r : (r & 3) | 8).toString(16);
     });
   }
 
   // Typographie française : espace insécable avant : ; ? ! % et dans « », hors code
   function insecables(zone) {
-    var marche = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT, {
+    const marche = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         return n.parentNode.closest('pre, code, kbd, script, style, textarea, .katex, .editeur')
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },
     });
-    var nb = String.fromCharCode(160),
-      n;
+    const nb = String.fromCharCode(160);
+    let n;
     while ((n = marche.nextNode())) {
-      var t = n.nodeValue
+      const t = n.nodeValue
         .replace(/ ([:;?!%])/g, nb + '$1')
         .replace(/« /g, '«' + nb)
         .replace(/ »/g, nb + '»');
@@ -143,7 +149,7 @@
   // Coloration du code, tableaux, liens et formules de la charte, puis extraits exécutables
   function enrichir(zone) {
     insecables(zone);
-    var c = window.Charte;
+    const c = window.Charte;
     if (c) {
       try {
         c.preparerCode(zone);
@@ -160,11 +166,11 @@
   // HTML -> texte pour Claude et les archives : blocs de code entre ```, listes en « - »
   function texteDe(code) {
     if (code == null) return '';
-    var d = document.createElement('div');
+    const d = document.createElement('div');
     d.innerHTML = String(code);
     d.querySelectorAll('pre').forEach(function (p) {
-      var c = p.querySelector('code');
-      var lang = ((c && c.className) || '').match(/language-([\w+-]+)/);
+      const c = p.querySelector('code');
+      const lang = ((c && c.className) || '').match(/language-([\w+-]+)/);
       p.replaceWith(
         '\n```' +
           (lang && lang[1] !== 'plaintext' ? lang[1] : '') +
@@ -225,13 +231,13 @@
   function copier(texte) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texte);
     return new Promise(function (resolve, reject) {
-      var z = el('textarea');
+      const z = el('textarea');
       z.value = texte;
       z.setAttribute('readonly', '');
       z.className = 'hors-ecran';
       document.body.appendChild(z);
       z.select();
-      var ok;
+      let ok;
       try {
         ok = document.execCommand('copy');
       } catch (e) {
@@ -242,8 +248,8 @@
     });
   }
   function telecharger(nom, contenu, type) {
-    var blob = new Blob([contenu], { type: type || 'application/json' });
-    var a = el('a');
+    const blob = new Blob([contenu], { type: type || 'application/json' });
+    const a = el('a');
     a.href = URL.createObjectURL(blob);
     a.download = nom;
     document.body.appendChild(a);
@@ -256,7 +262,7 @@
 
   /* Icônes (traits, couleur du texte) ------------------------------------------- */
 
-  var ICONES = {
+  const ICONES = {
     claude:
       '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.5"/>',
     indice:
@@ -291,13 +297,13 @@
 
   // Petit message temporaire en bas de l'écran
   function notifier(texte, type) {
-    var zone = document.querySelector('.notifications');
+    let zone = document.querySelector('.notifications');
     if (!zone) {
       zone = el('div', 'notifications');
       zone.setAttribute('aria-live', 'polite');
       document.body.appendChild(zone);
     }
-    var n = el('div', 'notification' + (type ? ' ' + type : ''), texte);
+    const n = el('div', 'notification' + (type ? ' ' + type : ''), texte);
     zone.appendChild(n);
     setTimeout(function () {
       n.classList.add('sortie');

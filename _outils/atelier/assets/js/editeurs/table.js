@@ -1,3 +1,5 @@
+// Fichier généré depuis table.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · éditeur « table » : grille de valeurs (logique)
    --------------------------------------------------------------------------
@@ -19,17 +21,18 @@
      types      { colonne: "entier" | "nombre" | "date" | "booleen" }
      mono       true : affichage en police à chasse fixe (tables de vérité)
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     S = A.syntaxe,
     msg = N.message,
     ecart = N.ecart,
     tr = A.tr;
 
   function cellules(ligne) {
-    var t = ligne.trim();
+    let t = ligne.trim();
     if (t[0] === '|') t = t.slice(1);
     if (t[t.length - 1] === '|' && t[t.length - 2] !== '\\') t = t.slice(0, -1);
     return t.split(/(?<!\\)\|/).map(function (c) {
@@ -38,16 +41,16 @@
   }
 
   function lire(texte) {
-    var erreurs = [],
-      colonnes = null,
-      lignes = [];
+    const erreurs = [];
+    let colonnes = null;
+    const lignes = [];
     String(texte == null ? '' : texte)
       .replace(/\r\n?/g, '\n')
       .split('\n')
       .forEach(function (brut, i) {
         if (!brut.trim() || /^\s*--/.test(brut)) return;
         if (/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(brut)) return; // ligne de tirets
-        var c = cellules(brut);
+        const c = cellules(brut);
         if (!colonnes) {
           colonnes = c;
           return;
@@ -70,8 +73,8 @@
 
   function ecrire(m) {
     if (!m || !m.colonnes.length) return '';
-    var toutes = [m.colonnes].concat(m.lignes);
-    var larg = m.colonnes.map(function (_, j) {
+    const toutes = [m.colonnes].concat(m.lignes);
+    const larg = m.colonnes.map(function (_, j) {
       return Math.max(
         3,
         Math.max.apply(
@@ -87,7 +90,7 @@
         '| ' +
         larg
           .map(function (w, j) {
-            var v = String(l[j] == null ? '' : l[j]).replace(/\|/g, '\\|');
+            const v = String(l[j] == null ? '' : l[j]).replace(/\|/g, '\\|');
             return v + ' '.repeat(w - v.length);
           })
           .join(' | ') +
@@ -116,7 +119,7 @@
     });
   }
 
-  var TYPES = {
+  const TYPES = {
     entier: { re: /^-?\d+$/, libelle: 'un entier', en: 'an integer' },
     nombre: { re: /^-?\d+([.,]\d+)?$/, libelle: 'un nombre', en: 'a number' },
     date: { re: /^\d{4}-\d{2}-\d{2}$/, libelle: 'une date AAAA-MM-JJ', en: 'a YYYY-MM-DD date' },
@@ -129,10 +132,10 @@
 
   function controler(m, options) {
     options = options || {};
-    var res = [];
+    const res = [];
     if (!m || !m.colonnes.length)
       return [msg('info', tr("La table est vide pour l'instant.", 'The table is empty for now.'))];
-    var vides = 0;
+    let vides = 0;
     m.lignes.forEach(function (l) {
       l.forEach(function (v) {
         if (!String(v).trim()) vides++;
@@ -143,7 +146,7 @@
         msg('info', tr(N.pluriel(vides, 'case vide', 'cases vides') + '.', N.pluriel(vides, 'empty cell') + '.')),
       );
     if (options.cles && options.cles.length) {
-      var idx = options.cles.map(function (c) {
+      const idx = options.cles.map(function (c) {
         return indiceColonne(m, c);
       });
       if (
@@ -151,12 +154,12 @@
           return i >= 0;
         })
       ) {
-        var vus = {};
+        const vus = {};
         m.lignes.forEach(function (l, i) {
-          var valeurs = idx.map(function (j) {
+          const valeurs = idx.map(function (j) {
             return String(l[j]).trim();
           });
-          var c = 'ligne ' + (i + 1);
+          const c = 'ligne ' + (i + 1);
           if (
             valeurs.some(function (v) {
               return !v;
@@ -172,7 +175,7 @@
                 c,
               ),
             );
-          var k = valeurs.join(String.fromCharCode(1));
+          const k = valeurs.join(String.fromCharCode(1));
           if (vus[k])
             res.push(
               msg(
@@ -189,11 +192,11 @@
       }
     }
     Object.keys(options.types || {}).forEach(function (col) {
-      var j = indiceColonne(m, col),
+      const j = indiceColonne(m, col),
         t = TYPES[options.types[col]];
       if (j < 0 || !t) return;
       m.lignes.forEach(function (l, i) {
-        var v = String(l[j]).trim();
+        const v = String(l[j]).trim();
         if (v && !t.re.test(v))
           res.push(
             msg(
@@ -213,11 +216,11 @@
   /* Comparaison ------------------------------------------------------------------ */
 
   function normale(v, options) {
-    var t = String(v == null ? '' : v)
+    let t = String(v == null ? '' : v)
       .trim()
       .replace(/\s+/g, ' ');
     if (/^(null|∅)$/i.test(t)) t = '';
-    var n = t.replace(',', '.');
+    const n = t.replace(',', '.');
     // Un mot binaire (« 0110 », « 00101 ») n'est pas un nombre : ses zéros de tête comptent
     if (/^-?\d+(\.\d+)?$/.test(n) && !/^-?0\d/.test(n)) return { nombre: Number(n) };
     t = t.replace(/\s*,\s*/g, ', '); // une liste s'écrit avec ou sans espace après la virgule
@@ -226,7 +229,7 @@
     return { texte: t };
   }
   function egales(a, b, options) {
-    var x = normale(a, options),
+    const x = normale(a, options),
       y = normale(b, options);
     if (x.nombre != null && y.nombre != null) return Math.abs(x.nombre - y.nombre) <= (options.tolerance || 0) + 1e-9;
     return x.texte != null && y.texte != null && x.texte === y.texte;
@@ -235,10 +238,10 @@
   function comparer(m, sol, options) {
     if (!sol) return null;
     options = options || {};
-    var ecarts = [];
+    const ecarts = [];
     // Correspondance des colonnes : par nom, sinon par position
-    var corresp = sol.colonnes.map(function (c, j) {
-      var i = m.colonnes.findIndex(function (x) {
+    const corresp = sol.colonnes.map(function (c, j) {
+      const i = m.colonnes.findIndex(function (x) {
         return N.cle(x) === N.cle(c);
       });
       return i >= 0
@@ -275,24 +278,24 @@
         return i >= 0 ? l[i] : '';
       });
     }
-    var etu = m.lignes.map(ligneEtu),
-      total = sol.lignes.length * sol.colonnes.length,
-      justes = 0;
-    var utilisees = new Set(),
+    const etu = m.lignes.map(ligneEtu),
+      total = sol.lignes.length * sol.colonnes.length;
+    let justes = 0;
+    const utilisees = new Set(),
       paires = [];
     if (options.ordre) {
-      sol.lignes.forEach(function (l, i) {
+      sol.lignes.forEach(function (_l, i) {
         paires.push([i, i < etu.length ? i : -1]);
         if (i < etu.length) utilisees.add(i);
       });
     } else {
       // Chaque ligne attendue est associée à la ligne restante qui lui ressemble le plus
       sol.lignes.forEach(function (l, i) {
-        var meilleur = -1,
+        let meilleur = -1,
           score = -1;
         etu.forEach(function (x, k) {
           if (utilisees.has(k)) return;
-          var s = l.filter(function (v, j) {
+          const s = l.filter(function (v, j) {
             return egales(x[j], v, options);
           }).length;
           if (s > score) {
@@ -306,7 +309,7 @@
       });
     }
     paires.forEach(function (p) {
-      var l = sol.lignes[p[0]];
+      const l = sol.lignes[p[0]];
       if (p[1] < 0) {
         ecarts.push(
           ecart(
@@ -316,7 +319,7 @@
         );
         return;
       }
-      var x = etu[p[1]],
+      const x = etu[p[1]],
         fausses = [];
       l.forEach(function (v, j) {
         if (egales(x[j], v, options)) justes++;
@@ -351,7 +354,7 @@
         );
       });
     });
-    var enTrop = etu.length - utilisees.size;
+    const enTrop = etu.length - utilisees.size;
     etu.forEach(function (x, k) {
       if (
         !utilisees.has(k) &&
@@ -370,7 +373,7 @@
           ),
         );
     });
-    var score = total ? justes / (total + enTrop * sol.colonnes.length) : etu.length ? 0 : 1;
+    const score = total ? justes / (total + enTrop * sol.colonnes.length) : etu.length ? 0 : 1;
     return {
       score: score,
       ecarts: ecarts,
@@ -424,7 +427,7 @@
     comparer: comparer,
     egales: egales,
     cibles: function (m) {
-      var t = ((m && m.colonnes) || []).map(function (c) {
+      const t = ((m && m.colonnes) || []).map(function (c) {
         return 'colonne ' + c;
       });
       ((m && m.lignes) || []).forEach(function (_, i) {

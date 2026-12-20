@@ -1,3 +1,5 @@
+// Fichier généré depuis langue.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Langue des messages du serveur local (erreurs renvoyées aux pages).
    L'application installée annonce sa langue dans l'agent utilisateur des pages
@@ -8,7 +10,8 @@
 
    Usage dans une bibliothèque : tr("Texte français.", "English text."). */
 
-const { AsyncLocalStorage } = require('async_hooks');
+const asyncHooks = require('async_hooks');
+const { AsyncLocalStorage } = asyncHooks;
 
 const LANGUES = ['fr', 'en'];
 const stockage = new AsyncLocalStorage();

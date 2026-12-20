@@ -1,3 +1,5 @@
+// Fichier généré depuis executer.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Exécution du code des questions : SQL (PostgreSQL via PGlite), Python,
    JavaScript (Node), C (gcc) et C POSIX (fork, sigaction… : gcc de WSL sous
@@ -8,16 +10,18 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { tr } = require('./langue');
-const { spawn, spawnSync } = require('child_process');
-const { Worker } = require('worker_threads');
-const { LOCAL, dossierLocal } = require('./chemins');
+const langue = require('./langue');
+const { tr } = langue;
+const childProcess = require('child_process');
+const { spawn, spawnSync } = childProcess;
+const workerThreads = require('worker_threads');
+const { Worker } = workerThreads;
+const chemins = require('./chemins');
+const { LOCAL, dossierLocal } = chemins;
 
 const DELAI = 8000; // ms par exécution
 const SORTIE_MAX = 64 * 1024; // octets gardés par flux
 const WINDOWS = process.platform === 'win32';
-
-/* Disponibilité des langages ------------------------------------------------ */
 
 let dispo = null;
 
@@ -76,6 +80,7 @@ function disponibilite(forcer) {
     sql: pg
       ? {
           commande: 'PGlite',
+          // eslint-disable-next-line @typescript-eslint/no-require-imports -- installé à l'exécution
           version: require(path.join(LOCAL, 'node_modules', '@electric-sql', 'pglite', 'package.json')).version,
         }
       : null,
@@ -165,7 +170,12 @@ function lancerProgramme(cmd, args, cwd, entree) {
       });
     } catch (e) {
       // échec immédiat (antivirus, fichier verrouillé…) : une erreur d'exécution, pas un plantage
-      resolve({ sortie: '', erreur: 'Lancement impossible : ' + e.message, code: -1, duree: Date.now() - debut });
+      resolve({
+        sortie: '',
+        erreur: 'Lancement impossible : ' + e.message,
+        code: -1,
+        duree: Date.now() - debut,
+      });
       return;
     }
     const minuteur = setTimeout(() => {

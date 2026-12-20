@@ -1,3 +1,5 @@
+// Fichier généré depuis dialogues.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · boîtes de dialogue (QuizApp.dialogues)
    --------------------------------------------------------------------------
@@ -10,10 +12,11 @@
    serveur()     explications quand le serveur local n'est pas lancé
    menuIa(ancre) petit menu de l'assistant IA : le choisir, ou le configurer
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     T = A.t;
@@ -36,10 +39,10 @@
   /* Boîte générique ----------------------------------------------------------------- */
 
   function ouvrir(o) {
-    var d = el('dialog', 'dialogue' + (o.classe ? ' ' + o.classe : ''));
-    var tete = el('div', 'dialogue-tete');
+    const d = el('dialog', 'dialogue' + (o.classe ? ' ' + o.classe : ''));
+    const tete = el('div', 'dialogue-tete');
     tete.appendChild(el('h2', null, o.titre));
-    var x = O.bouton(
+    const x = O.bouton(
       '',
       'bouton-icone-seul',
       function () {
@@ -50,10 +53,10 @@
     x.setAttribute('aria-label', T('commun.fermer'));
     tete.appendChild(x);
     d.appendChild(tete);
-    var corps = el('div', 'dialogue-corps');
+    const corps = el('div', 'dialogue-corps');
     if (o.contenu) corps.appendChild(o.contenu);
     d.appendChild(corps);
-    var pied = el('div', 'dialogue-pied');
+    const pied = el('div', 'dialogue-pied');
     d.appendChild(pied);
     function actions(liste) {
       pied.innerHTML = '';
@@ -94,9 +97,9 @@
 
   function confirmer(titre, texte, choix) {
     return new Promise(function (resolve) {
-      var valeur = null;
-      var contenu = html('div', 'dialogue-texte', texte);
-      var b = ouvrir({
+      let valeur = null;
+      const contenu = html('div', 'dialogue-texte', texte);
+      const b = ouvrir({
         titre: titre,
         contenu: contenu,
         classe: 'petit',
@@ -125,8 +128,8 @@
   // navigateur) : en français, comme tout ce qui s'affiche sans elle.
 
   function serveur() {
-    var C = A.connexion;
-    var c = el('div');
+    const C = A.connexion;
+    const c = el('div');
     c.appendChild(
       html(
         'p',
@@ -142,9 +145,9 @@
       ),
     );
     if (C.serveurDetecte) {
-      var p = el('p', 'dialogue-important');
+      const p = el('p', 'dialogue-important');
       p.appendChild(document.createTextNode('Le serveur tourne déjà : '));
-      var a = el('a', null, 'ouvrir cette page depuis le serveur');
+      const a = el('a', null, 'ouvrir cette page depuis le serveur');
       a.href = C.urlServeur();
       p.appendChild(a);
       p.appendChild(document.createTextNode('.'));
@@ -176,29 +179,33 @@
       location.href = '/_app/parametres#assistant';
       return;
     }
-    var C = A.connexion;
+    const C = A.connexion;
     if (!C.enLigne) {
       serveur();
       return;
     }
     C.rafraichir()
       .then(function (e) {
-        var r = JSON.parse(JSON.stringify(e.reglages));
-        var c = el('div', 'reglages');
+        const r = JSON.parse(JSON.stringify(e.reglages));
+        const c = el('div', 'reglages');
 
         // Assistant : Claude (Claude Code), ChatGPT (Codex CLI) ou Gemini (Gemini CLI)
-        var sa = el('section', 'reglages-section');
+        const sa = el('section', 'reglages-section');
         sa.appendChild(el('h3', null, T('reglages.assistant')));
-        var choixIa = el('select', 'champ');
-        var NOMS_IA = { claude: 'Claude (Claude Code)', codex: 'ChatGPT (Codex CLI)', gemini: 'Gemini (Gemini CLI)' };
+        const choixIa = el('select', 'champ');
+        const NOMS_IA = {
+          claude: 'Claude (Claude Code)',
+          codex: 'ChatGPT (Codex CLI)',
+          gemini: 'Gemini (Gemini CLI)',
+        };
         (e.fournisseurs || ['claude']).forEach(function (f) {
-          var o = el('option', null, NOMS_IA[f] || f);
+          const o = el('option', null, NOMS_IA[f] || f);
           o.value = f;
           o.selected = (r.fournisseur || 'claude') === f;
           choixIa.appendChild(o);
         });
         sa.appendChild(choixIa);
-        var ia = e.assistant;
+        const ia = e.assistant;
         if (ia && ia.fournisseur !== 'claude')
           sa.appendChild(
             el(
@@ -207,20 +214,20 @@
               ia.disponible ? ia.outil + ' ' + ia.version + ' : ' + ia.executable : ia.erreur,
             ),
           );
-        var champsIa = {};
+        const champsIa = {};
         ['codex', 'gemini'].forEach(function (f) {
           if (!r[f]) return;
-          var bloc = el('div', 'reglages-outil');
-          var outil = f === 'codex' ? 'Codex CLI' : 'Gemini CLI';
-          var lm = el('label', 'reglages-champ');
+          const bloc = el('div', 'reglages-outil');
+          const outil = f === 'codex' ? 'Codex CLI' : 'Gemini CLI';
+          const lm = el('label', 'reglages-champ');
           lm.appendChild(el('span', null, T('reglages.modeleOutil')));
-          var modele = el('input', 'champ');
+          const modele = el('input', 'champ');
           modele.type = 'text';
           modele.value = r[f].modele || '';
           lm.appendChild(modele);
-          var lc = el('label', 'reglages-champ');
+          const lc = el('label', 'reglages-champ');
           lc.appendChild(el('span', null, T('reglages.cheminOutil', { outil: outil })));
-          var ch = el('input', 'champ');
+          const ch = el('input', 'champ');
           ch.type = 'text';
           ch.value = r[f].executable || '';
           lc.appendChild(ch);
@@ -240,7 +247,7 @@
         c.appendChild(sa);
 
         // Claude Code
-        var sc = el('section', 'reglages-section');
+        const sc = el('section', 'reglages-section');
         sc.appendChild(el('h3', null, 'Claude Code'));
         sc.appendChild(
           el(
@@ -250,15 +257,15 @@
           ),
         );
         if (e.claude.disponible) sc.appendChild(el('p', 'reglages-chemin', e.claude.executable));
-        var lab = el('label', 'reglages-champ');
+        const lab = el('label', 'reglages-champ');
         lab.appendChild(el('span', null, "Chemin de l'exécutable (laisser vide pour la recherche automatique)"));
-        var chemin = el('input', 'champ');
+        const chemin = el('input', 'champ');
         chemin.type = 'text';
         chemin.value = r.claude.executable || '';
         chemin.placeholder = 'Recherche automatique : PATH, extension VS Code…';
         lab.appendChild(chemin);
         sc.appendChild(lab);
-        var q = e.quota && e.quota.unifiedWindows;
+        const q = e.quota && e.quota.unifiedWindows;
         if (q) {
           sc.appendChild(
             el(
@@ -280,7 +287,7 @@
         c.appendChild(sc);
 
         // Modèles par usage
-        var su = el('section', 'reglages-section');
+        const su = el('section', 'reglages-section');
         su.appendChild(el('h3', null, 'Modèle pour chaque usage'));
         su.appendChild(
           html(
@@ -289,19 +296,19 @@
             "Avec l'abonnement Pro, Sonnet, Opus et Haiku sont inclus ; Fable demande des crédits en plus. Opus donne les meilleures réponses mais consomme le quota plus vite ; l'effort règle le temps de réflexion.",
           ),
         );
-        var grille = el('div', 'reglages-usages');
+        const grille = el('div', 'reglages-usages');
         Object.keys(e.usages).forEach(function (u) {
-          var ligne = el('div', 'reglages-usage');
-          var t = el('div', 'reglages-usage-titre');
+          const ligne = el('div', 'reglages-usage');
+          const t = el('div', 'reglages-usage-titre');
           t.appendChild(el('strong', null, e.usages[u].libelle));
           t.appendChild(el('span', null, e.usages[u].description));
           ligne.appendChild(t);
-          var choix = el('div', 'reglages-usage-choix');
-          var sel = el('select');
+          const choix = el('div', 'reglages-usage-choix');
+          const sel = el('select');
           sel.setAttribute('aria-label', 'Modèle · ' + e.usages[u].libelle);
-          var connu = false;
+          let connu = false;
           e.modeles.forEach(function (m) {
-            var o = el('option', null, m.libelle);
+            const o = el('option', null, m.libelle);
             o.value = m.id;
             if (m.id === r.usages[u].modele) {
               o.selected = true;
@@ -309,10 +316,10 @@
             }
             sel.appendChild(o);
           });
-          var autre = el('option', null, 'Autre…');
+          const autre = el('option', null, 'Autre…');
           autre.value = '__autre';
           sel.appendChild(autre);
-          var libre = el('input', 'champ');
+          const libre = el('input', 'champ');
           libre.type = 'text';
           libre.placeholder = 'claude-sonnet-5…';
           libre.hidden = connu;
@@ -327,10 +334,10 @@
           libre.addEventListener('input', function () {
             r.usages[u].modele = libre.value.trim();
           });
-          var eff = el('select');
+          const eff = el('select');
           eff.setAttribute('aria-label', 'Effort · ' + e.usages[u].libelle);
           e.efforts.forEach(function (x) {
-            var o = el('option', null, x ? 'effort ' + x : 'effort par défaut');
+            const o = el('option', null, x ? 'effort ' + x : 'effort par défaut');
             o.value = x;
             if (x === r.usages[u].effort) o.selected = true;
             eff.appendChild(o);
@@ -338,8 +345,8 @@
           eff.addEventListener('change', function () {
             r.usages[u].effort = eff.value;
           });
-          var res = el('span', 'reglages-test');
-          var tester = O.bouton('Tester', 'petit', function () {
+          const res = el('span', 'reglages-test');
+          const tester = O.bouton('Tester', 'petit', function () {
             tester.disabled = true;
             res.className = 'reglages-test';
             res.textContent = 'Enregistrement et test…';
@@ -372,9 +379,9 @@
         c.appendChild(su);
 
         // Exécution du code
-        var sx = el('section', 'reglages-section');
+        const sx = el('section', 'reglages-section');
         sx.appendChild(el('h3', null, 'Exécution du code'));
-        var ul = el('ul', 'reglages-langages');
+        const ul = el('ul', 'reglages-langages');
         Object.keys(e.executeurs).forEach(function (k) {
           ul.appendChild(
             el(
@@ -436,7 +443,7 @@
      de conversation, bouton de l'atelier) : choisir l'assistant des quiz, ou ouvrir les
      réglages de l'un d'eux. ancre : élément sous lequel le menu s'ouvre. */
 
-  var SECTIONS_IA = { claude: 'claude', codex: 'chatgpt', gemini: 'gemini' };
+  const SECTIONS_IA = { claude: 'claude', codex: 'chatgpt', gemini: 'gemini' };
 
   function configurerIa(f) {
     // Application installée : carte de connexion de l'assistant dans ses paramètres
@@ -447,11 +454,11 @@
     reglages();
   }
 
-  var menuOuvert = null;
+  let menuOuvert = null;
   function menuIa(ancre) {
-    var C = A.connexion;
+    const C = A.connexion;
     if (menuOuvert) {
-      var deja = menuOuvert.ancre === ancre;
+      const deja = menuOuvert.ancre === ancre;
       menuOuvert.fermer();
       if (deja) return;
     }
@@ -459,22 +466,22 @@
       serveur();
       return;
     }
-    var actuel = C.assistant().fournisseur;
-    var m = el('div', 'menu-ia');
+    const actuel = C.assistant().fournisseur;
+    const m = el('div', 'menu-ia');
     m.setAttribute('role', 'menu');
     m.setAttribute('aria-label', T('ia.menu'));
     m.appendChild(el('p', 'menu-ia-titre', T('ia.menu')));
     C.ASSISTANTS.forEach(function (f) {
-      var info = C.infosAssistant(f);
-      var ligne = el('div', 'menu-ia-ligne' + (f === actuel ? ' actuel' : ''));
-      var choix = el('button', 'menu-ia-choix');
+      const info = C.infosAssistant(f);
+      const ligne = el('div', 'menu-ia-ligne' + (f === actuel ? ' actuel' : ''));
+      const choix = el('button', 'menu-ia-choix');
       choix.type = 'button';
       choix.setAttribute('role', 'menuitemradio');
       choix.setAttribute('aria-checked', String(f === actuel));
       choix.title = T('ia.choix', { nom: info.nom });
       choix.innerHTML =
         '<span class="menu-ia-coche" aria-hidden="true">' + (f === actuel ? O.icone('verifier') : '') + '</span>';
-      var textes = el('span', 'menu-ia-textes');
+      const textes = el('span', 'menu-ia-textes');
       textes.appendChild(el('strong', null, info.nom));
       textes.appendChild(el('span', null, T('ia.aide.' + f)));
       choix.appendChild(textes);
@@ -484,7 +491,7 @@
         ancre.classList.add('occupe');
         C.choisirAssistant(f)
           .then(function (e) {
-            var a = e && e.assistant;
+            const a = e && e.assistant;
             if (a && !a.disponible) O.notifier(T('ia.introuvable', { nom: info.nom, outil: info.outil }), 'erreur');
             else O.notifier(T('ia.choisi', { nom: info.nom }));
           })
@@ -495,7 +502,7 @@
             ancre.classList.remove('occupe');
           });
       });
-      var regler = el('button', 'menu-ia-regler');
+      const regler = el('button', 'menu-ia-regler');
       regler.type = 'button';
       regler.setAttribute('role', 'menuitem');
       regler.innerHTML = O.icone('reglages');
@@ -512,23 +519,23 @@
     document.body.appendChild(m);
 
     // Sous l'ancre, aligné sur son bord droit, sans sortir de l'écran
-    var r = ancre.getBoundingClientRect();
-    var largeur = m.offsetWidth,
+    const r = ancre.getBoundingClientRect();
+    const largeur = m.offsetWidth,
       hauteur = m.offsetHeight;
-    var gauche = Math.min(Math.max(8, r.right - largeur), window.innerWidth - largeur - 8);
-    var haut = r.bottom + 6;
+    const gauche = Math.min(Math.max(8, r.right - largeur), window.innerWidth - largeur - 8);
+    let haut = r.bottom + 6;
     if (haut + hauteur > window.innerHeight - 8) haut = Math.max(8, r.top - hauteur - 6);
     m.style.left = gauche + 'px';
     m.style.top = haut + 'px';
     ancre.setAttribute('aria-expanded', 'true');
 
-    var boutons = Array.prototype.slice.call(m.querySelectorAll('button'));
+    const boutons = Array.prototype.slice.call(m.querySelectorAll('button'));
     (m.querySelector('.actuel .menu-ia-choix') || boutons[0]).focus();
     function dehors(e) {
       if (!m.contains(e.target) && !ancre.contains(e.target)) fermer();
     }
     function clavier(e) {
-      var i = boutons.indexOf(document.activeElement);
+      const i = boutons.indexOf(document.activeElement);
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -556,24 +563,24 @@
 
   /* Génération d'un quiz ------------------------------------------------------------------ */
 
-  var CLE_TACHE = 'quiz-generation';
+  const CLE_TACHE = 'quiz-generation';
 
   function generer(o) {
-    var C = A.connexion;
+    const C = A.connexion;
     if (!C.enLigne) {
       serveur();
       return;
     }
-    var d = o.donnees || { questions: [] };
-    var typesQuiz = [];
+    const d = o.donnees || { questions: [] };
+    const typesQuiz = [];
     d.questions.forEach(function (q) {
       if (typesQuiz.indexOf(q.type) < 0) typesQuiz.push(q.type);
     });
-    var c = el('div', 'generation');
+    const c = el('div', 'generation');
 
     function radio(nom, valeur, texte, coche) {
-      var lab = el('label', 'ligne-choix');
-      var i = el('input');
+      const lab = el('label', 'ligne-choix');
+      const i = el('input');
       i.type = 'radio';
       i.name = nom;
       i.value = valeur;
@@ -582,7 +589,7 @@
       lab.appendChild(html('span', null, texte));
       return lab;
     }
-    var fs1 = el('fieldset', 'quiz-reglage');
+    const fs1 = el('fieldset', 'quiz-reglage');
     fs1.appendChild(el('legend', null, T('generer.sujet')));
     fs1.appendChild(radio('gen-sujet', 'meme', T('generer.meme'), true));
     fs1.appendChild(
@@ -592,8 +599,8 @@
         T('generer.erreurs') + (o.derniere ? '' : ' <small>' + T('generer.aucuneTentative') + '</small>'),
       ),
     );
-    var lAutre = radio('gen-sujet', 'autre', T('generer.autre'));
-    var autre = el('input', 'champ');
+    const lAutre = radio('gen-sujet', 'autre', T('generer.autre'));
+    const autre = el('input', 'champ');
     autre.type = 'text';
     autre.placeholder = T('generer.autreExemple');
     lAutre.appendChild(autre);
@@ -603,12 +610,12 @@
     fs1.appendChild(lAutre);
     c.appendChild(fs1);
 
-    var fs2 = el('fieldset', 'quiz-reglage');
+    const fs2 = el('fieldset', 'quiz-reglage');
     fs2.appendChild(el('legend', null, T('accueil.types')));
-    var types = el('div', 'themes');
+    const types = el('div', 'themes');
     Object.keys(A.LIBELLES_TYPES).forEach(function (t) {
-      var lab = el('label', 'theme-puce');
-      var i = el('input');
+      const lab = el('label', 'theme-puce');
+      const i = el('input');
       i.type = 'checkbox';
       i.value = t;
       i.checked = typesQuiz.indexOf(t) >= 0;
@@ -620,25 +627,25 @@
     fs2.appendChild(el('p', 'reglages-note', T('generer.unType')));
     c.appendChild(fs2);
 
-    var fs3 = el('fieldset', 'quiz-reglage');
+    const fs3 = el('fieldset', 'quiz-reglage');
     fs3.appendChild(el('legend', null, T('generer.format')));
-    var ligne = el('div', 'reglages-ligne');
-    var ln = el('label', null, T('generer.nombre'));
-    var nombre = el('input', 'champ nombre');
+    const ligne = el('div', 'reglages-ligne');
+    const ln = el('label', null, T('generer.nombre'));
+    const nombre = el('input', 'champ nombre');
     nombre.type = 'number';
-    nombre.min = 3;
-    nombre.max = 60;
-    nombre.value = d.questions.length || 15;
+    nombre.min = '3';
+    nombre.max = '60';
+    nombre.value = String(d.questions.length || 15);
     ln.appendChild(nombre);
     ligne.appendChild(ln);
-    var ld = el('label', null, T('generer.difficulte'));
-    var diff = el('select');
+    const ld = el('label', null, T('generer.difficulte'));
+    const diff = el('select');
     [
       ['meme', T('generer.comparable')],
       ['plus_facile', T('generer.plusFacile')],
       ['plus_difficile', T('generer.plusDifficile')],
     ].forEach(function (x) {
-      var op = el('option', null, x[1]);
+      const op = el('option', null, x[1]);
       op.value = x[0];
       diff.appendChild(op);
     });
@@ -647,14 +654,14 @@
     fs3.appendChild(ligne);
     c.appendChild(fs3);
 
-    var fs4 = el('fieldset', 'quiz-reglage');
+    const fs4 = el('fieldset', 'quiz-reglage');
     fs4.appendChild(el('legend', null, T('generer.consignes')));
-    var consignes = el('textarea', 'champ zone');
+    const consignes = el('textarea', 'champ zone');
     consignes.placeholder = T('generer.consignesExemple');
     fs4.appendChild(consignes);
     c.appendChild(fs4);
 
-    var u = C.etat.reglages.usages.generation;
+    const u = C.etat.reglages.usages.generation;
     c.appendChild(
       el(
         'p',
@@ -666,7 +673,7 @@
       ),
     );
 
-    var boite = ouvrir({
+    const boite = ouvrir({
       titre: T('generer.titre'),
       contenu: c,
       classe: 'large',
@@ -684,8 +691,8 @@
           classe: 'principal',
           icone: 'generer',
           action: function () {
-            var sujet = c.querySelector('input[name=gen-sujet]:checked').value;
-            var options = {
+            const sujet = c.querySelector('input[name=gen-sujet]:checked').value;
+            const options = {
               sujet: sujet,
               sujetTexte: autre.value.trim(),
               types: Array.prototype.filter
@@ -724,14 +731,14 @@
 
   // Suivi d'une génération : journal, durée, annulation, lien vers le quiz créé
   function suivre(id) {
-    var C = A.connexion;
-    var c = el('div', 'suivi');
-    var etat = el('p', 'suivi-etat', T('suivi.demarrage'));
-    var journal = el('ol', 'suivi-journal');
+    const C = A.connexion;
+    const c = el('div', 'suivi');
+    const etat = el('p', 'suivi-etat', T('suivi.demarrage'));
+    const journal = el('ol', 'suivi-journal');
     c.appendChild(etat);
     c.appendChild(journal);
-    var minuteur = null;
-    var boite = ouvrir({
+    let minuteur = null;
+    const boite = ouvrir({
       titre: T('suivi.titre'),
       contenu: c,
       classe: 'large',
@@ -760,13 +767,13 @@
         .then(function (t) {
           journal.innerHTML = '';
           t.journal.slice(-40).forEach(function (l) {
-            var li = el('li', 'suivi-' + l.type);
+            const li = el('li', 'suivi-' + l.type);
             li.appendChild(el('span', 'suivi-temps', O.chrono(l.t)));
             li.appendChild(el('span', null, l.texte));
             journal.appendChild(li);
           });
           journal.scrollTop = journal.scrollHeight;
-          var ecoule = O.chrono((t.fin || Date.now()) - t.debut);
+          const ecoule = O.chrono((t.fin || Date.now()) - t.debut);
           if (t.etat === 'en_cours') {
             etat.textContent = T('suivi.travaille', { duree: ecoule });
             minuteur = setTimeout(maj, 2000);
@@ -777,7 +784,7 @@
             etat.innerHTML = '';
             etat.className = 'suivi-etat ok';
             etat.appendChild(document.createTextNode(T('suivi.cree', { duree: ecoule })));
-            var a = el('a', null, t.fichier.split('/').pop());
+            const a = el('a', null, t.fichier.split('/').pop());
             a.href = C.urlServeur(t.fichier);
             etat.appendChild(a);
             boite.actions([
@@ -828,7 +835,7 @@
 
   // Au chargement d'une page : une génération lancée précédemment est-elle en cours ?
   function tacheEnCours() {
-    var t = O.lireMemoire(CLE_TACHE);
+    const t = O.lireMemoire(CLE_TACHE);
     if (!t || !A.connexion.enLigne) return Promise.resolve(null);
     return A.connexion.tache(t.id).catch(function () {
       O.supprimerMemoire(CLE_TACHE);

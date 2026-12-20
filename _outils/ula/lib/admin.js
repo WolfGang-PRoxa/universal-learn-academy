@@ -1,3 +1,5 @@
+// Fichier généré depuis admin.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Soumissions reçues, chez l'administrateur du catalogue (son installation, avec le
    jeton d'administration du service de soumission enregistré dans les paramètres).
@@ -24,13 +26,17 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
-const { tr } = require('../../quiz/serveur/lib/langue');
-const { OUTILS } = require('../../quiz/serveur/lib/chemins');
+const childProcess = require('child_process');
+const langue = require('../../quiz/serveur/lib/langue');
+const chemins = require('../../quiz/serveur/lib/chemins');
 const envoi = require('./envoi');
 const proposition = require('./proposition');
 const soumission = require('./soumission');
 const zip = require('./zip');
+
+const { spawnSync } = childProcess;
+const { tr } = langue;
+const { OUTILS } = chemins;
 
 const DOSSIER = 'soumissions-recues';
 const ID = /^[0-9]{8}-[0-9a-f]{8}$/;
@@ -115,7 +121,7 @@ async function telecharger(racine, id, options = {}) {
 /* Liste et détail -------------------------------------------------------------------- */
 
 async function lister(racine, etat, options = {}) {
-  const d = await appel('soumissions' + (etat ? '?etat=' + encodeURIComponent(etat) : ''), options);
+  const d = await appel('soumissions' + (etat ? '?etat=' + encodeURIComponent(String(etat)) : ''), options);
   return (d.soumissions || []).map((s) => Object.assign(s, { local: resumeLocal(racine, s.id) }));
 }
 
@@ -137,7 +143,7 @@ async function detail(racine, id, options = {}) {
 
 /* Analyses --------------------------------------------------------------------------- */
 
-const file = []; // { id, fournisseur, etape }
+const file = [];
 let enMarche = false;
 
 function etatAnalyses() {
@@ -155,7 +161,7 @@ function analyser(racine, ids, fournisseur, options = {}) {
   }
   if (!enMarche) {
     enMarche = true;
-    (async () => {
+    void (async () => {
       while (file.length) {
         const x = file[0];
         try {
@@ -182,7 +188,9 @@ async function verifications(racine, cours, options) {
   const dossiers = ['generated_courses', 'generated_quizzes']
     .map((d) => path.join(cours, d))
     .filter((d) => fs.existsSync(d));
-  const executer = options.executer || require('../../quiz/serveur/lib/executer');
+  const executer =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+    options.executer || require('../../quiz/serveur/lib/executer');
   const python = soumission.pythonDisponible(executer);
   const lancer = async (id, commande, script) => {
     if (!dossiers.length) return resultats.push({ id, etat: 'ok', detail: [] });
@@ -260,7 +268,9 @@ async function analyserUne(racine, x, options = {}) {
   x.etape = 'verification';
   const verifs = await verifications(racine, cours, options);
   x.etape = 'ia';
-  const claude = options.claude || require('../../quiz/serveur/lib/claude');
+  const claude =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- chargé à la demande
+    options.claude || require('../../quiz/serveur/lib/claude');
   let modele = null;
   const r = await claude.lancer({
     usage: 'generation',
@@ -298,7 +308,7 @@ async function analyserUne(racine, x, options = {}) {
     methode: 'POST',
     corps: {
       // Une soumission déjà décidée garde son état : seule l'analyse s'ajoute
-      ...(['recue', 'analyse'].includes(s.etat) ? { etat: 'analyse' } : {}),
+      ...(['recue', 'analyse'].includes(String(s.etat)) ? { etat: 'analyse' } : {}),
       analyse,
       note: tr(`Analyse terminée : ${verdict.recommandation}.`, `Review finished: ${verdict.recommandation}.`),
     },

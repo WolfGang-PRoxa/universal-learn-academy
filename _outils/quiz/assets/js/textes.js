@@ -1,3 +1,5 @@
+// Fichier généré depuis textes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · textes (QuizApp.t, QuizApp.tn, QuizApp.langue)
    Textes de l'interface des pages servies par l'outil de quiz (portail « Mes
@@ -9,6 +11,7 @@
    Mêmes clés et mêmes {variables} dans chaque langue ; `npm run check` (app/)
    le vérifie. Ton impersonnel, jamais de tutoiement.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
@@ -960,11 +963,11 @@
     },
   };
 
-  var LOCALES = { fr: 'fr-FR', en: 'en-GB' };
+  const LOCALES = { fr: 'fr-FR', en: 'en-GB' };
 
   /** Langue de l'interface : celle de l'application (cours.js), sinon le français. */
   function langue() {
-    var l = typeof window.ulaLangueCourante === 'function' ? window.ulaLangueCourante() : 'fr';
+    const l = typeof window.ulaLangueCourante === 'function' ? window.ulaLangueCourante() : 'fr';
     return A.TEXTES[l] ? l : 'fr';
   }
 
@@ -972,18 +975,18 @@
      « Gemini ») et {outil} (« Claude Code », « Codex CLI », « Gemini CLI ») sont remplis
      d'office dans tous les textes. Sans serveur : Claude. */
   function variablesIa() {
-    var a = A.connexion && A.connexion.assistant ? A.connexion.assistant() : null;
+    const a = A.connexion && A.connexion.assistant ? A.connexion.assistant() : null;
     return a ? { ia: a.nom, outil: a.outil } : { ia: 'Claude', outil: 'Claude Code' };
   }
 
   /** Texte de la clé, variables {nom} remplacées. */
   function t(cle, vars) {
-    var d = A.TEXTES[langue()];
-    var texte = d[cle] !== undefined ? d[cle] : A.TEXTES.fr[cle];
+    const d = A.TEXTES[langue()];
+    let texte = d[cle] !== undefined ? d[cle] : A.TEXTES.fr[cle];
     if (texte === undefined) texte = cle;
     if (texte.indexOf('{') < 0) return texte;
-    var v = variablesIa();
-    for (var k in vars || {}) v[k] = vars[k];
+    const v = variablesIa();
+    for (const k in vars || {}) v[k] = vars[k];
     return texte.replace(/\{(\w+)\}/g, function (m, k) {
       return v[k] === undefined || v[k] === null ? m : String(v[k]);
     });
@@ -991,9 +994,9 @@
 
   /** Singulier (« .un ») ou pluriel (« .plusieurs ») selon n ; 0 est singulier en français. */
   function tn(cle, n, vars) {
-    var un = n === 1 || (n === 0 && langue() === 'fr');
-    var v = { n: n };
-    for (var k in vars || {}) v[k] = vars[k];
+    const un = n === 1 || (n === 0 && langue() === 'fr');
+    const v = { n: n };
+    for (const k in vars || {}) v[k] = vars[k];
     return t(cle + (un ? '.un' : '.plusieurs'), v);
   }
 

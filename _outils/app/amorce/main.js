@@ -1,3 +1,5 @@
+// Fichier généré depuis main.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Amorce de l'application de développement « ULA (dev) » : seul code embarqué
    dans l'exécutable. Elle retrouve le dossier du dépôt ula (noté par installer.js dans racine.json,
@@ -6,9 +8,11 @@
    réinstaller. Au démarrage de Windows, Google Drive peut ne pas avoir encore
    monté son lecteur : elle patiente, puis propose de réessayer. */
 
-const { app, dialog } = require('electron');
+const electron = require('electron');
 const fs = require('fs');
 const path = require('path');
+
+const { app, dialog } = electron;
 
 const NAME = 'ULA (dev)';
 const RACINE_JSON = path.join(path.dirname(process.execPath), 'racine.json');
@@ -42,6 +46,8 @@ function importLegacyWindowState() {
 async function demarrer() {
   for (let i = 0; i < ESSAIS; i++) {
     const f = programme();
+    // Chemin connu à l'exécution seulement : le require de Node
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     if (f) return require(f);
     await new Promise((r) => setTimeout(r, PAUSE));
   }
@@ -61,5 +67,5 @@ async function demarrer() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   importLegacyWindowState();
-  app.whenReady().then(demarrer);
+  void app.whenReady().then(demarrer);
 }

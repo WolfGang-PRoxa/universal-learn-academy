@@ -1,3 +1,5 @@
+// Fichier généré depuis moteur.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · moteur (QuizApp.Quiz)
    --------------------------------------------------------------------------
@@ -13,16 +15,17 @@
      temps (ms), conversations {cle: {session, messages}}, debut, fin,
      evaluation { texte, modele, date, session }.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     T = A.t;
-  var SECONDES_PAR_QUESTION = 45;
+  const SECONDES_PAR_QUESTION = 45;
 
   function Quiz(racine, donnees) {
-    var self = this;
+    const self = this;
     this.racine = racine;
     this.d = donnees;
     A.donnees = donnees;
@@ -64,9 +67,9 @@
 
   // Titre, matière et niveau, lus dans l'en-tête et le fil d'Ariane de la page
   function lireMeta() {
-    var h1 = document.querySelector('.entete h1');
-    var fil = Array.prototype.slice.call(document.querySelectorAll('.fil > *:not(.pastille)'));
-    var badge = document.querySelector('.entete .badge.matiere');
+    const h1 = document.querySelector('.entete h1');
+    const fil = Array.prototype.slice.call(document.querySelectorAll('.fil > *:not(.pastille)'));
+    const badge = document.querySelector('.entete .badge.matiere');
     return {
       titre: h1 ? h1.textContent.trim() : document.title,
       niveau: fil[0] ? fil[0].textContent.trim() : '',
@@ -74,20 +77,20 @@
     };
   }
 
-  var P = Quiz.prototype;
+  const P = Quiz.prototype;
 
   /* Questions et session -------------------------------------------------------- */
 
   P.themes = function () {
-    var t = {};
+    const t = {};
     this.d.questions.forEach(function (q) {
-      var n = q.theme || 'Général';
+      const n = q.theme || 'Général';
       t[n] = (t[n] || 0) + 1;
     });
     return t;
   };
   P.typesPresents = function () {
-    var t = {};
+    const t = {};
     this.d.questions.forEach(function (q) {
       t[q.type] = (t[q.type] || 0) + 1;
     });
@@ -124,7 +127,7 @@
 
   // Questions de la session, dans l'ordre (celles retirées du quiz depuis sont ignorées)
   P.questions = function () {
-    var self = this;
+    const self = this;
     return this.session.ordre
       .map(function (id) {
         return self.parId[id];
@@ -133,21 +136,21 @@
   };
 
   P.repondue = function (id) {
-    var v = this.session.reponses[id];
+    const v = this.session.reponses[id];
     return v !== undefined && v !== null && v !== '';
   };
 
   // Temps passé sur la question affichée, ajouté à la session
   P.accumuler = function () {
     if (!this.session || this.chronoDebut == null || this.ecran !== 'question') return;
-    var id = this.session.ordre[this.session.index];
-    var maintenant = Date.now();
+    const id = this.session.ordre[this.session.index];
+    const maintenant = Date.now();
     this.session.temps[id] = (this.session.temps[id] || 0) + (maintenant - this.chronoDebut);
     this.chronoDebut = maintenant;
   };
   P.dureeTotale = function () {
-    var t = this.session.temps,
-      s = 0;
+    const t = this.session.temps;
+    let s = 0;
     Object.keys(t).forEach(function (k) {
       s += t[k];
     });
@@ -155,7 +158,7 @@
   };
 
   P.conversation = function (cle) {
-    var c = this.session.conversations;
+    const c = this.session.conversations;
     if (!c[cle]) c[cle] = { session: null, messages: [] };
     return c[cle];
   };
@@ -164,10 +167,10 @@
 
   // Score d'une réponse, pénalité d'indices comprise ; renvoie une promesse { score, rapport }
   P.noter = function (q, v) {
-    var type = A.types[q.type],
+    const type = A.types[q.type],
       S = this.session,
       pen = Number(this.d.penalite_indice) || 0;
-    var n = S.indices[q.id] || 0;
+    const n = S.indices[q.id] || 0;
     function appliquer(r) {
       if (r.score != null && pen && n) r.score = Math.max(0, r.score * (1 - pen * n));
       return r;
@@ -177,12 +180,20 @@
   };
 
   P.score = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       qs = this.questions();
-    var r = { nb: qs.length, justes: 0, partielles: 0, fausses: 0, sans_reponse: 0, a_evaluer: 0, somme: 0 };
+    const r = {
+      nb: qs.length,
+      justes: 0,
+      partielles: 0,
+      fausses: 0,
+      sans_reponse: 0,
+      a_evaluer: 0,
+      somme: 0,
+    };
     qs.forEach(function (q) {
-      var s = S.scores[q.id];
+      const s = S.scores[q.id];
       if (s === null) {
         r.a_evaluer++;
         return;
@@ -207,7 +218,7 @@
   /* Archive ------------------------------------------------------------------------ */
 
   function texteTrous(q) {
-    var t = q.texte.replace(/\{\{(\d+)\}\}/g, function (_, k) {
+    const t = q.texte.replace(/\{\{(\d+)\}\}/g, function (_, k) {
       return '[' + (Number(k) + 1) + ']';
     });
     return q.code ? "<pre><code class='language-plaintext'>" + t + '</code></pre>' : '<p>' + t + '</p>';
@@ -217,12 +228,12 @@
   };
 
   P.detailQuestion = function (q) {
-    var S = this.session,
+    const S = this.session,
       id = q.id,
       type = A.types[q.type];
-    var v = S.reponses[id] === undefined ? null : S.reponses[id];
-    var conv = S.conversations[id];
-    var rap = S.rapports[id];
+    const v = S.reponses[id] === undefined ? null : S.reponses[id];
+    const conv = S.conversations[id];
+    const rap = S.rapports[id];
     return {
       id: id,
       type: q.type,
@@ -256,7 +267,7 @@
   };
 
   P.tentative = function () {
-    var self = this,
+    const self = this,
       S = this.session;
     this.accumuler();
     return {
@@ -286,7 +297,7 @@
 
   P.sauver = function (immediat) {
     if (!this.session) return Promise.resolve(null);
-    var self = this;
+    const self = this;
     return A.archives.sauver(
       function () {
         return self.tentative();
@@ -297,7 +308,7 @@
 
   // Témoin d'enregistrement (en-tête de question, résultats)
   P.etatSauvegarde = function (etat, detail) {
-    var t = document.querySelector('.quiz-sauvegarde');
+    const t = document.querySelector('.quiz-sauvegarde');
     if (!t) return;
     t.className = 'quiz-sauvegarde ' + etat;
     t.textContent =
@@ -321,17 +332,17 @@
   /* Contexte envoyé à Claude --------------------------------------------------------- */
 
   P.contexteQuestion = function (id) {
-    var S = this.session,
+    const S = this.session,
       q = this.parId[id],
       type = A.types[q.type];
-    var i = S.ordre.indexOf(id);
-    var v = S.reponses[id];
+    const i = S.ordre.indexOf(id);
+    let v = S.reponses[id];
     if (this.widget && S.ordre[S.index] === id && !S.valide[id]) {
-      var courante = this.widget.lire();
+      const courante = this.widget.lire();
       if (courante != null && courante !== '') v = courante;
     }
-    var vus = (q.indices || []).slice(0, S.indices[id] || 0).map(O.texteDe);
-    var corrigee = Boolean(S.valide[id]) || S.statut !== 'en_cours';
+    const vus = (q.indices || []).slice(0, S.indices[id] || 0).map(O.texteDe);
+    const corrigee = Boolean(S.valide[id]) || S.statut !== 'en_cours';
     return {
       numero: i + 1,
       total: S.ordre.length,
@@ -359,10 +370,10 @@
 
   // Résumé textuel de la tentative (question libre depuis les résultats)
   P.resumeTentative = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       sc = this.score();
-    var t =
+    let t =
       T('moteur.score', {
         pourcent: sc.pourcent,
         justes: sc.justes,
@@ -371,7 +382,7 @@
         vides: sc.sans_reponse,
       }) + '\n';
     this.questions().forEach(function (q, i) {
-      var s = S.scores[q.id];
+      const s = S.scores[q.id];
       t +=
         'Q' +
         (i + 1) +
@@ -388,13 +399,14 @@
   };
 
   P.ouvrirClaudeGeneral = function (options) {
-    var self = this;
+    const self = this;
     options = options || {};
-    var cle = options.cle || 'general';
+    const cle = options.cle || 'general';
     if (!this.session) this.sessionLibre = this.sessionLibre || { conversations: {} };
-    var conv = this.session
+    const libre = this.sessionLibre;
+    const conv = this.session
       ? this.conversation(cle)
-      : (this.sessionLibre.conversations[cle] = this.sessionLibre.conversations[cle] || {
+      : (libre.conversations[cle] = libre.conversations[cle] || {
           session: null,
           messages: [],
         });
@@ -403,7 +415,7 @@
       sousTitre: this.meta.titre,
       conversation: conv,
       contexte: function () {
-        var c = self.contexteGeneral();
+        const c = self.contexteGeneral();
         if (self.session && self.ecran === 'resultats') c.tentative = self.resumeTentative();
         return c;
       },
@@ -429,12 +441,12 @@
 
   // Ramène le haut de la zone du quiz à l'écran s'il en est sorti
   P.remonter = function () {
-    var haut = this.zone.getBoundingClientRect().top;
+    const haut = this.zone.getBoundingClientRect().top;
     if (haut < 0) window.scrollTo({ top: window.scrollY + haut - 72, behavior: 'smooth' });
   };
 
   P.erreur = function (message) {
-    var d = el('div', 'quiz-erreur');
+    const d = el('div', 'quiz-erreur');
     d.appendChild(el('strong', null, T('moteur.erreur')));
     d.appendChild(el('pre', null, message));
     this.racine.appendChild(d);

@@ -1,21 +1,24 @@
+// Fichier généré depuis ecran-question.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Quiz · écran d'une question (prototype de QuizApp.Quiz)
    Énoncé, réponse, indices, aide de Claude, validation et correction ;
    navigation libre entre les questions, dans les deux modes ; enregistrement
    à chaque changement.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var O = A.outils,
+  const O = A.outils,
     el = O.el,
     html = O.html,
     T = A.t,
     Tn = A.tn;
-  var P = A.Quiz.prototype;
+  const P = A.Quiz.prototype;
 
   P.afficherQuestion = function (i) {
-    var self = this,
+    const self = this,
       S = this.session,
       qs = this.questions(),
       q = qs[i],
@@ -26,17 +29,17 @@
     this.chronoDebut = Date.now();
     if (!S.etats[q.id]) S.etats[q.id] = {};
 
-    var carte = el('section', 'quiz-carte');
+    const carte = el('section', 'quiz-carte');
     carte.setAttribute('aria-labelledby', 'quiz-enonce');
 
     // En-tête : numéro, thème, difficulté, chronomètre, enregistrement
-    var tete = el('div', 'quiz-tete');
-    var cpt = el('span', 'quiz-compteur', T('question.numero', { n: i + 1 }) + ' ');
+    const tete = el('div', 'quiz-tete');
+    const cpt = el('span', 'quiz-compteur', T('question.numero', { n: i + 1 }) + ' ');
     cpt.appendChild(el('span', null, '/ ' + qs.length));
     tete.appendChild(cpt);
     if (q.theme) tete.appendChild(el('span', 'badge matiere', q.theme));
     if (q.difficulte) {
-      var d = el('span', 'quiz-difficulte', '●●●'.slice(0, q.difficulte) + '○○○'.slice(0, 3 - q.difficulte));
+      const d = el('span', 'quiz-difficulte', '●●●'.slice(0, q.difficulte) + '○○○'.slice(0, 3 - q.difficulte));
       d.title = T('question.difficulte', {
         niveau: T(['question.facile', 'question.moyenne', 'question.difficile'][q.difficulte - 1]),
       });
@@ -44,8 +47,8 @@
     }
     tete.appendChild(el('span', 'espace'));
     if (S.mode === 'examen') {
-      var chrono = el('span', 'quiz-chrono');
-      var maj = function () {
+      const chrono = el('span', 'quiz-chrono');
+      const maj = function () {
         chrono.textContent = O.chrono(self.dureeTotale() + (Date.now() - self.chronoDebut));
       };
       maj();
@@ -55,25 +58,25 @@
     tete.appendChild(el('span', 'quiz-sauvegarde'));
     carte.appendChild(tete);
 
-    var barre = el('div', 'quiz-barre');
-    var rempli = el('span');
+    const barre = el('div', 'quiz-barre');
+    const rempli = el('span');
     rempli.style.setProperty('--p', String(i / qs.length));
     barre.appendChild(rempli);
     carte.appendChild(barre);
 
     carte.appendChild(this.navigateur(qs, i));
 
-    var enonce = html(
+    const enonce = html(
       'div',
       'quiz-enonce',
       q.type === 'trous' ? q.enonce || '<p>' + T('question.completer') + '</p>' : q.enonce,
     );
     enonce.id = 'quiz-enonce';
     carte.appendChild(enonce);
-    var consigne = q.consigne || (typeof type.consigne === 'function' ? type.consigne(q) : type.consigne);
+    const consigne = q.consigne || (typeof type.consigne === 'function' ? type.consigne(q) : type.consigne);
     if (consigne) carte.appendChild(el('p', 'quiz-consigne', consigne));
 
-    var zoneRep = el('div', 'quiz-reponse');
+    const zoneRep = el('div', 'quiz-reponse');
     carte.appendChild(zoneRep);
     this.zoneRep = zoneRep;
     this.widget = type.rendre(q, zoneRep, S.etats[q.id], S.reponses[q.id] === undefined ? null : S.reponses[q.id]);
@@ -114,7 +117,7 @@
 
   // Réponse modifiée : gardée dans la session (brouillon ou réponse d'examen), puis enregistrée
   P.surChangement = function () {
-    var S = this.session,
+    const S = this.session,
       q = this.questionCourante();
     if (!q || S.valide[q.id] || !this.widget) return;
     S.reponses[q.id] = this.widget.lire();
@@ -135,12 +138,12 @@
   };
 
   P.navigateur = function (qs, i) {
-    var self = this;
-    var nav = el('nav', 'quiz-navigateur');
+    const self = this;
+    const nav = el('nav', 'quiz-navigateur');
     nav.setAttribute('aria-label', T('accueil.questions'));
     this.navigation = nav;
-    var fleche = function (texte, libelle, k) {
-      var f = el('button', 'quiz-fleche', texte);
+    const fleche = function (texte, libelle, k) {
+      const f = el('button', 'quiz-fleche', texte);
       f.type = 'button';
       f.setAttribute('aria-label', libelle);
       f.title = libelle;
@@ -151,8 +154,8 @@
       return f;
     };
     nav.appendChild(fleche('‹', T('navigation.precedente'), i - 1));
-    qs.forEach(function (q, k) {
-      var b = el('button', 'quiz-pastille', String(k + 1));
+    qs.forEach(function (_q, k) {
+      const b = el('button', 'quiz-pastille', String(k + 1));
       b.type = 'button';
       if (k === i) b.setAttribute('aria-current', 'step');
       b.addEventListener('click', function () {
@@ -167,9 +170,9 @@
 
   // État d'une question pour sa pastille : a-faire, repondue, juste, partielle, fausse, a-evaluer
   P.etatQuestion = function (id) {
-    var S = this.session;
+    const S = this.session;
     if (S.mode !== 'examen' && S.valide[id]) {
-      var s = S.scores[id];
+      const s = S.scores[id];
       if (s === null || s === undefined) return 'a-evaluer';
       return s === 1 ? 'juste' : s > 0 ? 'partielle' : 'fausse';
     }
@@ -177,16 +180,16 @@
   };
 
   P.majNavigateur = function () {
-    var self = this,
+    const self = this,
       qs = this.questions();
     if (!this.navigation) return;
-    var etats = ['a-faire', 'repondue', 'juste', 'partielle', 'fausse', 'a-evaluer'];
+    const etats = ['a-faire', 'repondue', 'juste', 'partielle', 'fausse', 'a-evaluer'];
     Array.prototype.forEach.call(this.navigation.querySelectorAll('.quiz-pastille'), function (b, k) {
-      var etat = self.etatQuestion(qs[k].id);
+      const etat = self.etatQuestion(qs[k].id);
       etats.forEach(function (e) {
         b.classList.toggle(e, e === etat);
       });
-      var libelle = T('question.numero', { n: k + 1 }) + ' · ' + T('navigation.' + etat);
+      const libelle = T('question.numero', { n: k + 1 }) + ' · ' + T('navigation.' + etat);
       b.setAttribute('aria-label', libelle);
       b.title = libelle;
     });
@@ -195,14 +198,14 @@
   /* Indices et aide de Claude ----------------------------------------------------------- */
 
   P.majOutils = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       q = this.questionCourante();
-    var indices = q.indices || [],
+    const indices = q.indices || [],
       vus = Math.min(S.indices[q.id] || 0, indices.length);
     this.zoneIndices.innerHTML = '';
     indices.slice(0, vus).forEach(function (t, k) {
-      var b = el('div', 'quiz-indice');
+      const b = el('div', 'quiz-indice');
       b.appendChild(
         el(
           'p',
@@ -218,13 +221,13 @@
     if (vus) O.enrichir(this.zoneIndices);
     this.outils.innerHTML = '';
     if (indices.length && vus < indices.length && !S.valide[q.id]) {
-      var libelle = vus
+      const libelle = vus
         ? Tn('question.indiceSuivant', indices.length - vus)
         : indices.length > 1
           ? T('question.indices', { n: indices.length })
           : T('question.indice');
-      var pen = Number(this.d.penalite_indice) || 0;
-      var b = O.bouton(
+      const pen = Number(this.d.penalite_indice) || 0;
+      const b = O.bouton(
         libelle,
         'petit',
         function () {
@@ -237,13 +240,13 @@
       if (pen) b.title = T('question.penalite', { pourcent: Math.round(pen * 100) });
       this.outils.appendChild(b);
     }
-    var conv = S.conversations[q.id];
-    var nb = conv
+    const conv = S.conversations[q.id];
+    const nb = conv
       ? conv.messages.filter(function (m) {
           return m.role === 'claude';
         }).length
       : 0;
-    var c = O.bouton(
+    const c = O.bouton(
       T('question.demanderClaude') + (nb ? ' (' + nb + ')' : ''),
       'petit bouton-claude',
       function () {
@@ -256,12 +259,12 @@
   };
 
   P.suggestionsQuestion = function (id) {
-    var S = this.session,
+    const S = this.session,
       q = this.parId[id];
-    var corrigee = Boolean(S.valide[id]);
-    var code = q.type === 'code';
+    const corrigee = Boolean(S.valide[id]);
+    const code = q.type === 'code';
     if (!corrigee) {
-      var l = [
+      const l = [
         { libelle: T('suggestion.aide'), message: T('suggestion.aideMessage') },
         { libelle: T('suggestion.notion'), message: T('suggestion.notionMessage') },
         { libelle: T('suggestion.enonce'), message: T('suggestion.enonceMessage') },
@@ -271,8 +274,8 @@
       if (code) l.splice(1, 0, { libelle: T('suggestion.code'), message: T('suggestion.codeMessage') });
       return l;
     }
-    var s = S.scores[id];
-    var liste = [];
+    const s = S.scores[id];
+    const liste = [];
     if (s !== 1) liste.push({ libelle: T('suggestion.fausse'), message: T('suggestion.fausseMessage') });
     liste.push(
       { libelle: T('suggestion.correction'), message: T('suggestion.correctionMessage') },
@@ -284,16 +287,16 @@
   };
 
   P.ouvrirClaude = function (id, silencieux) {
-    var self = this,
+    const self = this,
       S = this.session,
       q = this.parId[id];
-    var n = S.ordre.indexOf(id) + 1;
+    const n = S.ordre.indexOf(id) + 1;
     A.claude.ouvrir({
       titre: T('question.aideTitre', { n: n }),
       sousTitre: [q.theme, this.meta.titre].filter(Boolean).join(' · '),
       conversation: this.conversation(id),
       contexte: function () {
-        var c = self.contexteGeneral();
+        const c = self.contexteGeneral();
         c.question = self.contexteQuestion(id);
         return c;
       },
@@ -311,12 +314,12 @@
   /* Boutons ---------------------------------------------------------------------------- */
 
   P.boutonsQuestion = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       i = S.index,
       dernier = i === S.ordre.length - 1;
     this.actions.innerHTML = '';
-    var quitter = O.bouton(
+    const quitter = O.bouton(
       T('question.quitter'),
       'discret',
       function () {
@@ -326,7 +329,7 @@
     );
     quitter.title = T('question.quitterTitre');
     if (S.mode === 'examen') {
-      var prec = O.bouton(T('question.precedente'), null, function () {
+      const prec = O.bouton(T('question.precedente'), null, function () {
         self.enregistrer();
         self.afficherQuestion(i - 1);
         self.sauver();
@@ -357,7 +360,7 @@
       this.actions.appendChild(quitter);
       this.actions.appendChild(el('span', 'espace'));
       if (!dernier) {
-        var passer = O.bouton(T('question.passer'), 'discret', function () {
+        const passer = O.bouton(T('question.passer'), 'discret', function () {
           self.allerA(i + 1);
         });
         passer.title = T('question.suivanteSansValider');
@@ -380,20 +383,20 @@
         ),
       );
     }
-    var aide = el('p', 'quiz-aide', '');
+    const aide = el('p', 'quiz-aide', '');
     aide.hidden = true;
     this.aide = aide;
     this.actions.appendChild(aide);
   };
 
   P.enregistrer = function () {
-    var S = this.session,
+    const S = this.session,
       q = this.questionCourante();
     if (this.widget && q && !S.valide[q.id]) S.reponses[q.id] = this.widget.lire();
   };
 
   P.quitter = function () {
-    var self = this;
+    const self = this;
     this.enregistrer();
     this.accumuler();
     A.claude.fermer();
@@ -405,9 +408,9 @@
 
   // Fin du quiz : prévenir s'il reste des questions sans réponse (ni réponse ni « Je ne sais pas »)
   P.confirmerFin = function () {
-    var self = this,
+    const self = this,
       S = this.session;
-    var vides = this.questions().filter(function (q) {
+    const vides = this.questions().filter(function (q) {
       return !self.repondue(q.id) && !S.valide[q.id];
     });
     if (!vides.length) return this.terminer();
@@ -426,10 +429,10 @@
   /* Validation et correction (mode entraînement) ------------------------------------------- */
 
   P.valider = function (passer) {
-    var self = this,
+    const self = this,
       S = this.session,
       q = this.questionCourante();
-    var v = passer ? null : this.widget.lire();
+    const v = passer ? null : this.widget.lire();
     if (!passer && (v == null || v === '') && q.type !== 'ouverte') {
       this.aide.hidden = false;
       this.aide.textContent = T('question.choisir');
@@ -464,7 +467,7 @@
   };
 
   P.montrerCorrection = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       q = this.questionCourante(),
       v = S.reponses[q.id];
@@ -474,7 +477,7 @@
     this.majNavigateur();
     if (S.scores[q.id] === null) {
       // Auto-évaluation (question ouverte, ou code non exécutable) : le retour attend la note
-      var modele = this.blocModele(q, function (note) {
+      const modele = this.blocModele(q, function (note) {
         S.scores[q.id] = note;
         self.remplirRetour();
         self.boutonsSuite();
@@ -488,7 +491,7 @@
       return;
     }
     if (q.type === 'ouverte' || (q.type === 'code' && (S.rapports[q.id] || {}).type === 'indisponible')) {
-      var m = this.blocModele(q, function (note) {
+      const m = this.blocModele(q, function (note) {
         S.scores[q.id] = note;
         self.remplirRetour();
         self.sauver(true);
@@ -502,17 +505,17 @@
 
   // Réponse modèle, points attendus, auto-évaluation et correction par Claude
   P.blocModele = function (q, surNote) {
-    var self = this,
+    const self = this,
       S = this.session;
-    var bloc = el('div', 'quiz-modele');
+    const bloc = el('div', 'quiz-modele');
     if (q.type === 'code') {
-      var r = S.rapports[q.id];
+      const r = S.rapports[q.id];
       if (r && r.message) bloc.appendChild(el('p', 'quiz-alerte', r.message));
       bloc.appendChild(el('p', 'quiz-modele-titre', T('question.solutionReference')));
       bloc.appendChild(html('div', null, A.types.code.solution(q)));
     } else if (A.types[q.type].blocModele) {
       // Type qui fournit lui-même sa réponse modèle (l'atelier)
-      var rap = S.rapports[q.id];
+      const rap = S.rapports[q.id];
       if (rap && rap.message) bloc.appendChild(el('p', 'quiz-alerte', rap.message));
       bloc.appendChild(el('p', 'quiz-modele-titre', T('question.solutionProposee')));
       bloc.appendChild(A.types[q.type].blocModele(q));
@@ -521,25 +524,25 @@
       bloc.appendChild(html('div', null, q.reponse_modele));
       if (q.criteres && q.criteres.length) {
         bloc.appendChild(el('p', 'quiz-criteres-titre', T('question.pointsAttendus')));
-        var ul = el('ul');
+        const ul = el('ul');
         q.criteres.forEach(function (c) {
           ul.appendChild(html('li', null, c));
         });
         bloc.appendChild(ul);
       }
     }
-    var zoneClaude = el('div', 'quiz-correction-claude');
+    const zoneClaude = el('div', 'quiz-correction-claude');
     bloc.appendChild(zoneClaude);
     if (S.corrections[q.id]) zoneClaude.appendChild(this.blocCorrection(S.corrections[q.id]));
 
-    var ev = el('div', 'auto-eval');
+    const ev = el('div', 'auto-eval');
     ev.appendChild(el('span', null, T('question.maReponse')));
     [
       [T('question.juste'), 1],
       [T('question.enPartie'), 0.5],
       [T('question.fausse'), 0],
     ].forEach(function (x) {
-      var b = O.bouton(x[0], null, function () {
+      const b = O.bouton(x[0], null, function () {
         ev.querySelectorAll('.bouton').forEach(function (y) {
           y.classList.remove('choisi');
         });
@@ -551,7 +554,7 @@
       ev.appendChild(b);
     });
     if (q.type === 'ouverte' && A.connexion.claudeDisponible() && S.reponses[q.id]) {
-      var bc = O.bouton(
+      const bc = O.bouton(
         T('question.faireCorriger'),
         'bouton-claude',
         function () {
@@ -597,7 +600,7 @@
   };
 
   P.blocCorrection = function (c) {
-    var b = el('div', 'correction-claude');
+    const b = el('div', 'correction-claude');
     b.appendChild(
       el(
         'p',
@@ -609,7 +612,7 @@
     );
     b.appendChild(el('p', null, c.commentaire));
     if (c.points_manquants && c.points_manquants.length) {
-      var ul = el('ul');
+      const ul = el('ul');
       c.points_manquants.forEach(function (p) {
         ul.appendChild(el('li', null, p));
       });
@@ -620,12 +623,12 @@
   };
 
   P.remplirRetour = function () {
-    var S = this.session,
+    const S = this.session,
       q = this.questionCourante(),
       type = A.types[q.type],
       s = S.scores[q.id];
     this.retour.innerHTML = '';
-    var classe, texte;
+    let classe, texte;
     if (s === 1) {
       classe = 'juste';
       texte = T('question.bonne');
@@ -645,22 +648,22 @@
       this.retour.appendChild(A.code.rapport(S.rapports[q.id]));
     if (type.attendu && s < 1) {
       this.retour.appendChild(html('p', 'quiz-attendu', '<b>' + T('question.attendue') + '</b> ' + type.solution(q)));
-      var acc = type.acceptees ? type.acceptees(q) : [];
+      const acc = type.acceptees ? type.acceptees(q) : [];
       if (acc.length > 1)
         this.retour.appendChild(
           html('p', 'quiz-acceptees', '<b>' + T('question.acceptees') + '</b> ' + acc.map(O.echapper).join(' · ')),
         );
     }
     if (q.type === 'code' && s < 1 && q.solution && (S.rapports[q.id] || {}).type !== 'indisponible') {
-      var sol = el('details', 'quiz-solution-code');
+      const sol = el('details', 'quiz-solution-code');
       sol.appendChild(el('summary', null, T('question.voirSolution')));
       sol.appendChild(html('div', null, A.types.code.solution(q)));
       this.retour.appendChild(sol);
     }
     if (q.explication) this.retour.appendChild(html('div', 'quiz-explication', q.explication));
     if (q.revoir) {
-      var p = el('p', 'quiz-revoir');
-      var a = el('a', null, T('question.revoirLien', { texte: q.revoir.texte }));
+      const p = el('p', 'quiz-revoir');
+      const a = el('a', null, T('question.revoirLien', { texte: q.revoir.texte }));
       a.href = q.revoir.lien;
       p.appendChild(a);
       this.retour.appendChild(p);
@@ -669,7 +672,7 @@
   };
 
   P.boutonsSuite = function () {
-    var self = this,
+    const self = this,
       S = this.session,
       i = S.index,
       dernier = i === S.ordre.length - 1;
@@ -691,7 +694,7 @@
           self.confirmerFin();
         }),
       );
-    var b = O.bouton(dernier ? T('question.resultats') : T('question.suivante'), 'principal', function () {
+    const b = O.bouton(dernier ? T('question.resultats') : T('question.suivante'), 'principal', function () {
       if (dernier) self.confirmerFin();
       else self.allerA(i + 1);
     });
@@ -703,14 +706,14 @@
 
   P.clavier = function (e) {
     if (this.ecran !== 'question' || e.altKey || e.metaKey) return;
-    var cible = e.target;
+    const cible = e.target;
     if (cible.closest && cible.closest('.claude-panneau, dialog, .editeur, .atelier-code')) return;
-    var saisie =
+    const saisie =
       /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) && !(cible.type === 'radio' || cible.type === 'checkbox');
     if (e.key === 'Enter') {
       if (cible.tagName === 'TEXTAREA' && !e.ctrlKey) return;
       if (cible.tagName === 'BUTTON' || cible.tagName === 'A' || cible.tagName === 'SUMMARY') return;
-      var principal = this.actions && this.actions.querySelector('.bouton.principal:not(:disabled)');
+      const principal = this.actions && this.actions.querySelector('.bouton.principal:not(:disabled)');
       if (principal) {
         e.preventDefault();
         principal.click();
@@ -718,7 +721,7 @@
       return;
     }
     if (saisie || e.ctrlKey || !this.widget || !this.widget.choisir) return;
-    var pos = -1;
+    let pos = -1;
     if (/^[1-9]$/.test(e.key)) pos = Number(e.key) - 1;
     else if (/^[a-z]$/i.test(e.key)) pos = e.key.toUpperCase().charCodeAt(0) - 65;
     if (pos >= 0) {

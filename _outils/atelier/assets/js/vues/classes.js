@@ -1,3 +1,5 @@
+// Fichier généré depuis classes.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « classes » : diagramme de classes UML (interface)
    --------------------------------------------------------------------------
@@ -8,16 +10,17 @@
    un élément (formulaire), mode « Relier » (glisser d'une classe à une
    autre), Suppr. Les membres d'une classe s'éditent dans la syntaxe texte.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     G = A.geometrie,
     tr = A.tr,
     E = function () {
       return A.editeurs.classes;
     };
-  var H_LIGNE = 18,
+  const H_LIGNE = 18,
     H_ENTETE = 28,
     MARGE = 8,
     L_MIN = 120;
@@ -34,11 +37,11 @@
   }
 
   function tailleClasse(c) {
-    var pNom = N.police('--police-texte', 14, 650),
+    const pNom = N.police('--police-texte', 14, 650),
       pMembre = N.police('--police-code', 12.5, 400),
       pSt = N.police('--police-texte', 11.5, 400);
-    var st = etiquetteStereo(c);
-    var larg = N.largeurTexte(titreClasse(c), pNom);
+    const st = etiquetteStereo(c);
+    let larg = N.largeurTexte(titreClasse(c), pNom);
     if (st) larg = Math.max(larg, N.largeurTexte(st, pSt));
     c.attributs.forEach(function (a) {
       larg = Math.max(larg, N.largeurTexte(libelleMembre(a), pMembre) + (E().estCle(a) ? 0 : 0));
@@ -46,8 +49,8 @@
     (c.methodes || []).forEach(function (m) {
       larg = Math.max(larg, N.largeurTexte(E().ecrireMethode(m), pMembre));
     });
-    var hEntete = H_ENTETE + (st ? 14 : 0);
-    var nA = Math.max(1, c.attributs.length),
+    const hEntete = H_ENTETE + (st ? 14 : 0);
+    const nA = Math.max(1, c.attributs.length),
       nM = (c.methodes || []).length;
     return {
       l: Math.max(L_MIN, Math.ceil(larg + 2 * MARGE + 4)),
@@ -62,9 +65,9 @@
   }
 
   function rectangles(m) {
-    var r = {};
+    const r = {};
     m.classes.forEach(function (c) {
-      var t = tailleClasse(c);
+      const t = tailleClasse(c);
       r[c.nom.toLowerCase()] = { x: c.x || 0, y: c.y || 0, l: t.l, h: t.h, hEntete: t.hEntete, classe: c };
     });
     return r;
@@ -74,9 +77,16 @@
   // une classe d'association à placer se met ensuite
   // au milieu de son association, du côté le moins encombré (convention UML)
   function placer(m, tout) {
-    var noeuds = m.classes.map(function (c) {
-      var t = tailleClasse(c);
-      return { id: c.nom.toLowerCase(), l: t.l, h: t.h, x: tout ? null : c.x, y: tout ? null : c.y, c: c };
+    const noeuds = m.classes.map(function (c) {
+      const t = tailleClasse(c);
+      return {
+        id: c.nom.toLowerCase(),
+        l: t.l,
+        h: t.h,
+        x: tout ? null : c.x,
+        y: tout ? null : c.y,
+        c: c,
+      };
     });
     if (
       !tout &&
@@ -85,7 +95,7 @@
       })
     )
       return false;
-    var parId = {},
+    const parId = {},
       assoc = {};
     noeuds.forEach(function (n) {
       parId[n.id] = n;
@@ -93,18 +103,18 @@
     m.liens.forEach(function (l) {
       if (l.classeAsso && parId[l.classeAsso.toLowerCase()]) assoc[l.classeAsso.toLowerCase()] = l;
     });
-    var aPoser = noeuds.filter(function (n) {
+    const aPoser = noeuds.filter(function (n) {
       return assoc[n.id] && n.x == null;
     });
-    var principaux = noeuds.filter(function (n) {
+    const principaux = noeuds.filter(function (n) {
       return aPoser.indexOf(n) < 0;
     });
-    var liens = m.liens.map(function (l) {
+    const liens = m.liens.map(function (l) {
       return { a: l.a.toLowerCase(), b: l.b.toLowerCase() };
     });
     A.disposition.placer(principaux, liens, { ecart: 60, tout: tout });
     aPoser.forEach(function (n) {
-      var l = assoc[n.id],
+      const l = assoc[n.id],
         a = parId[l.a.toLowerCase()],
         b = parId[l.b.toLowerCase()];
       if (!a || !b || a.x == null || b.x == null) {
@@ -117,30 +127,30 @@
         n.y = A.disposition.aligner(a.y - 20);
         return;
       }
-      var ax = a.x + a.l / 2,
+      const ax = a.x + a.l / 2,
         ay = a.y + a.h / 2,
         bx = b.x + b.l / 2,
         by = b.y + b.h / 2;
-      var mx = (ax + bx) / 2,
+      const mx = (ax + bx) / 2,
         my = (ay + by) / 2,
         dx = bx - ax,
         dy = by - ay,
         d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var px = -dy / d,
+      const px = -dy / d,
         py = dx / d,
         recul = 40 + (Math.abs(px) * n.l) / 2 + (Math.abs(py) * n.h) / 2;
-      var poses = noeuds.filter(function (x) {
+      const poses = noeuds.filter(function (x) {
         return x !== n && x.x != null;
       });
       function genant(cx, cy) {
-        var r = { x: cx - n.l / 2 - 12, y: cy - n.h / 2 - 12, l: n.l + 24, h: n.h + 24 };
+        const r = { x: cx - n.l / 2 - 12, y: cy - n.h / 2 - 12, l: n.l + 24, h: n.h + 24 };
         return poses.filter(function (x) {
           return x.x < r.x + r.l && x.x + x.l > r.x && x.y < r.y + r.h && x.y + x.h > r.y;
         }).length;
       }
-      var c1 = { x: mx + px * recul, y: my + py * recul },
+      const c1 = { x: mx + px * recul, y: my + py * recul },
         c2 = { x: mx - px * recul, y: my - py * recul };
-      var c = genant(c2.x, c2.y) < genant(c1.x, c1.y) ? c2 : c1;
+      const c = genant(c2.x, c2.y) < genant(c1.x, c1.y) ? c2 : c1;
       n.x = A.disposition.aligner(c.x - n.l / 2);
       n.y = A.disposition.aligner(c.y - n.h / 2);
     });
@@ -151,7 +161,7 @@
         return n.c.x != null;
       })
     ) {
-      var mx0 = Math.min.apply(
+      const mx0 = Math.min.apply(
           null,
           noeuds.map(function (n) {
             return n.x;
@@ -178,7 +188,7 @@
   /* Dessin ----------------------------------------------------------------------- */
 
   function dessinerClasse(g, c, r, avecId) {
-    var grp = N.svg(
+    const grp = N.svg(
       'g',
       {
         class: 'cv-classe' + (c.genre === 'abstraite' ? ' abstraite' : c.genre === 'objet' ? ' objet' : ''),
@@ -193,27 +203,27 @@
       { x: r.x + 0.75, y: r.y + 0.75, width: r.l - 1.5, height: r.hEntete - 0.75, rx: 2.5, class: 'cv-entete' },
       grp,
     );
-    var st = etiquetteStereo(c),
-      y = r.y + 19;
+    const st = etiquetteStereo(c);
+    let y = r.y + 19;
     if (st) {
       N.texteSvg(grp, r.x + r.l / 2, r.y + 15, st, 'cv-stereo', 'middle');
       y += 13;
     }
     N.texteSvg(grp, r.x + r.l / 2, y, titreClasse(c), 'cv-nom', 'middle');
     N.svg('line', { x1: r.x, y1: r.y + r.hEntete, x2: r.x + r.l, y2: r.y + r.hEntete, class: 'cv-separateur' }, grp);
-    var ya = r.y + r.hEntete + MARGE / 2 + 13;
+    let ya = r.y + r.hEntete + MARGE / 2 + 13;
     c.attributs.forEach(function (a) {
-      var t = N.texteSvg(grp, r.x + MARGE, ya, libelleMembre(a), 'cv-membre' + (E().estCle(a) ? ' cv-cle' : ''));
+      const t = N.texteSvg(grp, r.x + MARGE, ya, libelleMembre(a), 'cv-membre' + (E().estCle(a) ? ' cv-cle' : ''));
       t.setAttribute('data-cible', c.nom + '.' + a.nom);
       ya += H_LIGNE;
     });
     if (!c.attributs.length) ya += H_LIGNE;
     if ((c.methodes || []).length) {
-      var ys = ya - 13 + MARGE / 2;
+      const ys = ya - 13 + MARGE / 2;
       N.svg('line', { x1: r.x, y1: ys, x2: r.x + r.l, y2: ys, class: 'cv-separateur' }, grp);
       ya = ys + MARGE / 2 + 13;
       c.methodes.forEach(function (m) {
-        var t = N.texteSvg(grp, r.x + MARGE, ya, E().ecrireMethode(m), 'cv-membre');
+        const t = N.texteSvg(grp, r.x + MARGE, ya, E().ecrireMethode(m), 'cv-membre');
         t.setAttribute('data-cible', c.nom + '.' + m.nom + '()');
         ya += H_LIGNE;
       });
@@ -226,47 +236,47 @@
   }
 
   function dessinerLien(g, l, i, rects, decalage, avecId) {
-    var ra = rects[l.a.toLowerCase()],
+    const ra = rects[l.a.toLowerCase()],
       rb = rects[l.b.toLowerCase()];
     if (!ra || !rb) return null;
-    var grp = N.svg(
+    const grp = N.svg(
       'g',
       { class: 'cv-lien cv-' + l.genre, 'data-lien': avecId ? String(i) : null, 'data-paire': cleLien(l) },
       g,
     );
-    var pointille = l.genre === 'realisation' || l.genre === 'dependance';
-    var d, a, b, milieu;
+    const pointille = l.genre === 'realisation' || l.genre === 'dependance';
+    let d, a, b, milieu;
     if (ra === rb) {
       // Boucle réflexive, sur un coin supérieur, à tour de rôle à droite et à gauche
-      var s = decalage % 2 ? -1 : 1,
+      const s = decalage % 2 ? -1 : 1,
         k = Math.floor(decalage / 2) * 16;
-      var x0 = s > 0 ? ra.x + ra.l : ra.x,
+      const x0 = s > 0 ? ra.x + ra.l : ra.x,
         y0 = ra.y + Math.min(ra.h * 0.35, 40) + k,
         x1 = x0 - s * (ra.l * 0.3 + k),
         y1 = ra.y;
-      var ext = 34 + k;
+      const ext = 34 + k;
       d = 'M' + x0 + ' ' + y0 + ' H' + (x0 + s * ext) + ' V' + (y1 - ext) + ' H' + x1 + ' V' + y1;
       a = { x: x0, y: y0, vx: x0 + s * 20, vy: y0 };
       b = { x: x1, y: y1, vx: x1, vy: y1 - 20 };
       milieu = { x: x0 + s * (ext + 6), y: (y0 + y1 - ext) / 2, ancre: s > 0 ? 'start' : 'end' };
     } else {
-      var ca = { x: ra.x + ra.l / 2, y: ra.y + ra.h / 2 },
+      const ca = { x: ra.x + ra.l / 2, y: ra.y + ra.h / 2 },
         cb = { x: rb.x + rb.l / 2, y: rb.y + rb.h / 2 };
       // Associations parallèles : le segment entre les centres est décalé perpendiculairement
-      var L = G.longueur(ca.x, ca.y, cb.x, cb.y) || 1,
+      const L = G.longueur(ca.x, ca.y, cb.x, cb.y) || 1,
         px = (-(cb.y - ca.y) / L) * decalage,
         py = ((cb.x - ca.x) / L) * decalage;
-      var ca2 = { x: ca.x + px, y: ca.y + py },
+      const ca2 = { x: ca.x + px, y: ca.y + py },
         cb2 = { x: cb.x + px, y: cb.y + py };
-      var pa = G.dedans(ra, ca2.x, ca2.y) ? G.sortieRect(ra, ca2.x, ca2.y, cb2.x, cb2.y) : G.bordRect(ra, cb.x, cb.y);
-      var pb = G.dedans(rb, cb2.x, cb2.y) ? G.sortieRect(rb, cb2.x, cb2.y, ca2.x, ca2.y) : G.bordRect(rb, ca.x, ca.y);
+      const pa = G.dedans(ra, ca2.x, ca2.y) ? G.sortieRect(ra, ca2.x, ca2.y, cb2.x, cb2.y) : G.bordRect(ra, cb.x, cb.y);
+      const pb = G.dedans(rb, cb2.x, cb2.y) ? G.sortieRect(rb, cb2.x, cb2.y, ca2.x, ca2.y) : G.bordRect(rb, ca.x, ca.y);
       a = { x: pa.x, y: pa.y, vx: pb.x, vy: pb.y };
       b = { x: pb.x, y: pb.y, vx: pa.x, vy: pa.y };
       d = 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ' L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
       milieu = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     }
     // Têtes et raccourcissement du trait
-    var teteA = null,
+    let teteA = null,
       teteB = null;
     if (l.genre === 'composition') teteA = 'losange-plein';
     else if (l.genre === 'agregation') teteA = 'losange';
@@ -281,7 +291,7 @@
       [teteB, b],
     ].forEach(function (x) {
       if (!x[0]) return;
-      var p = G.pointe(x[1].vx, x[1].vy, x[1].x, x[1].y, x[0], x[0].indexOf('losange') === 0 ? 11 : 13);
+      const p = G.pointe(x[1].vx, x[1].vy, x[1].x, x[1].y, x[0], x[0].indexOf('losange') === 0 ? 11 : 13);
       N.svg(
         'path',
         { d: p.d, class: 'cv-pointe' + (x[0] === 'losange-plein' ? ' pleine' : '') + (p.ouverte ? ' ouverte' : '') },
@@ -289,24 +299,24 @@
       );
     });
     // Multiplicités (côté extérieur) et rôles (côté intérieur) près de chaque extrémité
-    var cote = ra === rb && decalage % 2 ? -1 : 1; // boucle de gauche : le rôle reste à l'intérieur de la boucle
+    const cote = ra === rb && decalage % 2 ? -1 : 1; // boucle de gauche : le rôle reste à l'intérieur de la boucle
     function etiquettes(ext, mult, role, signe) {
-      var recul =
+      const recul =
         ext === a && (teteA || '').indexOf('losange') === 0 ? 24 : ext === b && teteB === 'triangle' ? 20 : 12;
       if (mult) {
-        var pm = G.pointSur(ext.x, ext.y, ext.vx, ext.vy, recul + 8, 11 * signe);
+        const pm = G.pointSur(ext.x, ext.y, ext.vx, ext.vy, recul + 8, 11 * signe);
         N.texteSvg(grp, pm.x, pm.y + 4, mult, 'cv-mult', 'middle');
       }
       if (role) {
         // Sur une boucle, le rôle du haut part du trait ; ailleurs, il est centré, assez loin de la boîte pour ne pas passer dessous
-        var boucle = ra === rb && ext === b;
-        var long = G.longueur(ext.x, ext.y, ext.vx, ext.vy) || 1;
-        var sortie =
+        const boucle = ra === rb && ext === b;
+        const long = G.longueur(ext.x, ext.y, ext.vx, ext.vy) || 1;
+        const sortie =
           ra === rb
             ? 0
             : ((N.largeurTexte(role, N.police('--police-texte', 12, 400)) / 2) * Math.abs(ext.vx - ext.x)) / long;
         // Associations parallèles : rôles décalés le long du trait, sinon ils se recouvrent quand les traits sont verticaux
-        var pr = G.pointSur(
+        const pr = G.pointSur(
           ext.x,
           ext.y,
           ext.vx,
@@ -320,9 +330,9 @@
     etiquettes(a, l.ma, l.ra, cote);
     etiquettes(b, l.mb, l.rb, -cote);
     if (l.nom) {
-      var fleche = l.sens === '>' ? ' ▸' : '',
+      const fleche = l.sens === '>' ? ' ▸' : '',
         avant = l.sens === '<' ? '◂ ' : '';
-      var pn = ra === rb ? milieu : G.pointSur(a.x, a.y, b.x, b.y, G.longueur(a.x, a.y, b.x, b.y) / 2, -10);
+      const pn = ra === rb ? milieu : G.pointSur(a.x, a.y, b.x, b.y, G.longueur(a.x, a.y, b.x, b.y) / 2, -10);
       N.texteSvg(
         grp,
         pn.x,
@@ -336,35 +346,35 @@
   }
 
   function dessiner(g, m, avecId) {
-    var rects = rectangles(m);
-    var parPaire = {};
+    const rects = rectangles(m);
+    const parPaire = {};
     m.liens.forEach(function (l) {
-      var k = cleLien(l);
+      const k = cleLien(l);
       (parPaire[k] = parPaire[k] || []).push(l);
     });
-    var milieux = {};
-    var gLiens = N.svg('g', { class: 'cv-liens' }, g);
+    const milieux = {};
+    const gLiens = N.svg('g', { class: 'cv-liens' }, g);
     m.liens.forEach(function (l, i) {
-      var grp = parPaire[cleLien(l)],
+      const grp = parPaire[cleLien(l)],
         k = grp.indexOf(l),
         n = grp.length;
-      var dec = l.a.toLowerCase() === l.b.toLowerCase() ? k : (k - (n - 1) / 2) * 34; // écart entre associations parallèles : leurs noms ne se chevauchent pas
-      var r = dessinerLien(gLiens, l, i, rects, dec, avecId);
+      const dec = l.a.toLowerCase() === l.b.toLowerCase() ? k : (k - (n - 1) / 2) * 34; // écart entre associations parallèles : leurs noms ne se chevauchent pas
+      const r = dessinerLien(gLiens, l, i, rects, dec, avecId);
       if (r) milieux[i] = r.milieu;
     });
     // Classes d'association : pointillés du milieu de l'association vers la classe
     m.liens.forEach(function (l, i) {
-      var rc = l.classeAsso && rects[l.classeAsso.toLowerCase()],
+      const rc = l.classeAsso && rects[l.classeAsso.toLowerCase()],
         mi = milieux[i];
       if (!rc || !mi) return;
-      var p = G.bordRect(rc, mi.x, mi.y);
+      const p = G.bordRect(rc, mi.x, mi.y);
       N.svg(
         'line',
         { x1: mi.x, y1: mi.y, x2: p.x, y2: p.y, class: 'cv-trait cv-pointille cv-attache', 'data-paire': cleLien(l) },
         gLiens,
       );
     });
-    var gClasses = N.svg('g', { class: 'cv-classes' }, g);
+    const gClasses = N.svg('g', { class: 'cv-classes' }, g);
     m.classes.forEach(function (c) {
       dessinerClasse(gClasses, c, rects[c.nom.toLowerCase()], avecId);
     });
@@ -372,22 +382,22 @@
   }
 
   function cadre(rects, m) {
-    var xs = [],
+    const xs = [],
       ys = [];
     Object.keys(rects).forEach(function (k) {
-      var r = rects[k];
+      const r = rects[k];
       xs.push(r.x, r.x + r.l);
       ys.push(r.y, r.y + r.h);
     });
     m.liens.forEach(function (l) {
       if (l.a.toLowerCase() === l.b.toLowerCase() && rects[l.a.toLowerCase()]) {
-        var r = rects[l.a.toLowerCase()];
+        const r = rects[l.a.toLowerCase()];
         xs.push(r.x - 90, r.x + r.l + 90);
         ys.push(r.y - 50);
       }
     });
     if (!xs.length) return { x: 0, y: 0, l: 200, h: 80 };
-    var x0 = Math.min.apply(null, xs) - 40,
+    const x0 = Math.min.apply(null, xs) - 40,
       y0 = Math.min.apply(null, ys) - 30;
     return { x: x0, y: y0, l: Math.max.apply(null, xs) - x0 + 40, h: Math.max.apply(null, ys) - y0 + 30 };
   }
@@ -395,25 +405,25 @@
   /* Vue interactive ------------------------------------------------------------------- */
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      genreLien = 'association',
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let genreLien = 'association',
       peinture = null;
-    var cv = new A.Canevas(conteneur, {
+    const cv = new A.Canevas(conteneur, {
       hauteur: ctx.hauteur,
       lectureSeule: ro,
       libelle: tr('Diagramme de classes', 'Class diagram'),
       position: function (id) {
-        var c = trouver(id);
+        const c = trouver(id);
         return { x: c.x, y: c.y };
       },
       centre: function (id) {
-        var c = trouver(id),
+        const c = trouver(id),
           t = tailleClasse(c);
         return { x: c.x + t.l / 2, y: c.y + t.h / 2 };
       },
       surDeplacer: function (id, x, y) {
-        var c = trouver(id);
+        const c = trouver(id);
         c.x = x;
         c.y = y;
         redessiner();
@@ -423,7 +433,7 @@
         ctx.modifie(m, true);
       },
       surLier: function (a, b) {
-        var l = {
+        const l = {
           a: trouver(a).nom,
           b: trouver(b).nom,
           genre: genreLien,
@@ -436,7 +446,7 @@
           navigable: '',
           classeAsso: '',
         };
-        var objets = trouver(a).genre === 'objet' && trouver(b).genre === 'objet';
+        const objets = trouver(a).genre === 'objet' && trouver(b).genre === 'objet';
         if (genreLien === 'composition' && !objets) l.ma = '1';
         m.liens.push(l);
         redessiner();
@@ -457,7 +467,7 @@
       },
       surSupprimer: function (sel) {
         if (sel.type === 'noeud') {
-          var c = trouver(sel.id);
+          const c = trouver(sel.id);
           m.classes.splice(m.classes.indexOf(c), 1);
           m.liens = m.liens.filter(function (l) {
             return l.a.toLowerCase() !== c.nom.toLowerCase() && l.b.toLowerCase() !== c.nom.toLowerCase();
@@ -483,10 +493,10 @@
     }
     function cibleElement(c, e) {
       if (c.type === 'lien') {
-        var l = m.liens[Number(c.id)];
+        const l = m.liens[Number(c.id)];
         return l ? l.a + '--' + l.b : null;
       }
-      var t = e && e.target && e.target.closest && e.target.closest('[data-cible]');
+      const t = e && e.target && e.target.closest && e.target.closest('[data-cible]');
       return t ? t.getAttribute('data-cible') : (trouver(c.id) || {}).nom;
     }
 
@@ -506,12 +516,12 @@
     }
 
     function nomLibre(base) {
-      var i = 1;
+      let i = 1;
       while (trouver(base + i)) i++;
       return base + i;
     }
     function nouvelleClasse(x, y) {
-      var c = {
+      const c = {
         nom: nomLibre(ctx.options.objets ? tr('objet', 'object') : tr('Classe', 'Class')),
         genre: ctx.options.objets ? 'objet' : 'classe',
         type: ctx.options.objets ? tr('Classe', 'Class') : '',
@@ -536,22 +546,22 @@
 
     function positionFormulaire(e, id, type) {
       if (e && e.clientX != null) return { x: e.clientX + 10, y: e.clientY + 10 };
-      var el = cv.monde.querySelector(
+      const el = cv.monde.querySelector(
         '[' + (type === 'lien' ? 'data-lien' : 'data-noeud') + '="' + CSS.escape(String(id)) + '"]',
       );
       if (!el) return {};
-      var r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       return { x: r.right + 8, y: r.top };
     }
 
     function editerClasse(id, e, surAnnuler) {
-      var c = trouver(id);
+      const c = trouver(id);
       if (!c) return;
-      var pos = positionFormulaire(e, id, 'noeud');
-      var membres = c.attributs.map(E().ecrireMembre).join('\n');
-      var methodes = (c.methodes || []).map(E().ecrireMethode).join('\n');
-      var objet = c.genre === 'objet';
-      var champs = objet
+      const pos = positionFormulaire(e, id, 'noeud');
+      const membres = c.attributs.map(E().ecrireMembre).join('\n');
+      const methodes = (c.methodes || []).map(E().ecrireMethode).join('\n');
+      const objet = c.genre === 'objet';
+      const champs = objet
         ? [
             { nom: 'nom', libelle: tr("Nom de l'objet", 'Object name'), valeur: c.nom },
             { nom: 'type', libelle: tr('Classe', 'Class'), valeur: c.type },
@@ -612,10 +622,10 @@
         champs: champs,
         surAnnuler: surAnnuler,
         surValider: function (v) {
-          var nom = v.nom.trim();
+          const nom = v.nom.trim();
           if (!A.syntaxe.nomValide(nom) || /[-]/.test(nom))
             return tr('Nom invalide : lettres, chiffres et _ seulement.', 'Invalid name: letters, digits and _ only.');
-          var autre = trouver(nom);
+          const autre = trouver(nom);
           if (autre && autre !== c)
             return tr(
               "Une autre classe s'appelle déjà « " + nom + ' ».',
@@ -626,9 +636,9 @@
               'Classe invalide : lettres, chiffres et _ seulement.',
               'Invalid class: letters, digits and _ only.',
             );
-          var r = E().lireMembres(v.attributs + (v.methodes != null ? '\n' + v.methodes : ''), nom);
+          const r = E().lireMembres(v.attributs + (v.methodes != null ? '\n' + v.methodes : ''), nom);
           if (r.erreurs.length) return r.erreurs[0].message;
-          var ancien = c.nom;
+          const ancien = c.nom;
           c.nom = nom;
           if (objet) c.type = v.type.trim();
           else c.genre = v.genre;
@@ -654,10 +664,10 @@
     }
 
     function editerLien(i, e) {
-      var l = m.liens[i];
+      const l = m.liens[i];
       if (!l) return;
-      var pos = positionFormulaire(e, i, 'lien');
-      var classes = [['', '(aucune)']].concat(
+      const pos = positionFormulaire(e, i, 'lien');
+      const classes = [['', '(aucune)']].concat(
         m.classes.map(function (c) {
           return [c.nom, c.nom];
         }),
@@ -748,7 +758,7 @@
             libelle: tr('Inverser', 'Reverse'),
             action: function () {
               A.formulaire.fermer(false);
-              var x = l.a;
+              let x = l.a;
               l.a = l.b;
               l.b = x;
               x = l.ma;
@@ -766,7 +776,7 @@
           },
         ],
         surValider: function (v) {
-          var ok = function (t) {
+          const ok = function (t) {
             return !t.trim() || N.multiplicite(t);
           };
           if (!ok(v.ma) || !ok(v.mb))
@@ -796,20 +806,20 @@
     }
 
     /* Barre d'outils de l'éditeur */
-    var boutonLier = null,
+    let boutonLier = null,
       choixGenre = null;
     function majOutils() {
       if (boutonLier) boutonLier.classList.toggle('actif', cv.mode === 'lier');
     }
     function outils() {
       if (ro) return [];
-      var ajout = N.bouton(
+      const ajout = N.bouton(
         tr(ctx.options.objets ? '+ Objet' : '+ Classe', ctx.options.objets ? '+ Object' : '+ Class'),
         'petit',
         function () {
-          var r = cv.svg.getBoundingClientRect(),
+          const r = cv.svg.getBoundingClientRect(),
             p = cv.point({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 3 });
-          var rects = rectangles(m),
+          const rects = rectangles(m),
             q = A.disposition.placeLibre(
               p,
               Object.keys(rects).map(function (k) {
@@ -850,7 +860,7 @@
           ['dependance', 'Dependency'],
         ],
       ).forEach(function (o) {
-        var opt = N.el('option', null, o[1]);
+        const opt = N.el('option', null, o[1]);
         opt.value = o[0];
         choixGenre.appendChild(opt);
       });
@@ -876,12 +886,12 @@
     }
 
     /* Surlignage des cibles (erreurs, écarts, remarques) */
-    var derniersSurlignages = null;
+    let derniersSurlignages = null;
     function elementsCible(cible) {
       if (!cible) return [];
-      var t = String(cible);
+      const t = String(cible);
       if (t.indexOf('--') > 0) {
-        var p = t
+        const p = t
           .split('--')
           .map(function (x) {
             return x.trim().toLowerCase();
@@ -890,11 +900,11 @@
           .join('~');
         return Array.prototype.slice.call(cv.monde.querySelectorAll('[data-paire="' + CSS.escape(p) + '"]'));
       }
-      var membre = Array.prototype.filter.call(cv.monde.querySelectorAll('[data-cible]'), function (e) {
+      const membre = Array.prototype.filter.call(cv.monde.querySelectorAll('[data-cible]'), function (e) {
         return e.getAttribute('data-cible').toLowerCase() === t.toLowerCase();
       });
       if (membre.length) return membre;
-      var nom = t.split('.')[0];
+      const nom = t.split('.')[0];
       return Array.prototype.slice.call(cv.monde.querySelectorAll('[data-noeud="' + CSS.escape(nom) + '"]')).concat(
         Array.prototype.filter.call(cv.monde.querySelectorAll('[data-noeud]'), function (e) {
           return (
@@ -911,12 +921,12 @@
       );
     }
 
-    var premier = true;
+    let premier = true;
     return {
       canevas: cv,
       afficher: function (modele) {
         m = modele;
-        var place = placer(m, false);
+        const place = placer(m, false);
         dessinerTout();
         if (premier || place) {
           premier = false;
@@ -956,14 +966,14 @@
   /* Rendu statique (solution, revue d'un quiz, impression) ---------------------------------- */
 
   function statique(modele) {
-    var m = N.copie(modele);
+    const m = N.copie(modele);
     placer(m, false);
-    var svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
-    var g = N.svg('g', null, svg);
-    var rects = dessiner(g, m, false);
-    var b = cadre(rects, m);
+    const svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
+    const g = N.svg('g', null, svg);
+    const rects = dessiner(g, m, false);
+    const b = cadre(rects, m);
     svg.setAttribute('viewBox', b.x + ' ' + b.y + ' ' + b.l + ' ' + b.h);
-    svg.setAttribute('width', Math.round(b.l));
+    svg.setAttribute('width', String(Math.round(b.l)));
     return svg;
   }
 

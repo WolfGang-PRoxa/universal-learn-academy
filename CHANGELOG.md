@@ -6,6 +6,12 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-20
+
+### Changed
+
+- The tools’ code (course pages, quizzes, TD workshops, home page, “My revisions” portal, local server) is now written in TypeScript. Everything looks and works as before.
+
 ## [2.15.0] - 2026-12-19
 
 ### Changed
@@ -328,7 +334,8 @@ All notable changes to Universal Learn Academy are documented in this file. The 
 - First installable app, named Studies (Electron, electron-builder, electron-updater): automatic update at startup, configurable window at launch, Desktop, Start menu or chosen-folder shortcuts, connection to Claude through Claude Code or an encrypted API key. NSIS installer and AppImage with their `.blockmap` files, published with the GitHub CLI.
 - Personal data excluded from the executables, with a check that makes the build fail.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.15.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.16.0...HEAD
+[2.16.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.16.0
 [2.15.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.15.0
 [2.14.2]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.2
 [2.14.1]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.1

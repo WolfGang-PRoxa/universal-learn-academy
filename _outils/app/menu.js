@@ -1,15 +1,21 @@
+// Fichier généré depuis menu.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Menu de l'application. La barre reste masquée (touche Alt pour l'afficher) :
    la barre du haut des pages sert à la navigation, le menu aux raccourcis. */
 
-const { Menu, shell } = require('electron');
+const electron = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { RACINE } = require('../quiz/serveur/lib/chemins');
+const chemins = require('../quiz/serveur/lib/chemins');
 const paquet = require('./package.json');
 const serveur = require('./serveur');
 const fenetres = require('./fenetres');
-const { t } = require('./textes');
+const textes = require('./textes');
+
+const { Menu, shell } = electron;
+const { RACINE } = chemins;
+const { t } = textes;
 
 // Application installée (studies/app) : entrées « Paramètres », « Mise à jour »,
 // « Documentation » (F1) et « Paramétrage guidé » ; textes dans sa langue (textes.js)
@@ -17,8 +23,8 @@ const hote = global.studiesHote || null;
 
 // Commande sur la fenêtre active, s'il y en a une
 function surFenetre(action) {
-  return (element, f) => {
-    if (f) action(f);
+  return (_element, f) => {
+    if (f instanceof electron.BrowserWindow) action(f);
   };
 }
 
@@ -45,9 +51,9 @@ function construireMenu() {
         { label: t('menu.imprimer'), accelerator: 'CmdOrCtrl+P', click: surFenetre(fenetres.imprimer) },
         { label: t('menu.pdf'), accelerator: 'CmdOrCtrl+Shift+S', click: surFenetre(fenetres.enregistrerPdf) },
         { type: 'separator' },
-        { label: t('menu.dossierDonnees'), click: () => shell.openPath(RACINE) },
+        { label: t('menu.dossierDonnees'), click: () => void shell.openPath(RACINE) },
         ...(hote
-          ? [{ label: t('menu.parametres'), accelerator: 'CmdOrCtrl+,', click: () => hote.ouvrirParametres() }]
+          ? [{ label: t('menu.parametres'), accelerator: 'CmdOrCtrl+,', click: () => hote.ouvrirParametres?.() }]
           : []),
         { type: 'separator' },
         { label: t('menu.fermerFenetre'), role: 'close', accelerator: 'CmdOrCtrl+W' },
@@ -112,24 +118,24 @@ function construireMenu() {
       submenu: [
         ...(hote && hote.ouvrirDocumentation
           ? [
-              { label: t('menu.documentation'), accelerator: 'F1', click: () => hote.ouvrirDocumentation() },
-              { label: t('menu.guide'), click: () => hote.ouvrirGuide() },
+              { label: t('menu.documentation'), accelerator: 'F1', click: () => hote.ouvrirDocumentation?.() },
+              { label: t('menu.guide'), click: () => hote.ouvrirGuide?.() },
               { type: 'separator' },
             ]
           : []),
-        { label: t('menu.journal'), click: () => shell.openPath(serveur.JOURNAL) },
+        { label: t('menu.journal'), click: () => void shell.openPath(serveur.JOURNAL) },
         // Journal de l'application et signalement (2.14.0, logger.js de l'hôte)
         ...(hote && hote.reportProblem
           ? [
-              { label: t('menu.journalApp'), click: () => shell.openPath(hote.logFile()) },
-              { label: t('menu.signaler'), click: () => hote.reportProblem() },
+              { label: t('menu.journalApp'), click: () => void shell.openPath(hote.logFile?.() ?? '') },
+              { label: t('menu.signaler'), click: () => void hote.reportProblem?.() },
             ]
           : []),
-        ...(hote ? [{ label: t('menu.maj'), click: () => hote.verifierMiseAJour() }] : []),
+        ...(hote ? [{ label: t('menu.maj'), click: () => hote.verifierMiseAJour?.() }] : []),
         { type: 'separator' },
         {
           label: t('menu.apropos', {
-            version: hote ? hote.version : paquet.version,
+            version: (hote ? hote.version : paquet.version) ?? '',
             electron: process.versions.electron,
           }),
           enabled: false,

@@ -1,3 +1,5 @@
+// Fichier généré depuis archives.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* Archives des tentatives : un fichier JSON par tentative, dans le dossier du
    cours de l'espace du profil actif (jamais dans explore/) :
@@ -9,11 +11,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { tr } = require('./langue');
-const { RACINE, relatif, depuisUrl, pageQuiz, espace } = require('./chemins');
+const langue = require('./langue');
+const { tr } = langue;
+const chemins = require('./chemins');
+const { RACINE, relatif, depuisUrl, pageQuiz, espace } = chemins;
 
 const MOTIF_ID = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(-\d{1,3})?$/;
-
 // Identifiant du quiz, lu dans le bloc de données de la page
 function idQuiz(fichierPage) {
   const source = fs.readFileSync(fichierPage, 'utf8');
@@ -41,6 +44,7 @@ function enregistrer(page, tentative) {
   if (!tentative || typeof tentative !== 'object') throw new Error('Tentative manquante.');
   if (!MOTIF_ID.test(String(tentative.id))) throw new Error('Identifiant de tentative invalide.');
   const { dossier, q, id } = dossierTentatives(page, true);
+  // Avec creer, le dossier existe (sinon une erreur est levée)
   fs.mkdirSync(dossier, { recursive: true });
   tentative.quiz = Object.assign({}, tentative.quiz, { id, page: relatif(q.abs) });
   tentative.enregistre = new Date().toISOString();
@@ -85,7 +89,7 @@ function listerDossier(dossier) {
   }
   return noms
     .map((n) => resume(path.join(dossier, n)))
-    .filter(Boolean)
+    .filter((r) => Boolean(r))
     .sort((a, b) => (a.id < b.id ? 1 : -1));
 }
 

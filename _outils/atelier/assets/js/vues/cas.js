@@ -1,3 +1,5 @@
+// Fichier généré depuis cas.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « cas » : diagramme de cas d'utilisation UML (interface)
    --------------------------------------------------------------------------
@@ -8,20 +10,21 @@
    élément, « + Acteur », « + Cas », mode « Relier ». Le lien entre deux cas
    demande sa nature : include, extend ou généralisation.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     G = A.geometrie,
     tr = A.tr;
-  var LARGEUR_LIGNE = 22,
+  const LARGEUR_LIGNE = 22,
     H_LIGNE = 16,
     H_BONHOMME = 42;
 
   // Coupe un nom sur des espaces, en lignes d'environ LARGEUR_LIGNE caractères
   function lignesNom(nom) {
-    var lignes = [],
-      cour = '';
+    const lignes = [];
+    let cour = '';
     String(nom)
       .split(/\s+/)
       .forEach(function (mot) {
@@ -44,7 +47,7 @@
 
   // Taille de la boîte d'un élément ; x et y sont son coin supérieur gauche
   function tailleCas(c) {
-    var lignes = lignesNom(c.nom);
+    const lignes = lignesNom(c.nom);
     return {
       l: Math.max(120, Math.ceil(largeurLignes(lignes, 600) * 1.3) + 28),
       h: Math.max(52, lignes.length * H_LIGNE + 30),
@@ -52,8 +55,8 @@
     };
   }
   function tailleActeur(a) {
-    var lignes = lignesNom(a.nom);
-    var l = Math.max(a.genre === 'systeme' ? 100 : 70, Math.ceil(largeurLignes(lignes, 600)) + 16);
+    const lignes = lignesNom(a.nom);
+    const l = Math.max(a.genre === 'systeme' ? 100 : 70, Math.ceil(largeurLignes(lignes, 600)) + 16);
     return {
       l: l,
       h: a.genre === 'systeme' ? 26 + lignes.length * H_LIGNE + 12 : H_BONHOMME + lignes.length * H_LIGNE + 6,
@@ -61,32 +64,32 @@
     };
   }
   function boite(m, nom) {
-    var c = m.cas.find(function (x) {
+    const c = m.cas.find(function (x) {
       return x.nom === nom;
     });
     if (c) {
-      var t = tailleCas(c);
+      const t = tailleCas(c);
       return { x: c.x || 0, y: c.y || 0, l: t.l, h: t.h, ellipse: true };
     }
-    var a = m.acteurs.find(function (x) {
+    const a = m.acteurs.find(function (x) {
       return x.nom === nom;
     });
     if (!a) return null;
-    var u = tailleActeur(a),
+    const u = tailleActeur(a),
       r = { x: a.x || 0, y: a.y || 0, l: u.l, h: u.h, ellipse: false };
     // Les traits visent le bonhomme, pas la boîte qui englobe aussi son nom
     if (a.genre !== 'systeme') r.corps = { x: r.x + r.l / 2 - 13, y: r.y, l: 26, h: H_BONHOMME };
     return r;
   }
   function centre(b) {
-    var r = b.corps || b;
+    const r = b.corps || b;
     return { x: r.x + r.l / 2, y: r.y + r.h / 2 };
   }
   // Point du bord d'une boîte (ellipse ou rectangle) sur la droite qui va vers (px, py)
   function bord(b, px, py) {
-    var c = centre(b);
+    const c = centre(b);
     if (!b.ellipse) return G.bordRect(b.corps || b, px, py);
-    var dx = px - c.x,
+    const dx = px - c.x,
       dy = py - c.y,
       k = Math.sqrt((dx * dx) / ((b.l * b.l) / 4) + (dy * dy) / ((b.h * b.h) / 4)) || 1;
     return { x: c.x + dx / k, y: c.y + dy / k };
@@ -95,7 +98,7 @@
   /* Placement ------------------------------------------------------------------- */
 
   function secondaire(m, a) {
-    var liens = m.liens.filter(function (l) {
+    const liens = m.liens.filter(function (l) {
       return l.type === 'association' && l.a === a.nom;
     });
     return (
@@ -106,9 +109,9 @@
     );
   }
   function empiler(elements, taille, x, largeur, ecart, y0) {
-    var y = y0;
+    let y = y0;
     elements.forEach(function (e) {
-      var t = taille(e);
+      const t = taille(e);
       e.x = x + (largeur - t.l) / 2;
       e.y = y;
       y += t.h + ecart;
@@ -118,22 +121,22 @@
 
   // Colonnes : acteurs principaux, cas de premier rang, cas inclus ou étendus, acteurs secondaires
   function colonnes(m) {
-    var ordreCas = {};
+    const ordreCas = {};
     m.liens.forEach(function (l, i) {
       if (l.type === 'association' && ordreCas[l.b] == null) ordreCas[l.b] = i;
     });
-    var seconds = new Set();
+    const seconds = new Set();
     m.liens.forEach(function (l) {
       if (l.type === 'include') seconds.add(l.b);
       if (l.type === 'extend' || l.type === 'generalisation') seconds.add(l.a);
     });
-    var rang = function (c) {
+    const rang = function (c) {
       return ordreCas[c.nom] == null ? 1e6 : ordreCas[c.nom];
     };
-    var cas = m.cas.slice().sort(function (x, y) {
+    const cas = m.cas.slice().sort(function (x, y) {
       return rang(x) - rang(y);
     });
-    var col1 = cas.filter(function (c) {
+    let col1 = cas.filter(function (c) {
         return !seconds.has(c.nom);
       }),
       col2 = cas.filter(function (c) {
@@ -143,13 +146,13 @@
       col1 = col2;
       col2 = [];
     }
-    var gauche = m.acteurs.filter(function (a) {
+    const gauche = m.acteurs.filter(function (a) {
         return !secondaire(m, a);
       }),
       droite = m.acteurs.filter(function (a) {
         return secondaire(m, a);
       });
-    var lGauche = gauche.length
+    const lGauche = gauche.length
       ? Math.max.apply(
           null,
           gauche.map(function (a) {
@@ -157,7 +160,7 @@
           }),
         )
       : 0;
-    var l1 = col1.length
+    const l1 = col1.length
       ? Math.max.apply(
           null,
           col1.map(function (c) {
@@ -165,7 +168,7 @@
           }),
         )
       : 0;
-    var l2 = col2.length
+    const l2 = col2.length
       ? Math.max.apply(
           null,
           col2.map(function (c) {
@@ -173,11 +176,11 @@
           }),
         )
       : 0;
-    var x1 = 20 + lGauche + (gauche.length ? 90 : 0);
-    var x2 = x1 + l1 + (col2.length ? 110 : 0);
-    var x3 = x2 + l2 + 90;
-    var bas1 = empiler(col1, tailleCas, x1, l1, 22, 60);
-    var h2 = col2.reduce(function (s, c) {
+    const x1 = 20 + lGauche + (gauche.length ? 90 : 0);
+    const x2 = x1 + l1 + (col2.length ? 110 : 0);
+    const x3 = x2 + l2 + 90;
+    const bas1 = empiler(col1, tailleCas, x1, l1, 22, 60);
+    const h2 = col2.reduce(function (s, c) {
       return s + tailleCas(c).h + 22;
     }, -22);
     empiler(col2, tailleCas, x2, l2, 22, 60 + Math.max(0, (bas1 - 60 - h2) / 2));
@@ -185,10 +188,10 @@
       [gauche, 20],
       [droite, x3],
     ].forEach(function (c) {
-      var h = c[0].reduce(function (s, a) {
+      const h = c[0].reduce(function (s, a) {
         return s + tailleActeur(a).h + 50;
       }, -50);
-      var lc = c[0].length
+      const lc = c[0].length
         ? Math.max.apply(
             null,
             c[0].map(function (a) {
@@ -205,8 +208,8 @@
   }
 
   function placer(m, tout) {
-    var elements = m.acteurs.concat(m.cas);
-    var manquants = elements.filter(function (e) {
+    const elements = m.acteurs.concat(m.cas);
+    const manquants = elements.filter(function (e) {
       return e.x == null || e.y == null;
     });
     if (!tout && !manquants.length) return false;
@@ -214,8 +217,8 @@
       colonnes(m);
       return true;
     }
-    var noeuds = elements.map(function (e) {
-      var b = boite(m, e.nom);
+    const noeuds = elements.map(function (e) {
+      const b = boite(m, e.nom);
       return { id: e.nom, l: b.l, h: b.h, x: e.x, y: e.y, e: e };
     });
     A.disposition.placer(
@@ -236,10 +239,10 @@
 
   function cadreSysteme(m) {
     if (!m.systeme || !m.cas.length) return null;
-    var bs = m.cas.map(function (c) {
+    const bs = m.cas.map(function (c) {
       return boite(m, c.nom);
     });
-    var x0 =
+    const x0 =
         Math.min.apply(
           null,
           bs.map(function (b) {
@@ -253,7 +256,7 @@
             return b.y;
           }),
         ) - 44;
-    var x1 =
+    const x1 =
         Math.max.apply(
           null,
           bs.map(function (b) {
@@ -271,34 +274,34 @@
   }
 
   function dessiner(g, m, avecId) {
-    var cadre = cadreSysteme(m);
+    const cadre = cadreSysteme(m);
     if (cadre) {
       N.svg('rect', { x: cadre.x, y: cadre.y, width: cadre.l, height: cadre.h, rx: 3, class: 'cv-systeme' }, g);
       N.texteSvg(g, cadre.x + 12, cadre.y + 22, m.systeme, 'cv-nom-systeme');
     }
-    var gLiens = N.svg('g', { class: 'cv-liens' }, g);
+    const gLiens = N.svg('g', { class: 'cv-liens' }, g);
     m.liens.forEach(function (l, i) {
-      var ba = boite(m, l.a),
+      const ba = boite(m, l.a),
         bb = boite(m, l.b);
       if (!ba || !bb) return;
-      var ca = centre(ba),
+      const ca = centre(ba),
         cb = centre(bb),
         debut = bord(ba, cb.x, cb.y),
         fin = bord(bb, ca.x, ca.y);
       if (l.a === l.b) return;
-      var grp = N.svg(
+      const grp = N.svg(
         'g',
         { class: 'cv-lien-cas', 'data-lien': avecId ? String(i) : null, 'data-arc': l.a + '--' + l.b },
         gLiens,
       );
-      var d = 'M' + debut.x.toFixed(1) + ' ' + debut.y.toFixed(1) + ' L' + fin.x.toFixed(1) + ' ' + fin.y.toFixed(1);
-      var finTrait = fin,
+      const d = 'M' + debut.x.toFixed(1) + ' ' + debut.y.toFixed(1) + ' L' + fin.x.toFixed(1) + ' ' + fin.y.toFixed(1);
+      let finTrait = fin,
         p = null;
       if (l.type === 'generalisation') {
         p = G.pointe(debut.x, debut.y, fin.x, fin.y, 'triangle', 13);
         finTrait = G.pointSur(fin.x, fin.y, debut.x, debut.y, p.recul, 0);
       } else if (l.type !== 'association') p = G.pointe(debut.x, debut.y, fin.x, fin.y, 'ouverte', 11);
-      var dTrait =
+      const dTrait =
         'M' +
         debut.x.toFixed(1) +
         ' ' +
@@ -314,15 +317,15 @@
         grp,
       );
       if (p) N.svg('path', { d: p.d, class: 'cv-pointe' + (p.ouverte ? ' ouverte' : '') }, grp);
-      var texte = l.type === 'include' || l.type === 'extend' ? '« ' + l.type + ' »' : l.etiquette;
+      const texte = l.type === 'include' || l.type === 'extend' ? '« ' + l.type + ' »' : l.etiquette;
       if (texte) N.texteSvg(grp, (debut.x + fin.x) / 2, (debut.y + fin.y) / 2 - 5, texte, 'cv-nom-lien', 'middle');
     });
-    var gNoeuds = N.svg('g', { class: 'cv-noeuds' }, g);
+    const gNoeuds = N.svg('g', { class: 'cv-noeuds' }, g);
     m.cas.forEach(function (c) {
-      var t = tailleCas(c),
+      const t = tailleCas(c),
         x = (c.x || 0) + t.l / 2,
         y = (c.y || 0) + t.h / 2;
-      var grp = N.svg(
+      const grp = N.svg(
         'g',
         { class: 'cv-cas', 'data-noeud': avecId ? c.nom : null, 'data-mobile': avecId ? '' : null, 'data-nom': c.nom },
         gNoeuds,
@@ -333,11 +336,11 @@
       });
     });
     m.acteurs.forEach(function (a) {
-      var t = tailleActeur(a),
+      const t = tailleActeur(a),
         x0 = a.x || 0,
         y0 = a.y || 0,
         cx = x0 + t.l / 2;
-      var grp = N.svg(
+      const grp = N.svg(
         'g',
         {
           class: 'cv-acteur ' + a.genre,
@@ -389,13 +392,13 @@
   }
 
   function cadre(m) {
-    var bs = m.acteurs.concat(m.cas).map(function (e) {
+    const bs = m.acteurs.concat(m.cas).map(function (e) {
         return boite(m, e.nom);
       }),
       s = cadreSysteme(m);
     if (s) bs.push(s);
     if (!bs.length) return { x: 0, y: 0, l: 200, h: 80 };
-    var x0 =
+    const x0 =
         Math.min.apply(
           null,
           bs.map(function (b) {
@@ -436,23 +439,23 @@
   /* Édition ---------------------------------------------------------------------- */
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      peinture = null,
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let peinture = null,
       derniers = null;
-    var cv = new A.Canevas(conteneur, {
+    const cv = new A.Canevas(conteneur, {
       hauteur: ctx.hauteur,
       lectureSeule: ro,
       libelle: tr("Diagramme de cas d'utilisation", 'Use case diagram'),
       position: function (id) {
-        var e = trouver(id);
+        const e = trouver(id);
         return { x: e.x, y: e.y };
       },
       centre: function (id) {
         return centre(boite(m, id));
       },
       surDeplacer: function (id, x, y) {
-        var e = trouver(id);
+        const e = trouver(id);
         e.x = x;
         e.y = y;
         redessiner();
@@ -465,9 +468,9 @@
         cv.definirMode('normal');
         majOutils();
         if (a === b) return;
-        var acteurA = estActeur(a),
+        const acteurA = estActeur(a),
           acteurB = estActeur(b);
-        var l = {
+        const l = {
           type: acteurA && acteurB ? 'generalisation' : acteurA || acteurB ? 'association' : 'include',
           a: acteurB && !acteurA ? b : a,
           b: acteurB && !acteurA ? a : b,
@@ -507,7 +510,7 @@
         if (!ctx.surClicElement) return;
         if (c.type === 'noeud') ctx.surClicElement(c.id);
         else {
-          var l = m.liens[Number(c.id)];
+          const l = m.liens[Number(c.id)];
           if (l) ctx.surClicElement(l.a + '--' + l.b);
         }
       },
@@ -544,12 +547,12 @@
     }
     function nomLibre(base) {
       if (!trouver(base)) return base;
-      var i = 2;
+      let i = 2;
       while (trouver(base + ' ' + i)) i++;
       return base + ' ' + i;
     }
     function nouveauCas(x, y) {
-      var c = {
+      const c = {
         nom: nomLibre(tr('Nouveau cas', 'New use case')),
         x: A.disposition.aligner(x - 60),
         y: A.disposition.aligner(y - 26),
@@ -561,7 +564,7 @@
       editerElement(c.nom);
     }
     function nouvelActeur(x, y) {
-      var a = {
+      const a = {
         nom: nomLibre(tr('Acteur', 'Actor')),
         genre: 'humain',
         x: A.disposition.aligner(x - 35),
@@ -575,18 +578,18 @@
     }
     function position(e, type, id) {
       if (e && e.clientX != null) return { x: e.clientX + 10, y: e.clientY + 10 };
-      var el = cv.monde.querySelector(
+      const el = cv.monde.querySelector(
         '[' + (type === 'lien' ? 'data-lien' : 'data-noeud') + '="' + CSS.escape(String(id)) + '"]',
       );
       if (!el) return {};
-      var r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       return { x: r.right + 8, y: r.top };
     }
     function editerElement(id, ev) {
-      var e = trouver(id),
+      const e = trouver(id),
         acteur = estActeur(id),
         p = position(ev, 'noeud', id);
-      var champs = [{ nom: 'nom', libelle: tr('Nom', 'Name'), valeur: e.nom }];
+      const champs = [{ nom: 'nom', libelle: tr('Nom', 'Name'), valeur: e.nom }];
       if (acteur)
         champs.push({
           nom: 'systeme',
@@ -600,7 +603,7 @@
         titre: acteur ? tr('Acteur', 'Actor') : tr("Cas d'utilisation", 'Use case'),
         champs: champs,
         surValider: function (v) {
-          var nom = v.nom.trim().replace(/\s+/g, ' ');
+          const nom = v.nom.trim().replace(/\s+/g, ' ');
           if (!nom) return tr('Le nom est vide.', 'The name is empty.');
           if (/\s(--|\.\.>)\s|:/.test(nom))
             return tr('Pas de « : », de « -- » ni de « ..> » dans un nom.', 'No “:”, “--” or “..>” in a name.');
@@ -623,10 +626,10 @@
       });
     }
     function editerLien(i, ev) {
-      var l = m.liens[i],
+      const l = m.liens[i],
         p = position(ev, 'lien', i),
         champs = [];
-      var acteurs = estActeur(l.a) && estActeur(l.b),
+      const acteurs = estActeur(l.a) && estActeur(l.b),
         mixte = estActeur(l.a) !== estActeur(l.b);
       if (mixte)
         champs.push({
@@ -654,7 +657,7 @@
             ['generalisation', tr('Généralisation', 'Generalization')],
           ],
         });
-      var fleche = mixte ? ' – ' : ' → ';
+      const fleche = mixte ? ' – ' : ' → ';
       A.formulaire.ouvrir(cv.racine, {
         x: p.x,
         y: p.y,
@@ -667,7 +670,7 @@
                 libelle: tr('Inverser', 'Reverse'),
                 action: function () {
                   A.formulaire.fermer(false);
-                  var x = l.a;
+                  const x = l.a;
                   l.a = l.b;
                   l.b = x;
                   dessinerTout();
@@ -689,7 +692,7 @@
         },
       });
     }
-    var boutonLier = null;
+    let boutonLier = null;
     function majOutils() {
       if (boutonLier) boutonLier.classList.toggle('actif', cv.mode === 'lier');
     }
@@ -701,7 +704,7 @@
       }
       cv.surligner(
         liste.map(function (s) {
-          var t = norme(s.cible),
+          const t = norme(s.cible),
             els = [];
           Array.prototype.forEach.call(cv.monde.querySelectorAll('[data-nom], [data-arc]'), function (e) {
             if (norme(e.getAttribute('data-nom') || e.getAttribute('data-arc')) === t) els.push(e);
@@ -712,9 +715,9 @@
     }
     // Près du centre de la vue, à la première place libre
     function auCentre(f) {
-      var r = cv.svg.getBoundingClientRect(),
+      const r = cv.svg.getBoundingClientRect(),
         p = cv.point({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
-      var q = A.disposition.placeLibre(
+      const q = A.disposition.placeLibre(
         p,
         m.acteurs.concat(m.cas).map(function (e) {
           return boite(m, e.nom);
@@ -726,12 +729,12 @@
       );
       f(q.x, q.y);
     }
-    var premier = true;
+    let premier = true;
     return {
       canevas: cv,
       afficher: function (modele) {
         m = modele;
-        var place = placer(m, false);
+        const place = placer(m, false);
         dessinerTout();
         if (premier || place) {
           premier = false;
@@ -743,7 +746,7 @@
       },
       outils: function () {
         if (ro) return [];
-        var acteur = N.bouton(
+        const acteur = N.bouton(
           tr('+ Acteur', '+ Actor'),
           'petit',
           function () {
@@ -751,7 +754,7 @@
           },
           tr('Ajouter un acteur', 'Add an actor'),
         );
-        var cas = N.bouton(
+        const cas = N.bouton(
           tr('+ Cas', '+ Use case'),
           'petit',
           function () {
@@ -803,13 +806,13 @@
   }
 
   function statique(modele) {
-    var m = N.copie(modele);
+    const m = N.copie(modele);
     placer(m, false);
-    var svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
+    const svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
     dessiner(N.svg('g', null, svg), m, false);
-    var b = cadre(m);
+    const b = cadre(m);
     svg.setAttribute('viewBox', b.x + ' ' + b.y + ' ' + b.l + ' ' + b.h);
-    svg.setAttribute('width', Math.round(b.l));
+    svg.setAttribute('width', String(Math.round(b.l)));
     return svg;
   }
 

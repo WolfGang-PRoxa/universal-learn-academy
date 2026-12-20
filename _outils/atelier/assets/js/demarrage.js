@@ -1,3 +1,5 @@
+// Fichier généré depuis demarrage.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · démarrage (dernier module chargé)
    --------------------------------------------------------------------------
@@ -13,10 +15,11 @@
    Les jeux de données SQL partagés par la page sont dans
      <script type="application/json" id="atelier-jeux">{ "nom": { "titre", "description", "script" } }</script>
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau;
+  const N = A.noyau;
   A._charge();
   A.espaces = [];
 
@@ -32,17 +35,17 @@
 
   function texte(noeud) {
     if (!noeud) return '';
-    var q = window.QuizApp;
+    const q = window.QuizApp;
     return q && q.outils ? q.outils.texteDe(noeud.innerHTML) : noeud.textContent.trim();
   }
 
   // Énoncé de l'exercice : le bloc exercice qui précède l'atelier (précédé de l'énoncé général
   // de la section quand la question a son propre bloc), sinon le texte de la section
   function enonceDe(bloc) {
-    var n = bloc.previousElementSibling;
+    let n = bloc.previousElementSibling;
     while (n) {
       if (n.classList && n.classList.contains('exercice')) {
-        var sec = bloc.closest('section'),
+        const sec = bloc.closest('section'),
           premier = sec && sec.querySelector('.bloc.exercice');
         return premier && premier !== n && premier.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING
           ? texte(premier) + '\n\n' + texte(n)
@@ -51,11 +54,11 @@
       if (/^H[1-4]$/.test(n.tagName)) break;
       n = n.previousElementSibling;
     }
-    var parent = bloc.closest('.bloc.exercice');
+    const parent = bloc.closest('.bloc.exercice');
     if (parent) return texte(parent);
-    var section = bloc.closest('section');
+    const section = bloc.closest('section');
     if (!section) return '';
-    var morceaux = [];
+    const morceaux = [];
     Array.prototype.forEach.call(section.children, function (c) {
       if (c === bloc || c.classList.contains('atelier') || c.tagName === 'DETAILS') return;
       if (c.compareDocumentPosition(bloc) & Node.DOCUMENT_POSITION_FOLLOWING) morceaux.push(texte(c));
@@ -64,10 +67,10 @@
   }
 
   function sectionDe(bloc) {
-    var n = bloc,
+    let n = bloc,
       titre = '';
     while (n && !titre) {
-      var p = n.previousElementSibling;
+      let p = n.previousElementSibling;
       // Titre sans l'ancre « # » ajoutée par la charte ni la référence aux diapos
       while (p && !titre) {
         if (/^H[23]$/.test(p.tagName))
@@ -84,13 +87,13 @@
   }
 
   function infosPage() {
-    var surtitre = document.querySelector('.entete .surtitre');
-    var fil = Array.prototype.map
+    const surtitre = document.querySelector('.entete .surtitre');
+    const fil = Array.prototype.map
       .call(document.querySelectorAll('.barre .fil > span, .barre .fil > a'), function (x) {
         return x.textContent.trim();
       })
       .filter(Boolean);
-    var h1 = document.querySelector('h1');
+    const h1 = document.querySelector('h1');
     return {
       titre: h1 ? h1.textContent.trim() : document.title,
       niveau: fil[0] || '',
@@ -101,8 +104,8 @@
   function instancier(bloc, commun) {
     if (bloc.dataset.atelierPret) return;
     bloc.dataset.atelierPret = '1';
-    var script = bloc.querySelector(':scope > script[type="application/json"]');
-    var config = lireJson(script, bloc.id || 'atelier');
+    const script = bloc.querySelector(':scope > script[type="application/json"]');
+    const config = lireJson(script, bloc.id || 'atelier');
     if (!config) {
       bloc.appendChild(
         N.el(
@@ -120,7 +123,7 @@
     config.id = config.id || bloc.id || bloc.dataset.id;
     config.mode = config.mode || bloc.dataset.mode;
     if (!config.id) console.warn('[atelier] bloc sans identifiant : son travail ne pourra pas être enregistré.', bloc);
-    var esp = new A.Espace(bloc, config, {
+    const esp = new A.Espace(bloc, config, {
       page: commun.page,
       jeux: commun.jeux,
       sauvegarde: config.id ? commun.sauvegarde : null,
@@ -139,16 +142,16 @@
   }
 
   function demarrer() {
-    var blocs = document.querySelectorAll('div.atelier[data-editeur]');
+    const blocs = document.querySelectorAll('div.atelier[data-editeur]');
     if (!blocs.length) return;
-    var q = window.QuizApp;
-    var page = q && q.connexion ? q.connexion.page() : location.pathname;
-    var ids = {};
+    const q = window.QuizApp;
+    const page = q && q.connexion ? q.connexion.page() : location.pathname;
+    const ids = {};
     Array.prototype.forEach.call(blocs, function (b) {
       if (b.id && ids[b.id]) console.error('[atelier] identifiant en double : « ' + b.id + ' »');
       ids[b.id] = true;
     });
-    var commun = {
+    const commun = {
       page: page,
       jeux: lireJson(document.getElementById('atelier-jeux'), 'atelier-jeux') || {},
       sauvegarde: new A.Sauvegarde(page),
@@ -173,7 +176,7 @@
   }
 
   function attendreQuiz() {
-    var q = window.QuizApp;
+    const q = window.QuizApp;
     return q && q.pret ? q.pret : Promise.resolve();
   }
 

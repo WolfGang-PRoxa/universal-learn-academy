@@ -1,3 +1,5 @@
+// Fichier généré depuis accueil.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Accueil d'Universal Learn Academy (_outils/ula/accueil.html)
    Servi par le serveur local à la place de /index.html (et des accueils de
@@ -9,33 +11,35 @@
      - cours installés (explore/), par domaine, à ajouter à son cursus ;
      - catalogue en ligne : télécharger, mettre à jour, supprimer un cours.
    ========================================================================== */
+
 (function () {
   'use strict';
 
   // Identifiants des domaines ; leurs noms sont dans textes.js (domaine.<id>)
-  var DOMAINES = ['informatique', 'mathematiques', 'langues', 'communication', 'sciences', 'lettres', 'autres'];
-  var main = document.getElementById('ula');
-  var etat = null,
-    cursus = null,
+  const DOMAINES = ['informatique', 'mathematiques', 'langues', 'communication', 'sciences', 'lettres', 'autres'];
+  const main = document.getElementById('ula');
+  // Lus par charger() avant le premier rendu
+  let etat,
+    cursus,
     progression = {},
     catalogue = null;
-  var domaineSeul = (location.pathname.match(/^\/explore\/([^/]+)\/index\.html$/) || [])[1] || null;
+  const domaineSeul = (location.pathname.match(/^\/explore\/([^/]+)\/index\.html$/) || [])[1] || null;
 
   /* -- Textes (textes.js) ---------------------------------------------------- */
 
   // Langue de l'application (cours.js la lit dans l'agent utilisateur et prévient
   // par « ula:langue ») ; français hors de l'application
-  var TEXTES = window.ULA_TEXTES || { fr: {} };
+  const TEXTES = window.ULA_TEXTES || { fr: {} };
   function langue() {
-    var l = window.ulaLangueCourante ? window.ulaLangueCourante() : 'fr';
+    const l = window.ulaLangueCourante ? window.ulaLangueCourante() : 'fr';
     return TEXTES[l] ? l : 'fr';
   }
   function locale() {
     return langue() === 'en' ? 'en-GB' : 'fr-FR';
   }
   function T(cle, vars) {
-    var d = TEXTES[langue()];
-    var x = d[cle] != null ? d[cle] : TEXTES.fr[cle] != null ? TEXTES.fr[cle] : cle;
+    const d = TEXTES[langue()];
+    const x = d[cle] != null ? d[cle] : TEXTES.fr[cle] != null ? TEXTES.fr[cle] : cle;
     return x.replace(/\{(\w+)\}/g, function (m, k) {
       return vars && vars[k] != null ? String(vars[k]) : m;
     });
@@ -44,24 +48,24 @@
   function Tn(cle, n, vars) {
     vars = vars || {};
     if (vars.n == null) vars.n = n;
-    var d = TEXTES[langue()];
+    const d = TEXTES[langue()];
     return T(n === 1 && d[cle + '.un'] != null ? cle + '.un' : cle, vars);
   }
   function nomDomaine(id) {
-    var x = T('domaine.' + id);
+    const x = T('domaine.' + id);
     return x === 'domaine.' + id ? id : x;
   }
 
   /* -- Outils ------------------------------------------------------------- */
 
   function el(tag, classe, texte) {
-    var e = document.createElement(tag);
+    const e = document.createElement(tag);
     if (classe) e.className = classe;
     if (texte != null) e.textContent = texte;
     return e;
   }
   function bouton(texte, classe, action) {
-    var b = el('button', 'ula-bouton' + (classe ? ' ' + classe : ''), texte);
+    const b = el('button', 'ula-bouton' + (classe ? ' ' + classe : ''), texte);
     b.type = 'button';
     b.addEventListener('click', function () {
       b.disabled = true;
@@ -75,12 +79,12 @@
     return b;
   }
   function lien(texte, href, classe) {
-    var a = el('a', classe || null, texte);
+    const a = el('a', classe || null, texte);
     a.href = href;
     return a;
   }
   function api(methode, route, corps) {
-    var init = { method: methode, headers: {} };
+    const init = { method: methode, headers: {} };
     if (corps !== undefined) {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(corps);
@@ -93,7 +97,7 @@
         })
         .then(function (d) {
           if (!r.ok || (d && d.erreur)) {
-            var e = new Error((d && d.erreur) || T('erreur.statut', { statut: r.status }));
+            const e = new Error((d && d.erreur) || T('erreur.statut', { statut: r.status }));
             e.problemes = d && d.problemes;
             throw e;
           }
@@ -102,7 +106,8 @@
     });
   }
   function afficherErreur(e) {
-    var texte = e.message + (e.problemes && e.problemes.length ? '\n\n- ' + e.problemes.slice(0, 20).join('\n- ') : '');
+    const texte =
+      e.message + (e.problemes && e.problemes.length ? '\n\n- ' + e.problemes.slice(0, 20).join('\n- ') : '');
     return demander({ titre: T('dialogue.erreur'), texte: texte, seulementOk: true });
   }
   function urlPage(chemin) {
@@ -111,43 +116,45 @@
 
   // Petit dialogue (window.prompt n'existe pas dans l'application de bureau)
   function demander(o) {
-    var d = document.getElementById('dialogue');
+    const d = document.getElementById('dialogue');
     document.getElementById('dialogue-titre').textContent = o.titre || '';
-    var t = document.getElementById('dialogue-texte');
+    const t = document.getElementById('dialogue-texte');
     t.textContent = o.texte || '';
     t.style.whiteSpace = 'pre-line';
     t.hidden = !o.texte;
-    var zone = document.getElementById('dialogue-champs');
+    const zone = document.getElementById('dialogue-champs');
     zone.innerHTML = '';
-    var champs = {};
+    const champs = {};
     (o.champs || []).forEach(function (c, i) {
-      var id = 'champ-' + i;
-      var l = el('label', null, c.libelle);
+      const id = 'champ-' + i;
+      const l = el('label', null, c.libelle);
       l.htmlFor = id;
-      var x;
+      let x;
       if (c.choix) {
         x = el('select');
         c.choix.forEach(function (ch) {
-          var op = el('option', null, ch.texte);
+          const op = el('option', null, ch.texte);
           op.value = ch.valeur;
           x.appendChild(op);
         });
       } else if (c.long) x = el('textarea');
       else if (c.fichiers) {
-        x = el('input');
-        x.type = 'file';
-        x.multiple = true;
-        if (c.accept) x.accept = c.accept;
+        const f = el('input');
+        f.type = 'file';
+        f.multiple = true;
+        if (c.accept) f.accept = c.accept;
+        x = f;
       } else if (c.case) {
-        x = el('input');
-        x.type = 'checkbox';
-        x.checked = c.valeur !== false;
+        const k = el('input');
+        k.type = 'checkbox';
+        k.checked = c.valeur !== false;
+        x = k;
       } else {
         x = el('input');
         x.type = 'text';
       }
       x.id = id;
-      if (c.valeur != null && !c.case) x.value = c.valeur;
+      if (c.valeur != null && !c.case) x.value = String(c.valeur);
       if (c.case) {
         l.textContent = '';
         l.className = 'ula-case';
@@ -160,29 +167,31 @@
       }
       champs[c.nom] = x;
     });
-    var err = document.getElementById('dialogue-erreur');
+    const err = document.getElementById('dialogue-erreur');
     err.hidden = true;
-    var ok = document.getElementById('dialogue-ok');
+    const ok = document.getElementById('dialogue-ok');
     ok.textContent = o.ok || 'OK';
     ok.classList.toggle('danger', Boolean(o.danger));
     // valider(champs) : le bouton OK reste grisé tant qu'elle renvoie faux
     ok.disabled = false;
     zone.oninput = null;
     zone.onchange = null;
-    if (o.valider) {
-      var verifier = function () {
-        ok.disabled = !o.valider(champs);
+    const valider = o.valider;
+    if (valider) {
+      const verifier = function () {
+        ok.disabled = !valider(champs);
       };
       zone.oninput = verifier;
       zone.onchange = verifier;
       verifier();
     }
-    d.querySelector('[value=annuler]').textContent = T('dialogue.annuler');
-    d.querySelector('[value=annuler]').hidden = Boolean(o.seulementOk);
+    const annuler = d.querySelector('[value=annuler]');
+    annuler.textContent = T('dialogue.annuler');
+    annuler.hidden = Boolean(o.seulementOk);
     return new Promise(function (resolve) {
       // Réponse lue à l'envoi du formulaire (et pas à l'événement « close », que
       // Chromium peut retarder quand la fenêtre est masquée)
-      var fini = false;
+      let fini = false;
       function finir(valeur) {
         if (fini) return;
         fini = true;
@@ -191,21 +200,22 @@
         d.oncancel = null;
         if (d.open) d.close(valeur || '');
         if (valeur !== 'ok') return resolve(null);
-        var r = {};
+        const r = {};
         Object.keys(champs).forEach(function (k) {
+          const c = champs[k];
           r[k] =
-            champs[k].type === 'checkbox'
-              ? champs[k].checked
-              : champs[k].type === 'file'
-                ? Array.prototype.slice.call(champs[k].files || [])
-                : champs[k].value;
+            c instanceof HTMLInputElement && c.type === 'checkbox'
+              ? c.checked
+              : c instanceof HTMLInputElement && c.type === 'file'
+                ? Array.prototype.slice.call(c.files || [])
+                : c.value;
         });
         resolve(r);
       }
-      var form = d.querySelector('form');
+      const form = d.querySelector('form');
       form.onsubmit = function (e) {
         e.preventDefault();
-        var v = e.submitter ? e.submitter.value : 'ok';
+        const v = e.submitter ? e.submitter.value : 'ok';
         if (v === 'ok' && ok.disabled) return;
         finir(v);
       };
@@ -213,7 +223,7 @@
         finir(null);
       };
       // Annuler n'est pas un bouton d'envoi : Entrée dans un champ valide (bouton OK)
-      d.querySelector('[value=annuler]').onclick = function () {
+      annuler.onclick = function () {
         finir(null);
       };
       d.onclose = function () {
@@ -221,10 +231,10 @@
       };
       d.returnValue = '';
       d.showModal();
-      var premier = zone.querySelector('input,select,textarea');
+      const premier = zone.querySelector('input,select,textarea');
       if (premier) {
         premier.focus();
-        if (premier.select) premier.select();
+        if (premier instanceof HTMLInputElement || premier instanceof HTMLTextAreaElement) premier.select();
       }
     });
   }
@@ -262,7 +272,7 @@
         main.querySelectorAll('section, #attente').forEach(function (x) {
           x.remove();
         });
-        var p = el('p', 'ula-erreur', T('erreur.serveur', { message: e.message }));
+        const p = el('p', 'ula-erreur', T('erreur.serveur', { message: e.message }));
         main.appendChild(p);
       });
   }
@@ -280,19 +290,19 @@
       x.remove();
     });
     if (domaineSeul) {
-      var nom = nomDomaine(domaineSeul);
+      const nom = nomDomaine(domaineSeul);
       document.getElementById('titre').textContent = nom;
       document.title = nom + ' · ULA';
       document.getElementById('chapeau').textContent = T('domaine.chapeau');
-      var fil = document.querySelector('.fil');
+      const fil = document.querySelector('.fil');
       if (!fil.querySelector('a')) fil.insertBefore(lien('ULA', '/index.html'), document.getElementById('fil-courant'));
       document.getElementById('fil-courant').textContent = nom;
       main.appendChild(sectionCours(domaineSeul));
       return;
     }
     // Profils : volet latéral repliable dès qu'il en existe un ; sinon, accueil de création
-    var page = main.parentNode;
-    var ancien = page.querySelector(':scope > .ula-volet-profils');
+    const page = main.parentNode;
+    const ancien = page.querySelector(':scope > .ula-volet-profils');
     if (ancien) ancien.remove();
     page.classList.toggle('avec-volet', etat.profils.length > 0);
     if (etat.profils.length) {
@@ -301,7 +311,7 @@
     } else main.appendChild(sectionProfils());
     if (etat.profil) {
       main.appendChild(sectionCursus());
-      var so = sectionSoumissions();
+      const so = sectionSoumissions();
       if (so) main.appendChild(so);
     }
     // Soumissions reçues : seulement chez l'administrateur du catalogue (admin-soumissions.js)
@@ -309,7 +319,7 @@
     main.appendChild(sectionCatalogue());
     main.appendChild(sectionOutils());
     if (location.hash === '#catalogue') {
-      var s = document.getElementById('catalogue');
+      const s = document.getElementById('catalogue');
       if (s) s.scrollIntoView();
     }
   }
@@ -317,29 +327,29 @@
   /* -- Profils ------------------------------------------------------------------- */
 
   function sectionProfils() {
-    var s = el('section');
+    const s = el('section');
     s.appendChild(el('h2', null, T('profil.titre')));
     if (!etat.profils.length) {
       s.appendChild(el('p', null, T('profil.bienvenue')));
-      var form = el('form', 'ula-actions');
-      var champ = el('input');
+      const form = el('form', 'ula-actions');
+      const champ = el('input');
       champ.type = 'text';
       champ.value = etat.session;
       champ.setAttribute('aria-label', T('profil.nomAria'));
       champ.className = 'ula-champ';
-      var choix = el('select');
+      const choix = el('select');
       choix.className = 'ula-champ';
       choix.setAttribute('aria-label', T('profil.cursusAria'));
-      var aucun = el('option', null, T('profil.cursusAucun'));
+      const aucun = el('option', null, T('profil.cursusAucun'));
       aucun.value = '';
       choix.appendChild(aucun);
-      var caseL = el('label', 'ula-case');
-      var caseT = el('input');
+      const caseL = el('label', 'ula-case');
+      const caseT = el('input');
       caseT.type = 'checkbox';
       caseT.checked = true;
       caseL.appendChild(caseT);
       caseL.appendChild(document.createTextNode(' ' + T('profil.telecharger')));
-      var ok = el('button', 'ula-bouton principal', T('profil.creer'));
+      const ok = el('button', 'ula-bouton principal', T('profil.creer'));
       ok.type = 'submit';
       form.appendChild(champ);
       form.appendChild(choix);
@@ -347,7 +357,7 @@
       form.appendChild(ok);
       cursusExemples().then(function (liste) {
         liste.forEach(function (c) {
-          var o = el(
+          const o = el(
             'option',
             null,
             T('profil.cursusOption', { titre: c.titre, n: c.nombre, taille: taille(c.taille) }),
@@ -391,15 +401,15 @@
   }
 
   function voletProfils() {
-    var s = el('aside', 'volet-lateral ula-volet-profils');
+    const s = el('aside', 'volet-lateral ula-volet-profils');
     s.id = 'profils';
     s.setAttribute('aria-labelledby', 'profils-titre');
-    var titre = el('h2', null, T('profil.titrePluriel'));
+    const titre = el('h2', null, T('profil.titrePluriel'));
     titre.id = 'profils-titre';
     s.appendChild(titre);
-    var liste = el('div', 'ula-profils');
+    const liste = el('div', 'ula-profils');
     etat.profils.forEach(function (p) {
-      var b = el('button', 'ula-profil', p.nom);
+      const b = el('button', 'ula-profil', p.nom);
       b.title = p.nom;
       b.type = 'button';
       b.setAttribute('aria-pressed', String(p.nom === etat.profil));
@@ -411,7 +421,7 @@
     });
     s.appendChild(liste);
     s.appendChild(el('p', 'ula-note', etat.profil ? T('profil.actif', { nom: etat.profil }) : T('profil.choisir')));
-    var act2 = el('div', 'ula-actions');
+    const act2 = el('div', 'ula-actions');
     act2.appendChild(
       bouton(T('profil.nouveau'), 'discret', function () {
         return creerProfil('');
@@ -459,7 +469,7 @@
 
   function creerProfil(valeur) {
     return cursusExemples().then(function (liste) {
-      var options = [{ valeur: '', texte: T('profil.aucunCursus') }].concat(
+      const options = [{ valeur: '', texte: T('profil.aucunCursus') }].concat(
         liste.map(function (c) {
           return {
             valeur: c.id,
@@ -483,43 +493,46 @@
   }
 
   function creerProfil2(nom, cursus, telecharger) {
-    return api('POST', 'ula/profils', { nom: nom, cursus: cursus || null, telecharger: telecharger !== false }).then(
-      function (r) {
-        return charger().then(function () {
-          return compteRenduCursus(r.cursusExemple);
-        });
-      },
-    );
+    return api('POST', 'ula/profils', {
+      nom: nom,
+      cursus: cursus || null,
+      telecharger: telecharger !== false,
+    }).then(function (r) {
+      return charger().then(function () {
+        return compteRenduCursus(r.cursusExemple);
+      });
+    });
   }
 
   function compteRenduCursus(x) {
     if (!x) return;
     if (x.erreur) return demander({ titre: T('profil.cree'), texte: x.erreur, seulementOk: true });
-    if (x.telechargement) suivreTravail();
-    var texte = Tn('cursus.pret', x.cours, {
-      titre: x.titre,
-      dossiers: x.dossiers
+    const c = x;
+    if (c.telechargement) suivreTravail();
+    let texte = Tn('cursus.pret', c.cours, {
+      titre: c.titre,
+      dossiers: c.dossiers
         .map(function (d) {
           return d.split('/').pop();
         })
         .join(', '),
     });
-    if (x.telechargement) texte += '\n' + Tn('cursus.telechargement', x.aTelecharger);
-    else if (x.aTelecharger) texte += '\n' + Tn('cursus.restants', x.aTelecharger);
+    if (c.telechargement) texte += '\n' + Tn('cursus.telechargement', c.aTelecharger);
+    else if (c.aTelecharger) texte += '\n' + Tn('cursus.restants', c.aTelecharger);
     return demander({ titre: T('cursus.pretTitre'), texte: texte, seulementOk: true });
   }
 
   /* Mises à jour des cours installés : le serveur les cherche de lui-même (au démarrage,
      puis toutes les 6 heures) et les télécharge en arrière-plan ; l'accueil regarde de
      temps en temps s'il y a un travail en cours pour en montrer l'avancement. */
-  var infosMaj = null; // dernier état connu (verification, misAJour)
-  var guet = null;
+  let infosMaj = null; // dernier état connu (verification, misAJour)
+  let guet = null;
   function nombreMisAJour(t) {
     return t && t.misAJour ? t.misAJour.length : 0;
   }
   function lireTravail() {
     return api('GET', 'ula/catalogue/travail').then(function (t) {
-      var avant = nombreMisAJour(infosMaj);
+      const avant = nombreMisAJour(infosMaj);
       infosMaj = t;
       if (t.actif) suivreTravail();
       else if (nombreMisAJour(t) > avant) {
@@ -541,13 +554,13 @@
     return api('POST', 'ula/catalogue/verifier').then(function (t) {
       infosMaj = t;
       if (t.actif) return suivreTravail();
-      var v = t.verification;
+      const v = t.verification;
       if (v && v.erreur) throw new Error(T('maj.erreur', { message: v.erreur }));
       return demander({ titre: T('maj.titre'), texte: T('maj.aJour'), seulementOk: true });
     });
   }
   function noteMisesAJour() {
-    var faits = (infosMaj && infosMaj.misAJour) || [];
+    const faits = (infosMaj && infosMaj.misAJour) || [];
     if (!faits.length) return null;
     return el(
       'p',
@@ -564,22 +577,24 @@
 
   // Bandeau des téléchargements en arrière-plan (cursus exemple, « Tout télécharger »,
   // mises à jour des cours)
-  var suivi = null;
+  let suivi = null;
   function suivreTravail() {
     if (suivi) return;
-    var bandeau = el('p', 'ula-attente');
+    const bandeau = el('p', 'ula-attente');
     bandeau.id = 'ula-travail';
     main.insertBefore(bandeau, main.querySelector('section'));
     suivi = setInterval(function () {
       api('GET', 'ula/catalogue/travail')
         .then(function (t) {
-          var b = document.getElementById('ula-travail') || bandeau;
+          const b = document.getElementById('ula-travail') || bandeau;
           if (!b.isConnected) main.insertBefore(b, main.querySelector('section'));
           infosMaj = t;
           if (t.actif) {
             b.textContent =
-              T(t.motif === 'maj' ? 'travail.maj' : 'travail.progression', { fait: t.faits + t.deja, total: t.total }) +
-              (t.enCours ? ' · ' + t.enCours + '…' : '');
+              T(t.motif === 'maj' ? 'travail.maj' : 'travail.progression', {
+                fait: t.faits + t.deja,
+                total: t.total,
+              }) + (t.enCours ? ' · ' + t.enCours + '…' : '');
             return;
           }
           clearInterval(suivi);
@@ -618,34 +633,35 @@
     return liste;
   }
   function libelleDossier(chemin) {
-    var segs = chemin.split('/');
+    const segs = chemin.split('/');
     return segs.length === 1 ? T('cursus.racine') : segs.slice(1).join(' › ');
   }
 
   function resumeProgression(id) {
-    var m = progression[id];
+    const m = progression[id];
     if (!m) return '';
-    var faits = m.quiz.filter(function (q) {
+    const faits = m.quiz.filter(function (q) {
       return q.tentatives && q.tentatives.nombre;
     }).length;
-    var t = (m.travaux || []).filter(function (x) {
+    const t = (m.travaux || []).filter(function (x) {
       return x.commences;
     }).length;
-    var parts = [];
+    const parts = [];
+    const travaux = m.travaux || [];
     if (m.quiz.length) parts.push(T('cursus.quizFaits', { faits: faits, total: m.quiz.length }));
-    if ((m.travaux || []).length) parts.push(T('cursus.tdCommences', { faits: t, total: m.travaux.length }));
+    if (travaux.length) parts.push(T('cursus.tdCommences', { faits: t, total: travaux.length }));
     return parts.join(' · ');
   }
 
   // Menu « ⋯ » d'un bloc ou d'un cours : les actions rares (renommer, déplacer…)
   // restent à portée sans encombrer les boutons des cours
   function menuActions(boutons, libelle) {
-    var d = el('details', 'ula-menu');
-    var s = el('summary', 'ula-menu-bouton', '⋯');
+    const d = el('details', 'ula-menu');
+    const s = el('summary', 'ula-menu-bouton', '⋯');
     s.title = libelle || T('cursus.actions');
     s.setAttribute('aria-label', libelle || T('cursus.actions'));
     d.appendChild(s);
-    var liste = el('div', 'ula-menu-liste');
+    const liste = el('div', 'ula-menu-liste');
     boutons.forEach(function (b) {
       b.addEventListener('click', function () {
         d.open = false;
@@ -669,7 +685,7 @@
 
   // Actions d'un dossier, d'un cours ou d'un cours de l'espace (menu « ⋯ »)
   function actionsNoeud(n) {
-    var b = [];
+    const b = [];
     if (n.type === 'dossier') {
       b.push(
         bouton(T('cursus.ajouterCours'), null, function () {
@@ -717,7 +733,7 @@
     );
     b.push(
       bouton(T('cursus.deplacer'), null, function () {
-        var choix = dossiers(cursus.arbre)
+        const choix = dossiers(cursus.arbre)
           .filter(function (d) {
             return (
               d !== n.chemin && d.indexOf(n.chemin + '/') !== 0 && d !== n.chemin.split('/').slice(0, -1).join('/')
@@ -760,12 +776,13 @@
   // Avec href, le cours s'ouvre ; avec action (cours absent : téléchargement), elle
   // est lancée au clic.
   function boutonCours(o) {
-    var x = o.href ? lien('', o.href, 'ula-cours-bouton') : el('button', 'ula-cours-bouton');
+    // Lien ou bouton : `disabled` ne sert qu'au bouton (sans effet sur un lien)
+    const x = o.href ? lien('', o.href, 'ula-cours-bouton') : el('button', 'ula-cours-bouton');
     if (!o.href) x.type = 'button';
     if (o.teinte) x.dataset.matiere = o.teinte;
     if (o.absent) x.classList.add('absent');
     x.appendChild(el('span', 'ula-pastille'));
-    var t = el('span', 'ula-cours-texte');
+    const t = el('span', 'ula-cours-texte');
     t.appendChild(el('span', 'ula-cours-titre', o.titre));
     if (o.info) t.appendChild(el('span', 'ula-cours-info', o.info));
     x.appendChild(t);
@@ -785,12 +802,12 @@
   }
 
   function itemCursus(n) {
-    var li = el('li', 'ula-item');
-    var b;
+    const li = el('li', 'ula-item');
+    let b;
     if (n.type === 'lien') {
-      var c = coursInstalle(n.cours);
+      const c = coursInstalle(n.cours);
       if (c) {
-        var info = resumeProgression(n.cours);
+        const info = resumeProgression(n.cours);
         b = boutonCours({
           titre: c.titre,
           teinte: c.teinte,
@@ -827,7 +844,7 @@
   }
 
   function nombreCours(n) {
-    var k = 0;
+    let k = 0;
     (function p(x) {
       (x.enfants || []).forEach(function (e) {
         if (e.type === 'dossier') p(e);
@@ -839,8 +856,8 @@
 
   // En-tête d'un bloc : titre, ligne d'information, menu « ⋯ » éventuel
   function teteBloc(niveau, titre, info, menu) {
-    var tete = el('div', 'ula-bloc-tete');
-    var titres = el('div', 'ula-bloc-titres');
+    const tete = el('div', 'ula-bloc-tete');
+    const titres = el('div', 'ula-bloc-titres');
     titres.appendChild(el(niveau, null, titre));
     if (info) titres.appendChild(el('p', 'ula-cours-info', info));
     tete.appendChild(titres);
@@ -854,7 +871,7 @@
   // colonnes. Un gros dossier occupe une bande entière, les petits se placent côte à
   // côte ; le dernier bloc d'une ligne s'élargit jusqu'au bord : ni trou, ni bloc
   // court à côté d'un bloc haut, et l'ordre est gardé.
-  var observateur = window.ResizeObserver
+  const observateur = window.ResizeObserver
     ? new ResizeObserver(function (entrees) {
         entrees.forEach(function (e) {
           repartir(e.target);
@@ -862,23 +879,23 @@
       })
     : null;
   function repartir(grille) {
-    var colonnes = getComputedStyle(grille).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-    var ligne = 0,
+    const colonnes = getComputedStyle(grille).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    let ligne = 0,
       dernier = null;
     function etendre(b, place) {
       if (b && place > 0) b.style.gridColumn = 'span ' + (parseInt(b.dataset.span, 10) + place);
     }
     Array.prototype.forEach.call(grille.children, function (b) {
-      var n = Math.max(1, Math.min(colonnes, parseInt(b.dataset.cours, 10) || 1));
+      const n = Math.max(1, Math.min(colonnes, parseInt(b.dataset.cours, 10) || 1));
       // Le bloc ne tient plus sur la ligne : le précédent s'élargit jusqu'au bord,
       // et celui-ci ouvre la ligne suivante (l'ordre du cursus est gardé)
       if (ligne + n > colonnes) {
         etendre(dernier, colonnes - ligne);
         ligne = 0;
       }
-      b.dataset.span = n;
+      b.dataset.span = String(n);
       b.style.gridColumn = 'span ' + n;
-      b.style.setProperty('--colonnes', n);
+      b.style.setProperty('--colonnes', String(n));
       ligne += n;
       dernier = b;
       if (ligne === colonnes) {
@@ -910,19 +927,19 @@
   }
   function enregistrerOrdre(grille) {
     repartir(grille);
-    var noms = blocsOrdonnables(grille).map(function (b) {
+    const noms = blocsOrdonnables(grille).map(function (b) {
       return b.dataset.nom;
     });
     return api('POST', 'ula/cursus/order', { names: noms }).then(charger);
   }
   function actionsOrdre(bloc, place) {
-    var b = [];
+    const b = [];
     if (!place.premier)
       b.push(
         bouton(T('cursus.afficherAvant'), null, function () {
-          var grille = bloc.parentNode;
-          var liste = blocsOrdonnables(grille);
-          var i = liste.indexOf(bloc);
+          const grille = bloc.parentNode;
+          const liste = blocsOrdonnables(grille);
+          const i = liste.indexOf(bloc);
           if (i > 0) grille.insertBefore(bloc, liste[i - 1]);
           return enregistrerOrdre(grille);
         }),
@@ -930,29 +947,31 @@
     if (!place.dernier)
       b.push(
         bouton(T('cursus.afficherApres'), null, function () {
-          var grille = bloc.parentNode;
-          var liste = blocsOrdonnables(grille);
-          var i = liste.indexOf(bloc);
+          const grille = bloc.parentNode;
+          const liste = blocsOrdonnables(grille);
+          const i = liste.indexOf(bloc);
           if (i >= 0 && i < liste.length - 1) grille.insertBefore(bloc, liste[i + 1].nextSibling);
           return enregistrerOrdre(grille);
         }),
       );
     return b;
   }
-  var blocGlisse = null;
+  let blocGlisse = null;
   function rendreDeplacable(bloc, tete, nom) {
     bloc.dataset.nom = nom;
     tete.draggable = true;
     tete.classList.add('ula-poignee');
     tete.title = T('cursus.glisserBloc');
     tete.addEventListener('dragstart', function (e) {
-      if (e.target.closest && e.target.closest('.ula-menu')) return e.preventDefault();
+      const cible = e.target;
+      if (cible.closest && cible.closest('.ula-menu')) return e.preventDefault();
+      const transfert = e.dataTransfer;
       blocGlisse = bloc;
       bloc.classList.add('ula-glisse');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', nom);
+      transfert.effectAllowed = 'move';
+      transfert.setData('text/plain', nom);
       try {
-        e.dataTransfer.setDragImage(bloc, 24, 18);
+        transfert.setDragImage(bloc, 24, 18);
       } catch (err) {
         /* image par défaut */
       }
@@ -966,14 +985,14 @@
     });
     // Côté du dépôt : la moitié haute-gauche du bloc visé place avant, l'autre après
     function avant(e) {
-      var r = bloc.getBoundingClientRect();
+      const r = bloc.getBoundingClientRect();
       return (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height < 1;
     }
     bloc.addEventListener('dragover', function (e) {
       if (!blocGlisse || blocGlisse === bloc || blocGlisse.parentNode !== bloc.parentNode) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      var a = avant(e);
+      const a = avant(e);
       bloc.classList.toggle('ula-depot-avant', a);
       bloc.classList.toggle('ula-depot-apres', !a);
     });
@@ -983,8 +1002,8 @@
     bloc.addEventListener('drop', function (e) {
       if (!blocGlisse || blocGlisse === bloc || blocGlisse.parentNode !== bloc.parentNode) return;
       e.preventDefault();
-      var glisse = blocGlisse;
-      var grille = bloc.parentNode;
+      const glisse = blocGlisse;
+      const grille = bloc.parentNode;
       bloc.classList.remove('ula-depot-avant', 'ula-depot-apres');
       grille.insertBefore(glisse, avant(e) ? bloc : bloc.nextSibling);
       enregistrerOrdre(grille).catch(afficherErreur);
@@ -994,12 +1013,12 @@
   // Bloc d'un dossier du cursus : ses cours en grille de boutons, puis ses sous-dossiers.
   // place (blocs de la racine) : { premier, dernier } pour l'ordre des blocs (2.14.1)
   function blocDossier(n, sous, place) {
-    var bloc = el(sous ? 'div' : 'li', sous ? 'ula-sous-bloc' : 'ula-bloc');
-    var k = nombreCours(n);
-    if (!sous) bloc.dataset.cours = k;
-    var actions = actionsNoeud(n);
+    const bloc = el(sous ? 'div' : 'li', sous ? 'ula-sous-bloc' : 'ula-bloc');
+    const k = nombreCours(n);
+    if (!sous) bloc.dataset.cours = String(k);
+    let actions = actionsNoeud(n);
     if (place) actions = actions.concat(actionsOrdre(bloc, place));
-    var tete = teteBloc(
+    const tete = teteBloc(
       sous ? 'h4' : 'h3',
       n.nom,
       Tn('cursus.nbCours', k),
@@ -1007,12 +1026,12 @@
     );
     bloc.appendChild(tete);
     if (place) rendreDeplacable(bloc, tete, n.nom);
-    var enfants = n.enfants || [];
-    var cours = enfants.filter(function (e) {
+    const enfants = n.enfants || [];
+    const cours = enfants.filter(function (e) {
       return e.type !== 'dossier';
     });
     if (cours.length) {
-      var ul = el('ul', 'ula-boutons');
+      const ul = el('ul', 'ula-boutons');
       cours.forEach(function (e) {
         ul.appendChild(itemCursus(e));
       });
@@ -1030,33 +1049,33 @@
   }
 
   function sectionCursus() {
-    var s = el('section');
+    const s = el('section');
     s.id = 'cursus-section';
     s.appendChild(el('h2', null, T('cursus.titre')));
-    var a = cursus.arbre;
+    const a = cursus.arbre;
     if (!a || !a.enfants.length) {
       s.appendChild(el('p', null, T('cursus.vide')));
     } else {
-      var blocs = el('ul', 'ula-blocs ula-adaptatif');
+      const blocs = el('ul', 'ula-blocs ula-adaptatif');
       // Les cours rangés à la racine de l'espace forment leur propre bloc, en tête
-      var aLaRacine = a.enfants.filter(function (e) {
+      const aLaRacine = a.enfants.filter(function (e) {
         return e.type !== 'dossier';
       });
       if (aLaRacine.length) {
-        var r = el('li', 'ula-bloc');
+        const r = el('li', 'ula-bloc');
         r.appendChild(teteBloc('h3', T('cursus.horsDossier'), Tn('cursus.nbCours', aLaRacine.length), null));
-        var ul = el('ul', 'ula-boutons');
+        const ul = el('ul', 'ula-boutons');
         aLaRacine.forEach(function (e) {
           ul.appendChild(itemCursus(e));
         });
         r.appendChild(ul);
-        r.dataset.cours = aLaRacine.length;
+        r.dataset.cours = String(aLaRacine.length);
         blocs.appendChild(r);
       }
       // Un dossier sans aucun cours mais qui contient des fichiers (papiers, logiciel…)
       // n'est pas une partie du cursus : il ne prend pas de bloc, juste un bouton discret
-      var autres = [];
-      var dossiers = [];
+      const autres = [];
+      const dossiers = [];
       a.enfants
         .filter(function (e) {
           return e.type === 'dossier';
@@ -1074,7 +1093,7 @@
         ajusterBlocs(blocs);
       }
       if (autres.length) {
-        var ligne = el('div', 'ula-actions ula-autres');
+        const ligne = el('div', 'ula-actions ula-autres');
         ligne.appendChild(el('span', 'ula-cours-info', T('cursus.autresDossiers')));
         autres.forEach(function (d) {
           ligne.appendChild(
@@ -1086,8 +1105,8 @@
         s.appendChild(ligne);
       }
     }
-    var act = el('div', 'ula-actions');
-    var manquants = [];
+    const act = el('div', 'ula-actions');
+    const manquants = [];
     (function p(n) {
       if (n && n.type === 'lien' && !coursInstalle(n.cours)) manquants.push(n.cours);
       ((n && n.enfants) || []).forEach(p);
@@ -1126,14 +1145,14 @@
   function ajouterCours(id, dossier) {
     if (!etat.profil)
       return demander({ titre: T('cursus.ajouterTitre'), texte: T('cursus.choisirProfil'), seulementOk: true });
-    var champs = [];
+    const champs = [];
     if (!id) {
-      var dejaLa = {};
+      const dejaLa = {};
       (function p(n) {
         if (n.type === 'lien') dejaLa[n.cours] = true;
         (n.enfants || []).forEach(p);
       })(cursus.arbre || {});
-      var choix = etat.cours
+      const choix = etat.cours
         .filter(function (c) {
           return !dejaLa[c.id];
         })
@@ -1165,13 +1184,13 @@
 
   /* -- Soumissions de cours (« Soumettre ce cours », « Mes soumissions ») --------------- */
 
-  var soumissions = [];
-  var ACTIFS = { verification: 1, correction: 1, envoi: 1 };
-  var OUTILS_IA = ['', 'Claude', 'ChatGPT', 'Gemini', 'other'];
+  let soumissions = [];
+  const ACTIFS = { verification: 1, correction: 1, envoi: 1 };
+  const OUTILS_IA = ['', 'Claude', 'ChatGPT', 'Gemini', 'other'];
 
   function duree(ms) {
     if (ms == null) return '';
-    var m = Math.round(ms / 60000);
+    const m = Math.round(ms / 60000);
     return m < 1
       ? Math.max(1, Math.round(ms / 1000)) + ' s'
       : m < 60
@@ -1188,10 +1207,10 @@
 
   function resumeGenerations(g, court) {
     if (!g.length) return T(court ? 'soumettre.aucuneMesureCourt' : 'soumettre.aucuneMesure');
-    var ia = {};
-    var total = 0;
+    const ia = {};
+    let total = 0;
     g.forEach(function (x) {
-      var cle = (x.fournisseur || '?') + (x.modele ? ' · ' + x.modele : '') + (x.effort ? ' · ' + x.effort : '');
+      const cle = (x.fournisseur || '?') + (x.modele ? ' · ' + x.modele : '') + (x.effort ? ' · ' + x.effort : '');
       ia[cle] = (ia[cle] || 0) + 1;
       total += x.dureeMs || 0;
     });
@@ -1208,7 +1227,7 @@
 
   function soumettre(n) {
     return api('GET', 'ula/soumissions/apercu?chemin=' + encodeURIComponent(n.chemin)).then(function (a) {
-      var f = a.fiche || {};
+      const f = a.fiche || {};
       return demander({
         titre: T('soumettre.titre', { nom: n.nom }),
         texte: T('soumettre.texte') + '\n\n' + resumeGenerations(a.generations || []),
@@ -1275,7 +1294,7 @@
 
   // Titres des cours liés dans le cursus (id → titre), pour les listes proposées
   function titresDuCursus() {
-    var t = {};
+    const t = {};
     (function p(n) {
       if (!n) return;
       if (n.type === 'lien') t[n.cours] = (coursInstalle(n.cours) || {}).titre || n.nom;
@@ -1286,26 +1305,26 @@
 
   /* Proposer un dossier du cursus comme pack ou comme cursus du catalogue */
   function proposerListe(n, type) {
-    var titre = T(type === 'pack' ? 'liste.titrePack' : 'liste.titreCursus', { nom: n.nom });
+    const titre = T(type === 'pack' ? 'liste.titrePack' : 'liste.titreCursus', { nom: n.nom });
     return api('GET', 'ula/soumissions/apercu-liste?type=' + type + '&chemin=' + encodeURIComponent(n.chemin)).then(
       function (a) {
         if (a.problemes.length)
           return demander({ titre: titre, texte: a.problemes.concat(a.avertissements).join('\n'), seulementOk: true });
-        var titres = titresDuCursus();
-        var nom = function (id) {
+        // Sans problème, le contenu est composé
+        const contenu = a.contenu;
+        const titres = titresDuCursus();
+        const nom = function (id) {
           return titres[id] || id;
         };
-        var lignes = [];
+        const lignes = [];
         if (type === 'pack')
-          lignes.push(
-            Tn('liste.coursRepris', a.contenu.cours.length) + ' ' + a.contenu.cours.map(nom).join(', ') + '.',
-          );
+          lignes.push(Tn('liste.coursRepris', contenu.cours.length) + ' ' + contenu.cours.map(nom).join(', ') + '.');
         else
-          a.contenu.packs.forEach(function (p) {
+          contenu.packs.forEach(function (p) {
             lignes.push('• ' + p.dossier + ' : ' + p.cours.map(nom).join(', ') + '.');
           });
-        var champs = [{ nom: 'titre', libelle: T('liste.titre'), valeur: a.contenu.titre }];
-        if (type === 'pack') champs.push({ nom: 'dossier', libelle: T('liste.dossier'), valeur: a.contenu.dossier });
+        const champs = [{ nom: 'titre', libelle: T('liste.titre'), valeur: contenu.titre }];
+        if (type === 'pack') champs.push({ nom: 'dossier', libelle: T('liste.dossier'), valeur: contenu.dossier });
         champs.push(
           { nom: 'description', libelle: T('proposer.description'), long: true },
           { nom: 'origine', libelle: T('liste.origine') },
@@ -1340,12 +1359,12 @@
   }
 
   /* Proposer des cours de profs (fichiers bruts) à l'administrateur */
-  var SOURCES_MAX = 50 * 1024 * 1024;
-  var SOURCES_TYPES =
+  const SOURCES_MAX = 50 * 1024 * 1024;
+  const SOURCES_TYPES =
     '.pdf,.ppt,.pptx,.pps,.ppsx,.doc,.docx,.odt,.odp,.ods,.xls,.xlsx,.csv,.rtf,.txt,.md,.tex,.png,.jpg,.jpeg,.gif,.webp,.svg,.c,.h,.cpp,.hpp,.java,.py,.ipynb,.js,.ts,.sql,.sh,.html,.htm,.css,.json,.xml,.yml,.yaml';
   function base64(fichier) {
     return new Promise(function (resolve, reject) {
-      var r = new FileReader();
+      const r = new FileReader();
       r.onload = function () {
         resolve(String(r.result).split(',')[1] || '');
       };
@@ -1378,11 +1397,15 @@
       ],
       ok: T('soumettre.verifier'),
       valider: function (c) {
-        return c.droits.checked && c.personnel.checked && c.titre.value.trim() !== '' && c.fichiers.files.length > 0;
+        const droits = c.droits;
+        const personnel = c.personnel;
+        const fichiers = c.fichiers;
+        return droits.checked && personnel.checked && c.titre.value.trim() !== '' && fichiers.files.length > 0;
       },
     }).then(function (r) {
       if (!r) return;
-      var total = r.fichiers.reduce(function (t, f) {
+      const fichiers = r.fichiers;
+      const total = fichiers.reduce(function (t, f) {
         return t + f.size;
       }, 0);
       if (total > SOURCES_MAX) throw new Error(T('sources.tropGros', { mo: Math.round(total / 1048576) }));
@@ -1399,7 +1422,7 @@
         declarations: { droits: r.droits === true, personnel: r.personnel === true },
       }).then(function (s) {
         // Fichiers un par un, puis vérification ; un échec annule l'envoi
-        return r.fichiers
+        return fichiers
           .reduce(function (suite, f) {
             return suite.then(function () {
               return base64(f).then(function (d) {
@@ -1423,7 +1446,7 @@
 
   /* Onglet « Mes cours » du catalogue : les cours créés dans l'espace du profil */
   function coursPersonnels() {
-    var l = [];
+    const l = [];
     (function p(n) {
       if (!n) return;
       if (n.type === 'perso') l.push(n);
@@ -1440,25 +1463,25 @@
   }
   function remplirMesCours(z) {
     z.appendChild(el('p', null, T('mesCours.intro')));
-    var act = el('div', 'ula-actions');
+    const act = el('div', 'ula-actions');
     act.appendChild(bouton(T('sources.proposer'), null, proposerSources));
     z.appendChild(act);
-    var persos = coursPersonnels();
+    const persos = coursPersonnels();
     if (!persos.length) {
       z.appendChild(el('p', 'ula-vide', T('mesCours.aucun')));
       return;
     }
-    var ul = el('ul', 'ula-cartes');
+    const ul = el('ul', 'ula-cartes');
     persos.forEach(function (n) {
-      var li = el('li', 'ula-carte');
-      var x = soumissionDuCours(n.chemin);
+      const li = el('li', 'ula-carte');
+      const x = soumissionDuCours(n.chemin);
       if (x) li.appendChild(el('span', 'ula-etat ula-etat-' + x.etat, T('etatSoumission.' + x.etat)));
-      var h = el('h3');
+      const h = el('h3');
       h.appendChild(lien(n.nom, urlPage(n.chemin + '/generated_courses/index.html')));
       li.appendChild(h);
-      var parent = n.chemin.split('/').slice(0, -1).join('/');
+      const parent = n.chemin.split('/').slice(0, -1).join('/');
       li.appendChild(el('p', 'ula-cours-info', T('mesCours.rangeDans', { dossier: libelleDossier(parent) })));
-      var a = el('div', 'ula-actions');
+      const a = el('div', 'ula-actions');
       if (!x || x.etat === 'refusee')
         a.appendChild(
           bouton(T(x ? 'mesCours.resoumettre' : 'cursus.soumettre'), 'principal', function () {
@@ -1487,25 +1510,25 @@
     return api('GET', 'ula/soumissions')
       .then(function (r) {
         soumissions = r.soumissions || [];
-        var ancienne = document.getElementById('soumissions');
-        var nouvelle = sectionSoumissions();
+        const ancienne = document.getElementById('soumissions');
+        const nouvelle = sectionSoumissions();
         if (ancienne && nouvelle) ancienne.replaceWith(nouvelle);
         else if (ancienne) ancienne.remove();
         else if (nouvelle) {
-          var apres = document.getElementById('cursus-section');
+          const apres = document.getElementById('cursus-section');
           if (apres && apres.nextSibling) main.insertBefore(nouvelle, apres.nextSibling);
           else main.appendChild(nouvelle);
         }
         ouvrirDepuisAncre();
         suivreSoumissions();
         // L'onglet « Mes cours » montre l'état de la soumission de chaque cours
-        var cat = document.getElementById('catalogue');
+        const cat = document.getElementById('catalogue');
         if (cat && vueCatalogue === 'mes') cat.replaceWith(sectionCatalogue());
       })
       .catch(function () {});
   }
 
-  var suiviSoumissions = null;
+  let suiviSoumissions;
   function suivreSoumissions() {
     clearTimeout(suiviSoumissions);
     if (
@@ -1525,7 +1548,7 @@
 
   function sectionSoumissions() {
     if (!soumissions.length) return null;
-    var s = el('section');
+    const s = el('section');
     s.id = 'soumissions';
     s.appendChild(el('h2', null, T('soumissions.titre')));
     s.appendChild(el('p', 'ula-note', T('soumissions.aide')));
@@ -1536,15 +1559,15 @@
   }
 
   function carteSoumission(x) {
-    var d = el('details', 'ula-soumission');
+    const d = el('details', 'ula-soumission');
     d.id = 'soumission-' + x.id;
     d.dataset.etat = x.etat;
     if (ouvertes[x.id] || ACTIFS[x.etat] || x.etat === 'suspendue' || x.cadre) d.open = true;
     d.addEventListener('toggle', function () {
       ouvertes[x.id] = d.open;
     });
-    var sorte = x.type || 'cours';
-    var sum = el('summary');
+    const sorte = x.type || 'cours';
+    const sum = el('summary');
     sum.appendChild(el('span', 'ula-soumission-titre', x.fiche.titre));
     if (sorte !== 'cours') sum.appendChild(el('span', 'ula-sorte', T('sorte.' + sorte)));
     sum.appendChild(el('span', 'ula-etat ula-etat-' + x.etat, T('etatSoumission.' + x.etat)));
@@ -1553,7 +1576,7 @@
 
     // Suspendue : les trois choix
     if (x.etat === 'suspendue' && x.suspension) {
-      var b = el('div', 'ula-suspension');
+      const b = el('div', 'ula-suspension');
       b.appendChild(
         el(
           'p',
@@ -1569,16 +1592,16 @@
           ),
         ),
       );
-      var ul = el('ul');
+      const ul = el('ul');
       x.suspension.problemes.slice(0, 15).forEach(function (p) {
         ul.appendChild(el('li', null, p));
       });
       if (x.suspension.problemes.length > 15)
         ul.appendChild(el('li', null, T('soumissions.etAutres', { n: x.suspension.problemes.length - 15 })));
       b.appendChild(ul);
-      var actions = el('div', 'ula-actions');
+      const actions = el('div', 'ula-actions');
       if (x.suspension.raison === 'python') {
-        var py = lien(T('soumissions.installerPython'), 'https://www.python.org/downloads/', 'ula-bouton principal');
+        const py = lien(T('soumissions.installerPython'), 'https://www.python.org/downloads/', 'ula-bouton principal');
         py.target = '_blank';
         py.rel = 'noopener';
         actions.appendChild(py);
@@ -1608,7 +1631,7 @@
       d.appendChild(b);
     }
     if (x.etat === 'prete') {
-      var pr = el('div', x.erreurEnvoi ? 'ula-suspension' : null);
+      const pr = el('div', x.erreurEnvoi ? 'ula-suspension' : null);
       pr.appendChild(
         el(
           'p',
@@ -1616,7 +1639,7 @@
           x.erreurEnvoi ? T('soumissions.erreurEnvoi', { erreur: x.erreurEnvoi }) : T('soumissions.prete'),
         ),
       );
-      var ap = el('div', 'ula-actions');
+      const ap = el('div', 'ula-actions');
       if (x.erreurEnvoi) {
         ap.appendChild(
           bouton(T('soumissions.reessayer'), 'principal', function () {
@@ -1638,9 +1661,9 @@
       d.appendChild(pr);
     }
     if (x.etat === 'brouillon') {
-      var br = el('div', 'ula-suspension');
+      const br = el('div', 'ula-suspension');
       br.appendChild(el('p', null, T('soumissions.brouillon')));
-      var ab = el('div', 'ula-actions');
+      const ab = el('div', 'ula-actions');
       ab.appendChild(
         bouton(T('soumissions.annuler'), null, function () {
           return agirSoumission(x.id, 'annuler');
@@ -1650,7 +1673,7 @@
       d.appendChild(br);
     }
     if (x.distant) {
-      var ds = el('div', 'ula-distant');
+      const ds = el('div', 'ula-distant');
       ds.appendChild(el('p', null, T('soumissions.numero', { id: x.distant.id, etat: T('etatSoumission.' + x.etat) })));
       if (x.distant.analyse && x.distant.analyse.recommandation)
         ds.appendChild(
@@ -1669,7 +1692,7 @@
         ds.appendChild(el('p', 'ula-message', T('soumissions.resultat', { titre: x.distant.resultat.titre })));
       if (x.distant.verifie)
         ds.appendChild(el('p', 'ula-note', T('soumissions.verifie', { date: dateHeure(x.distant.verifie) })));
-      var ad = el('div', 'ula-actions');
+      const ad = el('div', 'ula-actions');
       ad.appendChild(
         bouton(T('soumissions.actualiser'), null, function () {
           return agirSoumission(x.id, 'actualiser');
@@ -1679,7 +1702,7 @@
       d.appendChild(ds);
     }
     if (x.etat === 'correction' && x.correction) {
-      var c = el('div', 'ula-suspension');
+      const c = el('div', 'ula-suspension');
       c.appendChild(el('p', null, T('soumissions.correction')));
       if (x.correction.journal && x.correction.journal.length)
         c.appendChild(el('p', 'ula-note', x.correction.journal[x.correction.journal.length - 1]));
@@ -1689,16 +1712,16 @@
     // Étapes de la vérification
     if (x.etapes && x.etapes.length) {
       d.appendChild(el('h3', null, T('soumissions.verification')));
-      var ol = el('ol', 'ula-etapes');
+      const ol = el('ol', 'ula-etapes');
       x.etapes.forEach(function (e) {
-        var li = el('li');
+        const li = el('li');
         li.dataset.etat = e.etat;
         li.appendChild(el('span', 'ula-etape-nom', e.libelle));
         li.appendChild(el('span', 'ula-note', T('etatEtape.' + e.etat)));
         if (e.detail && e.detail.length) {
-          var dd = el('details');
+          const dd = el('details');
           dd.appendChild(el('summary', null, T('soumissions.detail', { n: e.detail.length })));
-          var pre = el('pre', null, e.detail.join('\n'));
+          const pre = el('pre', null, e.detail.join('\n'));
           dd.appendChild(pre);
           li.appendChild(dd);
         }
@@ -1709,12 +1732,12 @@
 
     // Informations envoyées avec le cours
     d.appendChild(el('h3', null, T('soumissions.infos')));
-    var m = x.manifeste || {};
-    var dl = el('dl', 'ula-infos');
+    const m = x.manifeste || {};
+    const dl = el('dl', 'ula-infos');
     function ligne(k, v) {
       if (v == null || v === '') return;
       dl.appendChild(el('dt', null, T(k)));
-      dl.appendChild(el('dd', null, v));
+      dl.appendChild(el('dd', null, String(v)));
     }
     if (x.fiche.domaine) ligne('proposer.domaine', nomDomaine(x.fiche.domaine));
     ligne('proposer.niveau', x.fiche.niveau);
@@ -1725,8 +1748,8 @@
     ligne('sources.etablissement', x.fiche.etablissement);
     ligne('sources.attentes', x.fiche.attentes);
     if (m.contenu) {
-      var titres = m.titres || {};
-      var nomCours = function (id) {
+      const titres = m.titres || {};
+      const nomCours = function (id) {
         return titres[id] || id;
       };
       if (m.contenu.cours) ligne('liste.cours', m.contenu.cours.map(nomCours).join(', '));
@@ -1744,7 +1767,7 @@
           })
           .join(', '),
       );
-    var dec = m.declare || {};
+    const dec = m.declare || {};
     ligne('soumettre.outil', dec.outil === 'other' ? T('soumettre.outilAutre') : dec.outil);
     ligne('soumettre.modele', dec.modele);
     ligne('soumettre.effort', dec.effort);
@@ -1754,8 +1777,8 @@
     ligne('soumissions.mesurees', resumeGenerations(m.generations || [], true));
     d.appendChild(dl);
     if ((m.generations || []).length) {
-      var t = el('table', 'ula-generations');
-      var th = el('tr');
+      const t = el('table', 'ula-generations');
+      const th = el('tr');
       [
         'soumissions.colFichier',
         'soumissions.colIa',
@@ -1768,7 +1791,7 @@
       });
       t.appendChild(th);
       m.generations.forEach(function (g) {
-        var tr = el('tr');
+        const tr = el('tr');
         [g.fichier, g.fournisseur, g.modele, g.effort, duree(g.dureeMs), (g.ressources || []).join(', ')].forEach(
           function (v) {
             tr.appendChild(el('td', null, v == null ? '' : String(v)));
@@ -1781,12 +1804,12 @@
 
     // Historique complet
     d.appendChild(el('h3', null, T('soumissions.historique')));
-    var h = el('ol', 'ula-historique');
+    const h = el('ol', 'ula-historique');
     x.historique
       .slice()
       .reverse()
       .forEach(function (e) {
-        var li = el('li');
+        const li = el('li');
         li.appendChild(el('time', 'ula-note', dateHeure(e.date)));
         li.appendChild(el('span', null, ' ' + e.texte));
         h.appendChild(li);
@@ -1795,11 +1818,11 @@
     return d;
   }
 
-  var ouvertes = {};
+  const ouvertes = {};
   function ouvrirDepuisAncre() {
-    var m = location.hash.match(/^#soumission=([\w-]+)/);
+    const m = location.hash.match(/^#soumission=([\w-]+)/);
     if (!m) return;
-    var d = document.getElementById('soumission-' + decodeURIComponent(m[1]));
+    const d = document.getElementById('soumission-' + decodeURIComponent(m[1]));
     if (!d) return;
     d.open = true;
     ouvertes[m[1]] = true;
@@ -1810,7 +1833,7 @@
 
   // Cadre en bas à droite : l'application installée le pose elle-même sur la fenêtre ;
   // ailleurs (navigateur, outils seuls), l'accueil le montre dans une iframe
-  var cadre = null;
+  let cadre = null;
   function montrerCadre() {
     if (/\bStudiesApp\//.test(navigator.userAgent) || domaineSeul) return;
     if (cadre) {
@@ -1838,7 +1861,7 @@
   /* -- Cours installés ---------------------------------------------------------------- */
 
   function sectionCours(domaine) {
-    var s = el('section');
+    const s = el('section');
     s.appendChild(el('h2', null, T('explorer.cours')));
     remplirCours(s, domaine);
     return s;
@@ -1846,7 +1869,7 @@
 
   // Cours installés sur ce poste (d'un domaine, ou tous, rangés par domaine)
   function coursDejaDansCursus() {
-    var dejaLa = {};
+    const dejaLa = {};
     (function p(n) {
       if (n && n.type === 'lien') dejaLa[n.cours] = true;
       ((n && n.enfants) || []).forEach(p);
@@ -1857,7 +1880,7 @@
   // Cours d'une liste (pack, cursus exemple) qui ne sont pas encore dans le cursus (2.14.1) :
   // un pack ou un cursus déjà rangé n'est plus proposé à l'ajout, un rangé en partie se complète
   function manquantsAuCursus(ids, dejaLa) {
-    var vus = {};
+    const vus = {};
     return ids.filter(function (id) {
       if (vus[id] || dejaLa[id]) return false;
       vus[id] = true;
@@ -1866,25 +1889,25 @@
   }
 
   function remplirCours(s, domaine) {
-    var cours = etat.cours.filter(function (c) {
+    const cours = etat.cours.filter(function (c) {
       return !domaine || c.domaine === domaine;
     });
     if (!cours.length) {
       s.appendChild(el('p', null, domaine ? T('explorer.aucunDomaine') : T('explorer.aucun')));
       return s;
     }
-    var parDomaine = {};
+    const parDomaine = {};
     cours.forEach(function (c) {
       (parDomaine[c.domaine] = parDomaine[c.domaine] || []).push(c);
     });
-    var dejaLa = coursDejaDansCursus();
+    const dejaLa = coursDejaDansCursus();
     Object.keys(parDomaine).forEach(function (d) {
       if (!domaine) s.appendChild(el('h3', null, nomDomaine(d)));
-      var ul = el('ul', 'ula-cartes');
+      const ul = el('ul', 'ula-cartes');
       parDomaine[d].forEach(function (c) {
-        var li = el('li', 'ula-carte');
+        const li = el('li', 'ula-carte');
         if (c.teinte) li.dataset.matiere = c.teinte;
-        var h = el('h3');
+        const h = el('h3');
         h.appendChild(c.accueil ? lien(c.titre, urlPage(c.accueil)) : document.createTextNode(c.titre));
         li.appendChild(h);
         li.appendChild(el('p', 'ula-cours-info', [c.niveau, c.origine].filter(Boolean).join(' · ')));
@@ -1892,7 +1915,7 @@
           li.appendChild(
             el('p', 'ula-note', c.description.length > 180 ? c.description.slice(0, 177) + '…' : c.description),
           );
-        var act = el('div', 'ula-actions');
+        const act = el('div', 'ula-actions');
         if (etat && etat.profil) {
           if (dejaLa[c.id]) act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
           else
@@ -1921,9 +1944,9 @@
   // Catalogue : un seul endroit pour les cours, en deux vues. « Installés » : les cours
   // déjà sur ce poste (ouvrir, ajouter au cursus) ; « Tous les cours » : le catalogue en
   // ligne (télécharger, mettre à jour, supprimer, packs et cursus exemples).
-  var vueCatalogue = null;
+  let vueCatalogue = null;
   function sectionCatalogue() {
-    var s = el('section');
+    const s = el('section');
     s.id = 'catalogue';
     s.appendChild(el('h2', null, T('catalogue.titre')));
     if (etat.source) s.appendChild(el('p', 'ula-note', T('catalogue.source')));
@@ -1938,9 +1961,9 @@
         vueCatalogue = etat.cours.length ? 'installes' : 'tous';
     }
     if (vueCatalogue === 'mes' && !etat.profil) vueCatalogue = 'tous';
-    var onglets = el('div', 'ula-onglets');
+    const onglets = el('div', 'ula-onglets');
     onglets.setAttribute('role', 'tablist');
-    var contenu = el('div');
+    const contenu = el('div');
     contenu.setAttribute('role', 'tabpanel');
     [
       ['installes', T('catalogue.vueInstalles', { n: etat.cours.length })],
@@ -1948,7 +1971,7 @@
     ]
       .concat(etat.profil ? [['mes', T('catalogue.vueMes', { n: coursPersonnels().length })]] : [])
       .forEach(function (o) {
-        var b = el('button', 'ula-onglet', o[1]);
+        const b = el('button', 'ula-onglet', o[1]);
         b.type = 'button';
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', String(o[0] === vueCatalogue));
@@ -1967,11 +1990,11 @@
     s.appendChild(onglets);
     s.appendChild(contenu);
     if (vueCatalogue === 'installes') {
-      var note = noteMisesAJour();
+      const note = noteMisesAJour();
       if (note) contenu.appendChild(note);
       remplirCours(contenu, null);
       if (!etat.source && etat.cours.length) {
-        var actMaj = el('div', 'ula-actions');
+        const actMaj = el('div', 'ula-actions');
         actMaj.appendChild(bouton(T('maj.chercher'), 'discret', chercherMisesAJour));
         contenu.appendChild(actMaj);
       }
@@ -1981,9 +2004,9 @@
       remplirMesCours(contenu);
       return s;
     }
-    var zone = el('div');
+    const zone = el('div');
     contenu.appendChild(zone);
-    var act = el('div', 'ula-actions');
+    const act = el('div', 'ula-actions');
     act.appendChild(
       bouton(T('catalogue.actualiser'), 'discret', function () {
         return chargerCatalogue(zone).then(function () {
@@ -2015,14 +2038,15 @@
   }
 
   // Libellé de l'état d'un cours ou d'un pack du catalogue (vide : absent)
-  var CLES_ETAT = {
+  const CLES_ETAT = {
     installe: 'catalogue.installe',
     maj: 'catalogue.maj',
     source: 'catalogue.sourceLocale',
     partiel: 'catalogue.partiel',
   };
   function libelleEtat(e) {
-    return CLES_ETAT[e] ? T(CLES_ETAT[e]) : '';
+    const cle = CLES_ETAT[e];
+    return cle ? T(cle) : '';
   }
 
   function taille(o) {
@@ -2033,11 +2057,13 @@
 
   // Packs par niveau d'étude : en tête du catalogue
   function rendreCursus(zone) {
-    if (!catalogue.cursus || !catalogue.cursus.length) return;
+    // Appelée une fois le catalogue en ligne lu
+    const enLigne = catalogue;
+    if (!enLigne.cursus || !enLigne.cursus.length) return;
     zone.appendChild(el('h3', null, T('catalogue.cursusExemples')));
-    var ul = el('ul', 'ula-cartes');
-    catalogue.cursus.forEach(function (c) {
-      var li = el('li', 'ula-carte');
+    const ul = el('ul', 'ula-cartes');
+    enLigne.cursus.forEach(function (c) {
+      const li = el('li', 'ula-carte');
       li.appendChild(el('h3', null, T('catalogue.cursus', { titre: c.titre })));
       li.appendChild(
         el(
@@ -2058,14 +2084,14 @@
         ),
       );
       if (c.description) li.appendChild(el('p', 'ula-note', c.description));
-      var act = el('div', 'ula-actions');
-      var idsCursus = [].concat.apply(
+      const act = el('div', 'ula-actions');
+      const idsCursus = [].concat.apply(
         [],
         c.packs.map(function (x) {
           return x.cours || [];
         }),
       );
-      var manquantsCursus = manquantsAuCursus(idsCursus, coursDejaDansCursus());
+      const manquantsCursus = manquantsAuCursus(idsCursus, coursDejaDansCursus());
       if (etat.profil && idsCursus.length && !manquantsCursus.length)
         act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
       else if (etat.profil)
@@ -2086,18 +2112,24 @@
                     .join(', '),
                 }),
                 champs: [
-                  { nom: 'telecharger', libelle: T('profil.telecharger'), case: true, valeur: !catalogue.source },
+                  {
+                    nom: 'telecharger',
+                    libelle: T('profil.telecharger'),
+                    case: true,
+                    valeur: !catalogue.source,
+                  },
                 ],
                 ok: T('cursus.ajouter'),
               }).then(function (r) {
                 if (r)
-                  return api('POST', 'ula/cursus/appliquer', { id: c.id, telecharger: r.telecharger }).then(
-                    function (x) {
-                      return charger().then(function () {
-                        return compteRenduCursus(x);
-                      });
-                    },
-                  );
+                  return api('POST', 'ula/cursus/appliquer', {
+                    id: c.id,
+                    telecharger: r.telecharger,
+                  }).then(function (x) {
+                    return charger().then(function () {
+                      return compteRenduCursus(x);
+                    });
+                  });
               });
             },
           ),
@@ -2109,22 +2141,24 @@
   }
 
   function rendrePacks(zone) {
-    if (!catalogue.packs || !catalogue.packs.length) return;
+    // Appelée une fois le catalogue en ligne lu
+    const enLigne = catalogue;
+    if (!enLigne.packs || !enLigne.packs.length) return;
     zone.appendChild(el('h3', null, T('catalogue.packs')));
     // Un bloc par pack : en-tête (état, titre, nombre de cours, taille, actions), puis
     // ses cours en grille de boutons : un cours installé s'ouvre, un cours absent se
     // télécharge au clic
-    var parId = {};
-    catalogue.cours.forEach(function (c) {
+    const parId = {};
+    enLigne.cours.forEach(function (c) {
       parId[c.id] = c;
     });
-    var dejaLa = coursDejaDansCursus();
-    var ul = el('ul', 'ula-blocs ula-packs ula-adaptatif');
-    catalogue.packs.forEach(function (p) {
-      var li = el('li', 'ula-bloc');
-      li.dataset.cours = p.cours.length;
-      var tete = el('div', 'ula-bloc-tete');
-      var titres = el('div', 'ula-bloc-titres');
+    const dejaLa = coursDejaDansCursus();
+    const ul = el('ul', 'ula-blocs ula-packs ula-adaptatif');
+    enLigne.packs.forEach(function (p) {
+      const li = el('li', 'ula-bloc');
+      li.dataset.cours = String(p.cours.length);
+      const tete = el('div', 'ula-bloc-tete');
+      const titres = el('div', 'ula-bloc-titres');
       if (libelleEtat(p.etat)) titres.appendChild(el('span', 'ula-etat', libelleEtat(p.etat)));
       titres.appendChild(el('h3', null, T('catalogue.pack', { titre: p.titre })));
       titres.appendChild(
@@ -2137,14 +2171,14 @@
       tete.appendChild(titres);
       li.appendChild(tete);
       if (p.description) li.appendChild(el('p', 'ula-note', p.description));
-      var act = el('div', 'ula-actions');
-      if (!catalogue.source && p.etat !== 'installe')
+      const act = el('div', 'ula-actions');
+      if (!enLigne.source && p.etat !== 'installe')
         act.appendChild(
           bouton(p.etat === 'maj' ? T('catalogue.majPack') : T('catalogue.telechargerPack'), 'principal', function () {
             return installerPack(p, zone);
           }),
         );
-      var manquantsPack = manquantsAuCursus(p.cours, dejaLa);
+      const manquantsPack = manquantsAuCursus(p.cours, dejaLa);
       if (etat.profil && p.cours.length && !manquantsPack.length)
         act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
       else if (etat.profil)
@@ -2160,14 +2194,19 @@
           ),
         );
       if (act.childNodes.length) li.appendChild(act);
-      var grille = el('ul', 'ula-boutons');
+      const grille = el('ul', 'ula-boutons');
       p.cours.forEach(function (id) {
-        var c = parId[id] || { id: id, titre: id, etat: 'absent', taille: 0 };
-        var local = coursInstalle(id);
-        var item = el('li', 'ula-item');
+        const c = parId[id] || {
+          id: id,
+          titre: id,
+          etat: 'absent',
+          taille: 0,
+        };
+        const local = coursInstalle(id);
+        const item = el('li', 'ula-item');
         if (etat.profil && dejaLa[id]) {
           item.classList.add('dans-cursus');
-          var coche = el('span', 'ula-coche');
+          const coche = el('span', 'ula-coche');
           coche.title = T('explorer.dansCursus');
           coche.setAttribute('aria-label', T('explorer.dansCursus'));
           item.appendChild(coche);
@@ -2197,10 +2236,10 @@
               titre: c.titre,
               teinte: c.teinte,
               absent: true,
-              info: catalogue.source
+              info: enLigne.source
                 ? T('cursus.absentExplore')
                 : T('catalogue.infoTelecharger', { taille: taille(c.taille) }),
-              action: catalogue.source
+              action: enLigne.source
                 ? null
                 : function () {
                     return installer(c, zone);
@@ -2221,13 +2260,15 @@
   // Télécharge les cours du pack un par un (progression globale) ; un cours en échec
   // n'arrête pas les autres, et relancer le pack ne reprend que ceux qui manquent
   function installerPack(p, zone) {
-    var aFaire = catalogue.cours.filter(function (c) {
+    // Appelée une fois le catalogue en ligne lu
+    const enLigne = catalogue;
+    const aFaire = enLigne.cours.filter(function (c) {
       return p.cours.indexOf(c.id) >= 0 && (c.etat === 'absent' || c.etat === 'maj');
     });
-    var suivi = el('p', 'ula-attente');
+    const suivi = el('p', 'ula-attente');
     zone.insertBefore(suivi, zone.firstChild);
-    var erreurs = [];
-    var chaine = Promise.resolve();
+    const erreurs = [];
+    let chaine = Promise.resolve();
     aFaire.forEach(function (c, i) {
       chaine = chaine.then(function () {
         suivi.textContent = T('catalogue.packProgression', {
@@ -2271,7 +2312,10 @@
       ok: T('catalogue.ranger'),
     }).then(function (r) {
       if (!r) return;
-      return api('POST', 'ula/cursus/ajouter-pack', { cours: p.cours, dossier: r.dossier }).then(function (x) {
+      return api('POST', 'ula/cursus/ajouter-pack', {
+        cours: p.cours,
+        dossier: r.dossier,
+      }).then(function (x) {
         return charger().then(function () {
           return demander({
             titre: T('catalogue.rangeTitre'),
@@ -2286,19 +2330,21 @@
   }
 
   function rendreCatalogue(zone) {
+    // Appelée une fois le catalogue en ligne lu
+    const enLigne = catalogue;
     zone.innerHTML = '';
     rendreCursus(zone);
     rendrePacks(zone);
-    var dejaLa = coursDejaDansCursus();
-    var ul = el('ul', 'ula-cartes');
-    catalogue.cours.forEach(function (c) {
-      var li = el('li', 'ula-carte');
+    const dejaLa = coursDejaDansCursus();
+    const ul = el('ul', 'ula-cartes');
+    enLigne.cours.forEach(function (c) {
+      const li = el('li', 'ula-carte');
       if (c.teinte) li.dataset.matiere = c.teinte;
       if (c.etat !== 'partiel' && libelleEtat(c.etat)) li.appendChild(el('span', 'ula-etat', libelleEtat(c.etat)));
-      var local = etat.cours.find(function (x) {
+      const local = etat.cours.find(function (x) {
         return x.id === c.id;
       });
-      var titre = el('h3');
+      const titre = el('h3');
       titre.appendChild(
         local && local.accueil ? lien(c.titre, urlPage(local.accueil)) : document.createTextNode(c.titre),
       );
@@ -2314,7 +2360,7 @@
         li.appendChild(
           el('p', 'ula-note', c.description.length > 180 ? c.description.slice(0, 177) + '…' : c.description),
         );
-      var act = el('div', 'ula-actions');
+      const act = el('div', 'ula-actions');
       if (local && etat.profil) {
         if (dejaLa[c.id]) act.appendChild(el('span', 'ula-etat', T('explorer.dansCursus')));
         else
@@ -2324,7 +2370,7 @@
             }),
           );
       }
-      if (!catalogue.source) {
+      if (!enLigne.source) {
         if (c.etat === 'absent')
           act.appendChild(
             bouton(T('catalogue.telecharger'), 'principal', function () {
@@ -2362,7 +2408,7 @@
         'p',
         'ula-note',
         T('catalogue.date', {
-          date: new Date(catalogue.genere).toLocaleDateString(locale(), {
+          date: new Date(enLigne.genere).toLocaleDateString(locale(), {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -2373,7 +2419,7 @@
   }
 
   function installer(c, zone) {
-    var p = el('p', 'ula-attente', T('catalogue.telechargement', { titre: c.titre }));
+    const p = el('p', 'ula-attente', T('catalogue.telechargement', { titre: c.titre }));
     zone.insertBefore(p, zone.firstChild);
     return api('POST', 'ula/catalogue/installer', { id: c.id })
       .then(function () {
@@ -2399,8 +2445,8 @@
   // « Mon suivi » (page du TODO.md) sert au développement de l'application : l'outil
   // n'est que dans le dépôt ula, ni dans l'application installée ni dans le dépôt
   // public. Ses liens n'apparaissent que si la page existe.
-  var SUIVI = '/_outils/todo/index.html';
-  var suiviConnu = null;
+  const SUIVI = '/_outils/todo/index.html';
+  let suiviConnu = null;
   function suiviPresent() {
     if (!suiviConnu) {
       suiviConnu = fetch(SUIVI, { method: 'HEAD', cache: 'no-store' })
@@ -2415,9 +2461,9 @@
   }
 
   function sectionOutils() {
-    var s = el('section');
+    const s = el('section');
     s.appendChild(el('h2', null, T('outils.titre')));
-    var ol = el('ol', 'chapitres');
+    const ol = el('ol', 'chapitres');
     [
       ['/_outils/quiz/portail.html', 'outils.revisions'],
       [SUIVI, 'outils.suivi'],
@@ -2426,7 +2472,7 @@
       ['/_outils/quiz/demo.html', 'outils.quizDemo'],
       ['/_outils/atelier/demo.html', 'outils.atelierDemo'],
     ].forEach(function (x) {
-      var li = el('li');
+      const li = el('li');
       // « Mon suivi » : seulement là où l'outil existe (dépôt ula)
       if (x[0] === SUIVI) {
         li.hidden = true;
@@ -2434,9 +2480,9 @@
           li.hidden = !oui;
         });
       }
-      var a = lien('', x[0], 'chapitre');
+      const a = lien('', x[0], 'chapitre');
       a.appendChild(el('span', 'chapitre-num'));
-      var t = el('span');
+      const t = el('span');
       t.appendChild(el('span', 'chapitre-titre', T(x[1])));
       t.appendChild(el('span', 'chapitre-resume', T(x[1] + 'Aide')));
       a.appendChild(t);
@@ -2455,14 +2501,14 @@
       document.title = T('page.titre');
       document.getElementById('chapeau').textContent = T('page.chapeau');
     }
-    var attente = document.getElementById('attente');
+    const attente = document.getElementById('attente');
     if (attente) attente.textContent = T('page.attente');
-    var pied = document.querySelector('.pied');
+    const pied = document.querySelector('.pied');
     if (pied) {
-      var liens = pied.querySelectorAll('a');
+      const liens = pied.querySelectorAll('a');
       if (liens[0]) liens[0].textContent = T('page.revisions');
       if (liens[1]) liens[1].textContent = T('page.suivi');
-      var piedSuivi = pied.querySelector('.pied-suivi');
+      const piedSuivi = pied.querySelector('.pied-suivi');
       if (piedSuivi)
         suiviPresent().then(function (oui) {
           piedSuivi.hidden = !oui;

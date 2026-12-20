@@ -53,18 +53,24 @@ Les deux restent possibles. `lancer.bat` ouvre le portail dans le navigateur ; s
 _outils/app/
 ├── README.md             ce document
 ├── package.json          versions de l'application et d'Electron
-├── installer.js          installation et lancement (appelé par lancer-app.bat et lancer-app.sh)
-├── amorce/               seul code embarqué dans l'exécutable
-├── principal.js          démarrage, arrêt, raccourcis, notifications
-├── serveur.js            lance le serveur local ou s'y raccorde, l'arrête, suit ses tâches
-├── fenetres.js           fenêtres, liens, clic droit, recherche, impression, état mémorisé
-├── menu.js               menu de l'application
-├── textes.js             textes du menu, des dialogues et des notifications (français, anglais)
-├── recherche.html        barre de recherche, et recherche-pont.js, sa passerelle
-├── secours.js           barre de secours des pages sans barre de la charte
+├── tsconfig.json         vérification des types (étend ../tsconfig.base.json)
+├── installer.ts          installation et lancement (appelé par lancer-app.bat et lancer-app.sh)
+├── amorce/               seul code embarqué dans l'exécutable (main.ts)
+├── principal.ts          démarrage, arrêt, raccourcis, notifications
+├── serveur.ts            lance le serveur local ou s'y raccorde, l'arrête, suit ses tâches
+├── fenetres.ts           fenêtres, liens, clic droit, recherche, impression, état mémorisé
+├── menu.ts               menu de l'application
+├── textes.ts             textes du menu, des dialogues et des notifications (français, anglais)
+├── recherche.html        barre de recherche, et recherche-pont.ts, sa passerelle
+├── cadre-pont.ts         passerelle du cadre de suivi des soumissions
+├── secours.ts            barre de secours des pages sans barre de la charte
+├── hote.d.ts             ce que l'application installée publie (global.studiesHote)
+├── electron-ajouts.d.ts  propriétés posées sur les fenêtres
 ├── demarrage.html        écran affiché pendant le démarrage du serveur
 └── assets/               icône (icone.svg est la source de icone.ico et icone.png)
 ```
+
+Le code est en TypeScript (2.16.0). Chaque `.ts` a, à côté de lui, son `.js` compilé et commité : c'est lui que chargent Electron, l'amorce et `lancer-app.bat`, sans étape de construction. On ne modifie jamais ces `.js` à la main : après une modification d'un `.ts`, `npm run outils-ts` (dans `app/`) les refait, et `npm run check` échoue si l'un d'eux n'est pas à jour. Le code reste en CommonJS (`import x = require('…')`, `export =`).
 
 ## Fonctionnement
 
@@ -73,15 +79,15 @@ _outils/app/
 - **Serveur.** C'est `_outils/quiz/serveur/serveur.js`, sans modification de logique, dans un processus à part, pour que les lectures sur Google Drive ne figent pas la fenêtre. Il tourne avec le Node d'Electron (`ELECTRON_RUN_AS_NODE`), si bien que `process.execPath` y reste un Node utilisable pour les questions de JavaScript, et que l'application n'a pas besoin du Node du PC une fois installée, sauf pour la première installation de PGlite.
 - **Arrêt.** Sous Windows, tuer le processus ne laisserait pas au serveur le temps d'arrêter ses tâches : l'application lui envoie le message `arreter` et il s'arrête seul. Il s'arrête aussi si l'application disparaît (`disconnect`).
 - **Sécurité.** Les pages tournent dans un rendu isolé (`sandbox`), sans accès à Node. Seule l'origine du serveur s'affiche dans les fenêtres. Les permissions se limitent au presse-papiers et au plein écran.
-- **Reste d'un navigateur.** Electron ne fournit pas d'office le clic droit, le zoom à la molette, la recherche, l'impression au clavier, ni l'avertissement avant de quitter une page non enregistrée (`beforeunload`, qu'il applique sans rien afficher). `fenetres.js` les ajoute.
+- **Reste d'un navigateur.** Electron ne fournit pas d'office le clic droit, le zoom à la molette, la recherche, l'impression au clavier, ni l'avertissement avant de quitter une page non enregistrée (`beforeunload`, qu'il applique sans rien afficher). `fenetres.ts` les ajoute.
 
 ## Faire évoluer l'application
 
-- **Modifier le programme** (`principal.js`, `fenetres.js`, `menu.js`…) : fermer et rouvrir ULA (dev) suffit.
+- **Modifier le programme** (`principal.ts`, `fenetres.ts`, `menu.ts`…) : `npm run outils-ts` dans `app/`, puis fermer et rouvrir ULA (dev).
 - **Modifier l'amorce, l'icône ou changer de version d'Electron** : augmenter `version` ou `dependancesLocales.electron` dans `package.json`, puis `lancer-app.bat` réinstalle. Un raccourci ne vérifie pas les versions : il faut passer par `lancer-app.bat`.
-- **Nouvelle commande** : l'ajouter à `menu.js`. Dans `demarrage.html` et `recherche.html`, les couleurs reprennent celles de la charte, sans la charger.
-- **Précédent et Suivant** sont dans `_outils/charte/assets/cours.js` (`installerHistorique`), qui reconnaît l'application à son agent utilisateur (`Electron/`). Une page sans ces boutons (documentation Doxygen d'un TP, page fournie par un enseignant, liste d'un dossier, texte brut) reçoit à la place la barre de secours de `secours.js`, posée en bas à gauche par `fenetres.js` (`brancherSecours`) : Précédent, Suivant, Revenir au cours (dernière page à la charte de la fenêtre, retrouvée dans l'historique) et Accueil.
-- Après une modification : `node --check` sur les fichiers modifiés, puis ouvrir ULA (dev) et faire le tour d'une page de cours, d'un quiz et du suivi.
+- **Nouvelle commande** : l'ajouter à `menu.ts`. Dans `demarrage.html` et `recherche.html`, les couleurs reprennent celles de la charte, sans la charger.
+- **Précédent et Suivant** sont dans `_outils/charte/assets/cours.ts` (`installerHistorique`), qui reconnaît l'application à son agent utilisateur (`Electron/`). Une page sans ces boutons (documentation Doxygen d'un TP, page fournie par un enseignant, liste d'un dossier, texte brut) reçoit à la place la barre de secours de `secours.ts`, posée en bas à gauche par `fenetres.ts` (`brancherSecours`) : Précédent, Suivant, Revenir au cours (dernière page à la charte de la fenêtre, retrouvée dans l'historique) et Accueil.
+- Après une modification : `npm run check` dans `app/` (types, `.js` à jour), puis ouvrir ULA (dev) et faire le tour d'une page de cours, d'un quiz et du suivi.
 - Pour piloter l'application dans un essai automatique : `"ULA (dev).exe" --inspect=9229 --remote-debugging-port=9333` donne accès au processus principal et aux pages. Node attend la déconnexion de l'inspecteur pour quitter.
 
 ## Historique

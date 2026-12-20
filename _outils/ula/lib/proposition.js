@@ -1,3 +1,5 @@
+// Fichier généré depuis proposition.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 'use strict';
 /* « Proposer ce cours » (studies/_outils/ula)
    --------------------------------------------------------------------------
@@ -14,15 +16,19 @@
 
 const fs = require('fs');
 const path = require('path');
-const { tr } = require('../../quiz/serveur/lib/langue');
+const langue = require('../../quiz/serveur/lib/langue');
 const espace = require('./espace');
 const regles = require('./regles');
 const zip = require('./zip');
-const { DEPOT } = require('./catalogue');
+const catalogue = require('./catalogue');
+
+const { tr } = langue;
+const { DEPOT } = catalogue;
 
 const PERMIS = /\.(html?|css|js|mjs|json|svg|png|jpe?g|gif|webp|txt|md)$/i;
 const TEXTE = /\.(html?|css|js|mjs|json|svg|txt|md)$/i;
 const DOSSIERS = ['generated_courses', 'generated_quizzes'];
+
 const DOMAINES = ['informatique', 'mathematiques', 'langues', 'communication', 'sciences', 'lettres', 'autres'];
 
 function parcourir(dossier, base = dossier, liste = []) {
@@ -155,8 +161,7 @@ function fiche(racine, nomProfil, cheminCours, infos = {}) {
 
 /**
  * Prépare la proposition d'un cours de l'espace du profil.
- * @param {object} infos  { titre, domaine, niveau, origine, description } (complètent ula-cours.json)
- * @returns {{ archive, nom, url, fichiers, avertissements }}
+ * @param infos  { titre, domaine, niveau, origine, description } (complètent ula-cours.json)
  */
 function preparer(racine, nomProfil, cheminCours, infos = {}) {
   const { dossier, fiche: f, interdits } = fiche(racine, nomProfil, cheminCours, infos);

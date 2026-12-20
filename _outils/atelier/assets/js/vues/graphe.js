@@ -1,3 +1,5 @@
+// Fichier généré depuis graphe.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « graphe » : graphes et automates (interface)
    --------------------------------------------------------------------------
@@ -9,10 +11,11 @@
    Édition : double-clic sur le fond (nouveau nœud) ou sur un élément,
    mode « Relier », Suppr.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     G = A.geometrie,
     tr = A.tr;
 
@@ -23,26 +26,26 @@
     );
   }
   function centre(n) {
-    var r = rayon(n);
+    const r = rayon(n);
     return { x: (n.x || 0) + r, y: (n.y || 0) + r, r: r };
   }
 
   // PERT : les étapes en colonnes, de gauche à droite, selon leur rang dans le graphe
   function placerPert(m) {
-    var rang = {},
+    const rang = {},
       n = m.noeuds.length,
       colonnes = {};
     m.noeuds.forEach(function (x) {
       rang[x.nom] = 0;
     });
-    for (var i = 0; i < n; i++)
+    for (let i = 0; i < n; i++)
       m.arcs.forEach(function (a) {
         if (rang[a.b] <= rang[a.a] && rang[a.a] < n) rang[a.b] = rang[a.a] + 1;
       });
     m.noeuds.forEach(function (x) {
       (colonnes[rang[x.nom]] = colonnes[rang[x.nom]] || []).push(x);
     });
-    var haut = Math.max.apply(
+    const haut = Math.max.apply(
       null,
       Object.keys(colonnes).map(function (k) {
         return colonnes[k].length;
@@ -67,9 +70,16 @@
       placerPert(m);
       return true;
     }
-    var noeuds = m.noeuds.map(function (n) {
-      var r = rayon(n);
-      return { id: n.nom, l: 2 * r, h: 2 * r, x: tout ? null : n.x, y: tout ? null : n.y, n: n };
+    const noeuds = m.noeuds.map(function (n) {
+      const r = rayon(n);
+      return {
+        id: n.nom,
+        l: 2 * r,
+        h: 2 * r,
+        x: tout ? null : n.x,
+        y: tout ? null : n.y,
+        n: n,
+      };
     });
     if (
       !tout &&
@@ -93,53 +103,53 @@
   }
 
   function dessiner(g, m, avecId) {
-    var parNom = {};
+    const parNom = {};
     m.noeuds.forEach(function (n) {
       parNom[n.nom] = n;
     });
-    var gArcs = N.svg('g', { class: 'cv-liens' }, g);
-    var paires = {};
+    const gArcs = N.svg('g', { class: 'cv-liens' }, g);
+    const paires = {};
     m.arcs.forEach(function (a) {
-      var k = [a.a, a.b].sort().join('~');
+      const k = [a.a, a.b].sort().join('~');
       (paires[k] = paires[k] || []).push(a);
     });
     m.arcs.forEach(function (a, i) {
-      var na = parNom[a.a],
+      const na = parNom[a.a],
         nb = parNom[a.b];
       if (!na || !nb) return;
-      var ca = centre(na),
+      const ca = centre(na),
         cb = centre(nb);
-      var grp = N.svg(
+      const grp = N.svg(
         'g',
         { class: 'cv-arc', 'data-lien': avecId ? String(i) : null, 'data-arc': a.a + (m.oriente ? '->' : '--') + a.b },
         gArcs,
       );
-      var d, fin, avantFin, etiquette;
+      let d, fin, avantFin, etiquette;
       if (na === nb) {
-        var memes = m.arcs.filter(function (x) {
+        const memes = m.arcs.filter(function (x) {
             return x.a === a.a && x.b === a.a;
           }),
           k = memes.indexOf(a);
-        var h = 42 + k * 16;
-        var p1 = { x: ca.x - ca.r * 0.55, y: ca.y - ca.r * 0.83 },
+        const h = 42 + k * 16;
+        const p1 = { x: ca.x - ca.r * 0.55, y: ca.y - ca.r * 0.83 },
           p2 = { x: ca.x + ca.r * 0.55, y: ca.y - ca.r * 0.83 };
-        var c1 = { x: ca.x - ca.r - 4 - k * 6, y: ca.y - ca.r - h },
+        const c1 = { x: ca.x - ca.r - 4 - k * 6, y: ca.y - ca.r - h },
           c2 = { x: ca.x + ca.r + 4 + k * 6, y: ca.y - ca.r - h };
         d = 'M' + p1.x + ' ' + p1.y + ' C' + c1.x + ' ' + c1.y + ' ' + c2.x + ' ' + c2.y + ' ' + p2.x + ' ' + p2.y;
         fin = p2;
         avantFin = c2;
         etiquette = { x: ca.x, y: ca.y - ca.r - h * 0.75 - 4 };
       } else {
-        var groupe = paires[[a.a, a.b].sort().join('~')],
+        const groupe = paires[[a.a, a.b].sort().join('~')],
           n = groupe.length,
           idx = groupe.indexOf(a);
         // Courbure : aucune pour un arc seul ; opposée pour les deux sens d'une paire
-        var courbe = n === 1 ? 0 : (idx - (n - 1) / 2) * 34 * (a.a < a.b ? 1 : -1);
-        var L = G.longueur(ca.x, ca.y, cb.x, cb.y) || 1,
+        const courbe = n === 1 ? 0 : (idx - (n - 1) / 2) * 34 * (a.a < a.b ? 1 : -1);
+        const L = G.longueur(ca.x, ca.y, cb.x, cb.y) || 1,
           ux = (cb.x - ca.x) / L,
           uy = (cb.y - ca.y) / L;
-        var ctrl = { x: (ca.x + cb.x) / 2 - uy * courbe, y: (ca.y + cb.y) / 2 + ux * courbe };
-        var debut = G.bordCercle(ca.x, ca.y, ca.r, ctrl.x, ctrl.y);
+        const ctrl = { x: (ca.x + cb.x) / 2 - uy * courbe, y: (ca.y + cb.y) / 2 + ux * courbe };
+        const debut = G.bordCercle(ca.x, ca.y, ca.r, ctrl.x, ctrl.y);
         fin = G.bordCercle(cb.x, cb.y, cb.r + (m.oriente ? 0 : 0), ctrl.x, ctrl.y);
         d =
           'M' +
@@ -155,28 +165,28 @@
           ' ' +
           fin.y.toFixed(1);
         avantFin = ctrl;
-        var mx = 0.25 * debut.x + 0.5 * ctrl.x + 0.25 * fin.x,
+        const mx = 0.25 * debut.x + 0.5 * ctrl.x + 0.25 * fin.x,
           my = 0.25 * debut.y + 0.5 * ctrl.y + 0.25 * fin.y;
-        var dec = courbe === 0 ? 11 : courbe > 0 ? 11 : -11;
+        const dec = courbe === 0 ? 11 : courbe > 0 ? 11 : -11;
         etiquette = { x: mx - uy * dec, y: my + ux * dec + 4 };
       }
-      var tache = m.pert ? A.editeurs.graphe.tachePert(a.etiquette) : null,
+      const tache = m.pert ? A.editeurs.graphe.tachePert(a.etiquette) : null,
         fictive = tache && tache.fictive;
       N.svg('path', { d: d, class: 'cv-zone-clic' }, grp);
       N.svg('path', { d: d, class: fictive ? 'cv-trait cv-pointille' : 'cv-trait' }, grp);
       if (m.oriente) {
-        var p = G.pointe(avantFin.x, avantFin.y, fin.x, fin.y, 'pleine', 11);
+        const p = G.pointe(avantFin.x, avantFin.y, fin.x, fin.y, 'pleine', 11);
         N.svg('path', { d: p.d, class: 'cv-pointe pleine' }, grp);
       }
       if (a.etiquette && !fictive) {
-        var t = N.texteSvg(grp, etiquette.x, etiquette.y, a.etiquette, 'cv-etiquette-arc', 'middle');
+        const t = N.texteSvg(grp, etiquette.x, etiquette.y, a.etiquette, 'cv-etiquette-arc', 'middle');
         t.setAttribute('paint-order', 'stroke');
       }
     });
-    var gNoeuds = N.svg('g', { class: 'cv-noeuds' }, g);
+    const gNoeuds = N.svg('g', { class: 'cv-noeuds' }, g);
     m.noeuds.forEach(function (n) {
-      var c = centre(n);
-      var grp = N.svg(
+      const c = centre(n);
+      const grp = N.svg(
         'g',
         {
           class: 'cv-etat' + (n.final && m.automate ? ' final' : '') + (n.initial && m.automate ? ' initial' : ''),
@@ -188,7 +198,7 @@
       );
       if (n.initial && m.automate) {
         N.svg('line', { x1: c.x - c.r - 30, y1: c.y, x2: c.x - c.r - 1, y2: c.y, class: 'cv-trait' }, grp);
-        var p = G.pointe(c.x - c.r - 30, c.y, c.x - c.r, c.y, 'pleine', 10);
+        const p = G.pointe(c.x - c.r - 30, c.y, c.x - c.r, c.y, 'pleine', 10);
         N.svg('path', { d: p.d, class: 'cv-pointe pleine' }, grp);
       }
       N.svg('circle', { cx: c.x, cy: c.y, r: c.r, class: 'cv-boite cv-cercle' }, grp);
@@ -225,36 +235,36 @@
 
   function cadre(m) {
     if (!m.noeuds.length) return { x: 0, y: 0, l: 200, h: 80 };
-    var xs = [],
+    const xs = [],
       ys = [];
     m.noeuds.forEach(function (n) {
-      var c = centre(n);
+      const c = centre(n);
       xs.push(c.x - c.r - (n.initial ? 40 : 10), c.x + c.r + 10);
       ys.push(c.y - c.r - 70, c.y + c.r + 20);
     });
-    var x0 = Math.min.apply(null, xs) - 20,
+    const x0 = Math.min.apply(null, xs) - 20,
       y0 = Math.min.apply(null, ys) - 10;
     return { x: x0, y: y0, l: Math.max.apply(null, xs) - x0 + 20, h: Math.max.apply(null, ys) - y0 + 10 };
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      peinture = null,
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let peinture = null,
       derniers = null;
-    var cv = new A.Canevas(conteneur, {
+    const cv = new A.Canevas(conteneur, {
       hauteur: ctx.hauteur,
       lectureSeule: ro,
       libelle: tr('Graphe', 'Graph'),
       position: function (id) {
-        var n = trouver(id);
+        const n = trouver(id);
         return { x: n.x, y: n.y };
       },
       centre: function (id) {
         return centre(trouver(id));
       },
       surDeplacer: function (id, x, y) {
-        var n = trouver(id);
+        const n = trouver(id);
         n.x = x;
         n.y = y;
         redessiner();
@@ -297,7 +307,7 @@
         if (!ctx.surClicElement) return;
         if (c.type === 'noeud') ctx.surClicElement(c.id);
         else {
-          var a = m.arcs[Number(c.id)];
+          const a = m.arcs[Number(c.id)];
           if (a) ctx.surClicElement(a.a + (m.oriente ? '->' : '--') + a.b);
         }
       },
@@ -323,11 +333,11 @@
       if (derniers) appliquer(derniers);
     }
     function nomLibre() {
-      var base = m.automate ? 'q' : m.pert ? 'E' : '',
+      let base = m.automate ? 'q' : m.pert ? 'E' : '',
         i = 0;
       if (!m.automate && !m.pert) {
-        for (var k = 0; k < 26; k++) {
-          var l = String.fromCharCode(65 + k);
+        for (let k = 0; k < 26; k++) {
+          const l = String.fromCharCode(65 + k);
           if (!trouver(l)) return l;
         }
         base = 'N';
@@ -336,7 +346,7 @@
       return base + i;
     }
     function nouveauNoeud(x, y) {
-      var n = {
+      const n = {
         nom: nomLibre(),
         initial:
           m.automate &&
@@ -358,17 +368,17 @@
     }
     function position(e, type, id) {
       if (e && e.clientX != null) return { x: e.clientX + 10, y: e.clientY + 10 };
-      var el = cv.monde.querySelector(
+      const el = cv.monde.querySelector(
         '[' + (type === 'lien' ? 'data-lien' : 'data-noeud') + '="' + CSS.escape(String(id)) + '"]',
       );
       if (!el) return {};
-      var r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       return { x: r.right + 8, y: r.top };
     }
     function editerNoeud(id, e) {
-      var n = trouver(id),
+      const n = trouver(id),
         p = position(e, 'noeud', id);
-      var champs = [{ nom: 'nom', libelle: tr('Nom', 'Name'), valeur: n.nom }];
+      const champs = [{ nom: 'nom', libelle: tr('Nom', 'Name'), valeur: n.nom }];
       if (m.automate)
         champs.push(
           { nom: 'initial', libelle: tr('État initial', 'Initial state'), type: 'case', valeur: n.initial },
@@ -385,7 +395,7 @@
         titre: tr(m.automate ? 'État' : m.pert ? 'Étape' : 'Nœud', m.automate ? 'State' : m.pert ? 'Stage' : 'Node'),
         champs: champs,
         surValider: function (v) {
-          var nom = v.nom.trim();
+          const nom = v.nom.trim();
           if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_'·{}]+$/.test(nom))
             return tr('Nom invalide : lettres, chiffres et _ seulement.', 'Invalid name: letters, digits and _ only.');
           if (nom !== n.nom && trouver(nom)) return tr('Ce nom est déjà pris.', 'This name is already taken.');
@@ -414,7 +424,7 @@
       });
     }
     function editerArc(i, e) {
-      var a = m.arcs[i],
+      const a = m.arcs[i],
         p = position(e, 'lien', i);
       A.formulaire.ouvrir(cv.racine, {
         x: p.x,
@@ -447,7 +457,7 @@
                 libelle: tr('Inverser', 'Reverse'),
                 action: function () {
                   A.formulaire.fermer(false);
-                  var x = a.a;
+                  const x = a.a;
                   a.a = a.b;
                   a.b = x;
                   dessinerTout();
@@ -469,15 +479,15 @@
         },
       });
     }
-    var boutonLier = null;
+    let boutonLier = null;
     function majOutils() {
       if (boutonLier) boutonLier.classList.toggle('actif', cv.mode === 'lier');
     }
     function appliquer(liste) {
       cv.surligner(
         liste.map(function (s) {
-          var t = String(s.cible || ''),
-            els;
+          const t = String(s.cible || '');
+          let els;
           if (/->|--/.test(t))
             els = Array.prototype.filter.call(cv.monde.querySelectorAll('[data-arc]'), function (e) {
               return e.getAttribute('data-arc').toLowerCase() === t.toLowerCase().replace(/\s+/g, '');
@@ -490,12 +500,12 @@
         }),
       );
     }
-    var premier = true;
+    let premier = true;
     return {
       canevas: cv,
       afficher: function (modele) {
         m = modele;
-        var place = placer(m, false);
+        const place = placer(m, false);
         dessinerTout();
         if (premier || place) {
           premier = false;
@@ -507,16 +517,16 @@
       },
       outils: function () {
         if (ro) return [];
-        var ajout = N.bouton(
+        const ajout = N.bouton(
           tr(
             m && m.automate ? '+ État' : ctx.options.pert ? '+ Étape' : '+ Nœud',
             m && m.automate ? '+ State' : ctx.options.pert ? '+ Stage' : '+ Node',
           ),
           'petit',
           function () {
-            var r = cv.svg.getBoundingClientRect(),
+            const r = cv.svg.getBoundingClientRect(),
               p = cv.point({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
-            var q = A.disposition.placeLibre(
+            const q = A.disposition.placeLibre(
               p,
               m.noeuds.map(function (n) {
                 return { x: n.x, y: n.y, l: 44, h: 44 };
@@ -568,13 +578,13 @@
   }
 
   function statique(modele) {
-    var m = N.copie(modele);
+    const m = N.copie(modele);
     placer(m, false);
-    var svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
+    const svg = N.svg('svg', { class: 'atelier-svg statique', role: 'img' });
     dessiner(N.svg('g', null, svg), m, false);
-    var b = cadre(m);
+    const b = cadre(m);
     svg.setAttribute('viewBox', b.x + ' ' + b.y + ' ' + b.l + ' ' + b.h);
-    svg.setAttribute('width', Math.round(b.l));
+    svg.setAttribute('width', String(Math.round(b.l)));
     return svg;
   }
 

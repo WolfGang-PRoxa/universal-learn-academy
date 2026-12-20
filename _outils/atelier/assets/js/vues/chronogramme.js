@@ -1,3 +1,5 @@
+// Fichier généré depuis chronogramme.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · vue « chronogramme » (interface)
    --------------------------------------------------------------------------
@@ -10,21 +12,22 @@
    cases de niveaux différents, le repère de l'état (marques) sur l'impulsion ;
    graduations remplace les instants par les bits à coder.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
 
   // Nom d'un état : les trois états par défaut (editeurs/chronogramme.js) suivent la langue
-  var ETATS_EN = { Exécution: 'Running', Prêt: 'Ready', Bloqué: 'Blocked' };
+  const ETATS_EN = { Exécution: 'Running', Prêt: 'Ready', Bloqué: 'Blocked' };
   function libelleEtat(t) {
     return A.langue() === 'en' && ETATS_EN[t] ? ETATS_EN[t] : t;
   }
 
   function classeEtat(m, code) {
-    var i = m.etats.findIndex(function (e) {
+    const i = m.etats.findIndex(function (e) {
       return e.code === code;
     });
     return i < 0 ? '' : 'etat-' + Math.min(i, 5);
@@ -44,28 +47,28 @@
 
   // Contenu d'une case : couleur de l'état, ou, en tracé de signal, palier, front et repère
   function remplirCase(td, m, l, k, o) {
-    var c = l.cases[k];
-    var repere = td.classList.contains('repere');
+    const c = l.cases[k];
+    const repere = td.classList.contains('repere');
     if (!(o && o.niveaux)) {
       td.className = 'chrono-case ' + (c ? classeEtat(m, c) : 'vide') + (repere ? ' repere' : '');
       return;
     }
     td.className = 'chrono-case signal' + (c ? ' peinte' : ' vide') + (repere ? ' repere' : '');
     td.innerHTML = '';
-    var niv = niveauDe(o, c);
+    const niv = niveauDe(o, c);
     if (niv == null) return;
-    var y = hauteur(niv);
+    const y = hauteur(niv);
     td.style.setProperty('--y', y + '%');
     td.appendChild(el('span', 'chrono-palier'));
-    var prec = k > 0 ? niveauDe(o, l.cases[k - 1]) : null;
+    const prec = k > 0 ? niveauDe(o, l.cases[k - 1]) : null;
     if (prec != null && prec !== niv) {
-      var y0 = hauteur(prec);
-      var f = el('span', 'chrono-front');
+      const y0 = hauteur(prec);
+      const f = el('span', 'chrono-front');
       f.style.setProperty('--y0', Math.min(y, y0) + '%');
       f.style.setProperty('--h', Math.abs(y - y0) + '%');
       td.appendChild(f);
     }
-    var marque = c && o.marques && o.marques[c];
+    const marque = c && o.marques && o.marques[c];
     if (marque) td.appendChild(el('span', 'chrono-marque ' + (niv < 0 ? 'dessous' : 'dessus'), marque));
   }
   function nbCases(m) {
@@ -86,11 +89,11 @@
   // Une graduation toutes les « saut » cases : assez espacées pour ne pas se chevaucher (une colonne
   // de 1,9rem loge trois chiffres), et sur des valeurs rondes (0, 200, 400… plutôt que 0, 150, 300…)
   function sautDe(m, largeur) {
-    var long = Math.max(String(m.debut).length, String(m.fin).length),
+    const long = Math.max(String(m.debut).length, String(m.fin).length),
       pas = pasDe(m);
-    var saut = Math.max(1, Math.ceil((long * 0.48 + 0.3) / largeur));
+    let saut = Math.max(1, Math.ceil((long * 0.48 + 0.3) / largeur));
     function ronde(v) {
-      var f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
+      const f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
       return [1, 2, 5].some(function (x) {
         return Math.abs(f - x) < 1e-6;
       });
@@ -100,12 +103,12 @@
   }
 
   function grille(m, avecCases, o) {
-    var signal = Boolean(o && o.niveaux);
-    var t = el('table', 'chrono-grille' + (signal ? ' signal' : '') + (nbCases(m) > 120 ? ' dense' : ''));
-    var etiquettes = A.editeurs.chronogramme.graduationsDe(o, nbCases(m));
-    var tete = el('thead'),
+    const signal = Boolean(o && o.niveaux);
+    const t = el('table', 'chrono-grille' + (signal ? ' signal' : '') + (nbCases(m) > 120 ? ' dense' : ''));
+    const etiquettes = A.editeurs.chronogramme.graduationsDe(o, nbCases(m));
+    const tete = el('thead'),
       rangee = el('tr');
-    var pas = pasDe(m),
+    const pas = pasDe(m),
       n = nbCases(m),
       largeur = largeurCase(n),
       saut = sautDe(m, largeur);
@@ -113,7 +116,7 @@
     rangee.appendChild(el('th', 'chrono-coin'));
     // Une graduation plus large que sa colonne déborde sur la suivante, laissée vide, sans l'élargir
     function graduation(classe, k, valeur) {
-      var th = el('th', classe, saut > 1 ? null : String(valeur));
+      const th = el('th', classe, saut > 1 ? null : String(valeur));
       if (saut > 1 && k % saut === 0) th.appendChild(el('span', 'chrono-graduation', String(valeur)));
       return th;
     }
@@ -123,23 +126,23 @@
       });
       rangee.appendChild(el('th', 'chrono-temps fin'));
     } else {
-      for (var k = 0; k < n; k++) rangee.appendChild(graduation('chrono-temps', k, m.debut + k * pas));
+      for (let k = 0; k < n; k++) rangee.appendChild(graduation('chrono-temps', k, m.debut + k * pas));
       rangee.appendChild(graduation('chrono-temps fin', n, m.fin));
     }
     tete.appendChild(rangee);
     t.appendChild(tete);
-    var corps = el('tbody');
+    const corps = el('tbody');
     m.lignes.forEach(function (l, i) {
-      var r = el('tr');
+      const r = el('tr');
       r.setAttribute('data-nom', l.nom);
-      var th = el('th', 'chrono-nom');
+      const th = el('th', 'chrono-nom');
       th.appendChild(avecCases ? avecCases.nom(l, i) : document.createTextNode(l.nom));
       r.appendChild(th);
       l.cases.forEach(function (c, k) {
-        var td = el('td', 'chrono-case' + (saut > 1 && k % saut === 0 && !etiquettes ? ' repere' : ''));
+        const td = el('td', 'chrono-case' + (saut > 1 && k % saut === 0 && !etiquettes ? ' repere' : ''));
         remplirCase(td, m, l, k, o);
         td.setAttribute('data-case', i + ':' + k);
-        var etat = c
+        const etat = c
           ? libelleEtat(
               (
                 m.etats.find(function (e) {
@@ -164,15 +167,15 @@
   // Pastille d'un état : sa couleur, ou, en tracé de signal, un petit palier à sa hauteur
   function pastille(m, code, o) {
     if (!(o && o.niveaux) || !code) return el('span', 'chrono-pastille ' + (code ? classeEtat(m, code) : 'gomme'));
-    var p = el('span', 'chrono-pastille signal');
+    const p = el('span', 'chrono-pastille signal');
     p.style.setProperty('--y', hauteur(niveauDe(o, code)) + '%');
     return p;
   }
 
   function legende(m, o) {
-    var d = el('div', 'chrono-legende');
+    const d = el('div', 'chrono-legende');
     m.etats.forEach(function (e) {
-      var x = el('span', 'chrono-etiquette');
+      const x = el('span', 'chrono-etiquette');
       x.appendChild(pastille(m, e.code, o));
       x.appendChild(el('span', null, libelleEtat(e.libelle) + ' (' + e.code + ')'));
       d.appendChild(x);
@@ -181,15 +184,15 @@
   }
 
   function creer(conteneur, ctx) {
-    var m = null,
-      ro = ctx.lectureSeule,
-      derniers = null,
+    let m = null;
+    const ro = ctx.lectureSeule;
+    let derniers = null,
       pinceau = null,
-      peinture = null,
-      o = ctx.options || {};
-    var racine = el('div', 'atelier-chrono' + (ro ? ' lecture' : ''));
-    var palette = el('div', 'chrono-palette');
-    var zone = el('div', 'chrono-zone');
+      peinture = null;
+    const o = ctx.options || {};
+    const racine = el('div', 'atelier-chrono' + (ro ? ' lecture' : ''));
+    const palette = el('div', 'chrono-palette');
+    const zone = el('div', 'chrono-zone');
     racine.appendChild(palette);
     racine.appendChild(zone);
     conteneur.appendChild(racine);
@@ -210,7 +213,7 @@
       )
         pinceau = m.etats[0] ? m.etats[0].code : '';
       m.etats.concat([{ code: '', libelle: tr('Gomme', 'Eraser') }]).forEach(function (e) {
-        var b = el('button', 'chrono-pinceau' + (pinceau === e.code ? ' actif' : ''));
+        const b = el('button', 'chrono-pinceau' + (pinceau === e.code ? ' actif' : ''));
         b.type = 'button';
         b.appendChild(pastille(m, e.code, o));
         b.appendChild(el('span', null, libelleEtat(e.libelle)));
@@ -225,14 +228,14 @@
 
     // Une grille plus large que la zone : ses cases rétrécissent pour tenir, jusqu'au plancher
     function ajusterLargeur() {
-      var t = zone.querySelector('.chrono-grille'),
+      const t = zone.querySelector('.chrono-grille'),
         td = t && t.querySelector('.chrono-case');
-      var dispo = zone.clientWidth;
+      const dispo = zone.clientWidth;
       if (!td || !dispo || t.scrollWidth <= dispo) return;
-      var n = nbCases(m),
+      const n = nbCases(m),
         w = td.getBoundingClientRect().width;
-      var autre = t.getBoundingClientRect().width - n * w;
-      var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const autre = t.getBoundingClientRect().width - n * w;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       t.style.setProperty(
         '--chrono-case',
         Math.max(plancher(n), Math.floor(((dispo - autre - 2) / n / rem) * 100) / 100) + 'rem',
@@ -261,7 +264,7 @@
               ? null
               : {
                   nom: function (l, i) {
-                    var b = N.bouton(
+                    const b = N.bouton(
                       l.nom,
                       'chrono-bouton-nom',
                       function (e) {
@@ -281,24 +284,24 @@
 
     // Peinture au glisser
     zone.addEventListener('pointerdown', function (e) {
-      var td = e.target.closest && e.target.closest('[data-case]');
+      const td = e.target.closest && e.target.closest('[data-case]');
       if (!td) return;
       if (ctx.surClicElement) {
-        var r = td.closest('tr');
+        const r = td.closest('tr');
         ctx.surClicElement(r.getAttribute('data-nom'), e);
       }
       if (ro) return;
       e.preventDefault();
-      var p = td.getAttribute('data-case').split(':').map(Number);
-      var actuel = m.lignes[p[0]].cases[p[1]];
+      const p = td.getAttribute('data-case').split(':').map(Number);
+      const actuel = m.lignes[p[0]].cases[p[1]];
       peinture = { valeur: actuel === pinceau ? null : pinceau || null, derniere: p };
       peindre(td);
       zone.setPointerCapture(e.pointerId);
     });
     zone.addEventListener('pointermove', function (e) {
       if (!peinture) return;
-      var sous = document.elementFromPoint(e.clientX, e.clientY);
-      var td = sous && sous.closest && sous.closest('[data-case]');
+      const sous = document.elementFromPoint(e.clientX, e.clientY);
+      const td = sous && sous.closest && sous.closest('[data-case]');
       if (td && zone.contains(td)) peindreJusque(td);
     });
     function finir() {
@@ -311,11 +314,11 @@
     zone.addEventListener('pointercancel', finir);
     // Un glissé rapide saute des cases : on remplit celles qu'il a franchies sur la même ligne
     function peindreJusque(td) {
-      var p = td.getAttribute('data-case').split(':').map(Number),
+      const p = td.getAttribute('data-case').split(':').map(Number),
         d = peinture.derniere;
       if (d[0] === p[0]) {
-        for (var k = d[1], sens = p[1] > d[1] ? 1 : -1; k !== p[1]; k += sens) {
-          var c = zone.querySelector('[data-case="' + p[0] + ':' + k + '"]');
+        for (let k = d[1], sens = p[1] > d[1] ? 1 : -1; k !== p[1]; k += sens) {
+          const c = zone.querySelector('[data-case="' + p[0] + ':' + k + '"]');
           if (c) peindre(c);
         }
       }
@@ -323,19 +326,19 @@
       peinture.derniere = p;
     }
     function peindre(td) {
-      var p = td.getAttribute('data-case').split(':').map(Number);
+      const p = td.getAttribute('data-case').split(':').map(Number);
       if (m.lignes[p[0]].cases[p[1]] === peinture.valeur) return;
-      var l = m.lignes[p[0]];
+      const l = m.lignes[p[0]];
       l.cases[p[1]] = peinture.valeur;
       remplirCase(td, m, l, p[1], o);
       // En tracé de signal, le front de la case suivante change aussi
-      var suivante = td.nextElementSibling;
+      const suivante = td.nextElementSibling;
       if (o.niveaux && suivante && suivante.hasAttribute('data-case')) remplirCase(suivante, m, l, p[1] + 1, o);
       ctx.modifie(m, false);
     }
 
     function editerLigne(i, e) {
-      var l = m.lignes[i];
+      const l = m.lignes[i];
       A.formulaire.ouvrir(racine, {
         x: e && e.clientX ? e.clientX + 8 : null,
         y: e && e.clientY ? e.clientY + 8 : null,
@@ -369,10 +372,10 @@
       });
     }
     function bouger(i, sens) {
-      var j = i + sens;
+      const j = i + sens;
       if (j < 0 || j >= m.lignes.length) return;
       A.formulaire.fermer(false);
-      var t = m.lignes[i];
+      const t = m.lignes[i];
       m.lignes[i] = m.lignes[j];
       m.lignes[j] = t;
       dessiner();
@@ -387,7 +390,7 @@
           { nom: 'pas', libelle: tr("Durée d'une case", 'Cell duration'), valeur: String(pasDe(m)) },
         ],
         surValider: function (v) {
-          var d = Number(v.debut),
+          const d = Number(v.debut),
             f = Number(v.fin),
             p = Number(v.pas),
             ancien = pasDe(m);
@@ -401,8 +404,8 @@
           if ((f - d) / p > 120) return '120 cases au plus.';
           // Chaque nouvelle case reprend l'état qu'avait la ligne à son premier instant
           m.lignes.forEach(function (l) {
-            var c = [];
-            for (var t = d; t < f; t += p)
+            const c = [];
+            for (let t = d; t < f; t += p)
               c.push(t >= m.debut && t < m.fin ? l.cases[Math.floor((t - m.debut) / ancien)] : null);
             l.cases = c;
           });
@@ -439,15 +442,15 @@
             tr('+ Ligne', '+ Line'),
             'petit',
             function () {
-              var i = m.lignes.length + 1;
+              let i = m.lignes.length + 1;
               while (
                 m.lignes.some(function (l) {
                   return l.nom === 'P' + i;
                 })
               )
                 i++;
-              var c = [];
-              for (var k = nbCases(m); k > 0; k--) c.push(null);
+              const c = [];
+              for (let k = nbCases(m); k > 0; k--) c.push(null);
               m.lignes.push({ nom: 'P' + i, cases: c });
               dessiner();
               ctx.modifie(m, true);
@@ -471,16 +474,16 @@
         appliquer([]);
       },
       focus: function () {
-        var b = palette.querySelector('button');
+        const b = palette.querySelector('button');
         if (b) b.focus();
       },
     };
   }
 
   function statique(modele, options) {
-    var d = el('div', 'atelier-chrono lecture');
+    const d = el('div', 'atelier-chrono lecture');
     d.appendChild(legende(modele, options));
-    var z = el('div', 'chrono-zone');
+    const z = el('div', 'chrono-zone');
     z.appendChild(grille(modele, null, options));
     d.appendChild(z);
     return d;

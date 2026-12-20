@@ -1,3 +1,5 @@
+// Fichier généré depuis claude.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · Claude (Atelier.claudeAtelier)
    --------------------------------------------------------------------------
@@ -8,20 +10,21 @@
      chaque remarque peut viser un élément du dessin, qui s'éclaire.
    Sans serveur, la demande complète est copiée pour claude.ai.
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     tr = A.tr;
   function Q() {
     return window.QuizApp || null;
   }
 
   function contexte(esp) {
-    var c = esp.ctx,
+    const c = esp.ctx,
       ed = esp.ed;
-    var controles = ed.controler(esp.modele, esp.options, esp.config.tests) || [];
-    var details = ed.description + '\n\nSyntaxe :\n' + texteHtml(ed.aide || '');
+    const controles = ed.controler(esp.modele, esp.options, esp.config.tests) || [];
+    let details = ed.description + '\n\nSyntaxe :\n' + texteHtml(ed.aide || '');
     if (Object.keys(esp.options || {}).length) details += "\nOptions de l'exercice : " + JSON.stringify(esp.options);
     if (controles.length)
       details +=
@@ -35,7 +38,7 @@
       details +=
         "\nL'exercice consiste à repérer les erreurs du diagramme fourni (ci-dessous) en posant des remarques sur ses éléments :\n" +
         ed.ecrire(esp.depart, esp.options);
-    var solution = esp.solutionTexte || '';
+    let solution = esp.solutionTexte || '';
     if (esp.config.attendu)
       solution =
         (solution ? solution + '\n\n' : '') +
@@ -63,15 +66,15 @@
   }
 
   function texteHtml(h) {
-    var q = Q();
+    const q = Q();
     if (q && q.outils && q.outils.texteDe) return q.outils.texteDe(h);
-    var d = document.createElement('div');
+    const d = document.createElement('div');
     d.innerHTML = h;
     return d.textContent;
   }
 
   function demandeHorsLigne(esp, consigne) {
-    var c = contexte(esp).question;
+    const c = contexte(esp).question;
     return (
       "Je travaille un TD de licence informatique et j'ai besoin de ton aide de tuteur. " +
       tr('Réponds en français, en me tutoyant.', 'Answer in English (the exercise is in French).') +
@@ -98,8 +101,8 @@
   }
 
   function copierEtOuvrir(texte, messageOk) {
-    var q = Q();
-    var copie = q && q.outils ? q.outils.copier(texte) : navigator.clipboard.writeText(texte);
+    const q = Q();
+    const copie = q && q.outils ? q.outils.copier(texte) : navigator.clipboard.writeText(texte);
     return copie
       .then(function () {
         if (q && q.outils)
@@ -114,7 +117,7 @@
   }
 
   function aide(esp) {
-    var q = Q();
+    const q = Q();
     esp.etat.conversation = esp.etat.conversation || { session: null, messages: [] };
     if (!q || !q.claude) {
       copierEtOuvrir(demandeHorsLigne(esp, tr('Ma question : ', 'My question: ')));
@@ -125,6 +128,7 @@
       sousTitre: esp.ctx.section ? esp.ctx.section() : '',
       conversation: esp.etat.conversation,
       route: 'atelier/aide',
+      // Question d'atelier : mêmes champs que celle d'un quiz, sauf la note et le numéro (l'identifiant)
       contexte: function () {
         return contexte(esp);
       },
@@ -142,7 +146,7 @@
         return demandeHorsLigne(esp, tr('Ma demande : ' + message, 'My request: ' + message));
       },
       suggestions: function () {
-        var s = [
+        const s = [
           {
             libelle: tr('Par où commencer ?', 'Where to start?'),
             message: tr(
@@ -182,7 +186,7 @@
   }
 
   function corriger(esp) {
-    var q = Q(),
+    const q = Q(),
       C = q && q.connexion;
     if (!C || !C.claudeDisponible || !C.claudeDisponible()) {
       copierEtOuvrir(
@@ -200,11 +204,11 @@
       );
       return;
     }
-    var s = esp.section('correction', tr('Correction de ' + A.nomIa(), A.nomIa() + '’s marking'), 'correction');
+    const s = esp.section('correction', tr('Correction de ' + A.nomIa(), A.nomIa() + '’s marking'), 'correction');
     s.appendChild(
       N.el('p', 'atelier-aide attente', tr(A.nomIa() + ' corrige le travail…', A.nomIa() + ' is marking the work…')),
     );
-    var ctx = contexte(esp);
+    const ctx = contexte(esp);
     C.json('POST', 'atelier/corriger', {
       page: C.page(),
       editeur: esp.config.editeur,

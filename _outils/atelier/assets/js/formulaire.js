@@ -1,3 +1,5 @@
+// Fichier généré depuis formulaire.ts par app/scripts/outils-ts.mjs (npm run outils-ts) :
+// modifier le .ts, jamais ce fichier.
 /* ==========================================================================
    Atelier · formulaire flottant (Atelier.formulaire)
    --------------------------------------------------------------------------
@@ -17,17 +19,18 @@
      actions: [{ libelle, action(valeurs) }]   boutons supplémentaires
    })
    ========================================================================== */
+
 (function (A) {
   'use strict';
 
-  var N = A.noyau,
+  const N = A.noyau,
     el = N.el,
     tr = A.tr;
-  var ouvert = null;
+  let ouvert = null;
 
   function fermer(valider) {
     if (!ouvert) return;
-    var o = ouvert;
+    const o = ouvert;
     if (valider && !o.appliquer()) return;
     ouvert = null;
     document.removeEventListener('pointerdown', o.surClicDehors, true);
@@ -40,17 +43,17 @@
   function ouvrir(parent, options) {
     fermer(true);
     if (ouvert) return null;
-    var boite = el('div', 'atelier-formulaire');
+    const boite = el('div', 'atelier-formulaire');
     boite.setAttribute('role', 'dialog');
     boite.setAttribute('aria-label', tr(options.titre || 'Modifier', options.titre || 'Edit'));
     if (options.titre) boite.appendChild(el('p', 'atelier-formulaire-titre', options.titre));
-    var champs = {};
-    var erreur = el('p', 'atelier-formulaire-erreur');
+    const champs = {};
+    const erreur = el('p', 'atelier-formulaire-erreur');
     erreur.hidden = true;
 
     (options.champs || []).forEach(function (c, i) {
-      var ligne = el('label', 'atelier-champ' + (c.type === 'case' ? ' case' : ''));
-      var entree;
+      const ligne = el('label', 'atelier-champ' + (c.type === 'case' ? ' case' : ''));
+      let entree;
       if (c.type === 'zone') {
         entree = el('textarea');
         entree.rows = c.lignes || 4;
@@ -59,7 +62,7 @@
       } else if (c.type === 'choix') {
         entree = el('select');
         (c.options || []).forEach(function (o) {
-          var opt = el('option', null, o[1]);
+          const opt = el('option', null, o[1]);
           opt.value = o[0];
           entree.appendChild(opt);
         });
@@ -96,7 +99,7 @@
     boite.appendChild(erreur);
 
     function valeurs() {
-      var v = {};
+      const v = {};
       Object.keys(champs).forEach(function (k) {
         v[k] = champs[k].type === 'checkbox' ? champs[k].checked : champs[k].value;
       });
@@ -104,7 +107,7 @@
     }
     function appliquer() {
       if (!options.surValider) return true;
-      var r = options.surValider(valeurs());
+      const r = options.surValider(valeurs());
       if (typeof r === 'string') {
         erreur.textContent = r;
         erreur.hidden = false;
@@ -113,11 +116,11 @@
       return true;
     }
 
-    var barre = el('div', 'atelier-formulaire-actions');
+    const barre = el('div', 'atelier-formulaire-actions');
     if (options.surSupprimer) {
       barre.appendChild(
         N.bouton(tr('Supprimer', 'Delete'), 'petit discret danger', function () {
-          var o = ouvert;
+          const o = ouvert;
           ouvert = null;
           document.removeEventListener('pointerdown', o.surClicDehors, true);
           window.removeEventListener('resize', o.recaler);
@@ -162,11 +165,11 @@
 
     parent.appendChild(boite);
     // Position : près du point demandé, sans sortir du parent (recalée si la fenêtre change de taille)
-    var rp0 = parent.getBoundingClientRect();
-    var dx = (options.x != null ? options.x : rp0.left + rp0.width / 2) - rp0.left;
-    var dy = (options.y != null ? options.y : rp0.top + 40) - rp0.top;
+    const rp0 = parent.getBoundingClientRect();
+    const dx = (options.x != null ? options.x : rp0.left + rp0.width / 2) - rp0.left;
+    const dy = (options.y != null ? options.y : rp0.top + 40) - rp0.top;
     function recaler() {
-      var rp = parent.getBoundingClientRect(),
+      const rp = parent.getBoundingClientRect(),
         l = boite.offsetWidth,
         h = boite.offsetHeight;
       boite.style.left = Math.max(8, Math.min(dx, rp.width - l - 8)) + 'px';
@@ -178,7 +181,13 @@
     function surClicDehors(e) {
       if (!boite.contains(e.target)) fermer(true);
     }
-    ouvert = { boite: boite, options: options, appliquer: appliquer, surClicDehors: surClicDehors, recaler: recaler };
+    ouvert = {
+      boite: boite,
+      options: options,
+      appliquer: appliquer,
+      surClicDehors: surClicDehors,
+      recaler: recaler,
+    };
     setTimeout(function () {
       if (ouvert && ouvert.boite === boite) document.addEventListener('pointerdown', surClicDehors, true);
     }, 0);
