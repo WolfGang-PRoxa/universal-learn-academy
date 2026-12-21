@@ -6,6 +6,7 @@
 
    Ce que fait ce script, pour que les pages restent simples à écrire :
    - thème clair/sombre (bouton dans la barre, choix mémorisé), bascule en cercle ;
+     appui long sur le bouton : selon le système ;
    - icône maison vers l'accueil général (cible du premier lien du fil) ;
    - précédent et suivant, dans l'application de bureau seulement ;
    - bouton GitHub (appui long : menu), lien vers le projet en pied de page,
@@ -43,6 +44,15 @@
 
   /* Thème ------------------------------------------------------------------ */
 
+  // Trois choix (2.17.0), comme dans les paramètres de l'application : selon le système
+  // (« Selon Windows » sous Windows), clair ou sombre. Le bouton de la barre bascule entre
+  // clair et sombre ; un appui long revient à « selon le système ».
+  type ChoixTheme = 'systeme' | 'clair' | 'sombre';
+  const THEME_HOTE: Record<ChoixTheme, string> = { systeme: 'system', clair: 'light', sombre: 'dark' };
+  function choixDepuisHote(valeur: string | undefined): ChoixTheme {
+    return valeur === 'light' ? 'clair' : valeur === 'dark' ? 'sombre' : 'systeme';
+  }
+
   function lireTheme() {
     try {
       return localStorage.getItem(CLE_THEME);
@@ -50,31 +60,47 @@
       return null;
     }
   }
-  function ecrireTheme(valeur: string) {
+  function ecrireTheme(valeur: ChoixTheme) {
     try {
-      localStorage.setItem(CLE_THEME, valeur);
+      if (valeur === 'systeme') localStorage.removeItem(CLE_THEME);
+      else localStorage.setItem(CLE_THEME, valeur);
     } catch (e) {
       /* stockage indisponible */
     }
   }
+  function systemeSombre() {
+    return Boolean(
+      (window.matchMedia as typeof matchMedia | undefined) && matchMedia('(prefers-color-scheme: dark)').matches,
+    );
+  }
   function themeEffectif() {
     if (racine.dataset.theme) return racine.dataset.theme;
-    return (window.matchMedia as typeof matchMedia | undefined) && matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'sombre'
-      : 'clair';
+    return systemeSombre() ? 'sombre' : 'clair';
   }
 
   // Application installée (agent utilisateur « StudiesApp/… ») : le thème est le réglage
   // « Selon Windows / Clair / Sombre » de ses paramètres (2.14.0), appliqué par l'hôte à
-  // toutes les fenêtres (prefers-color-scheme suit). Le bouton de la barre le change par un
-  // message que l'hôte lit dans la console ; l'hôte appelle ensuite window.ulaTheme() dans
-  // chaque page, qui retire alors son thème forcé. Sans l'hôte, le choix reste mémorisé ici.
+  // toutes les fenêtres (prefers-color-scheme suit) et annoncé dans l'agent utilisateur
+  // (« ULA-theme/system »). Le menu de la barre le change par un message que l'hôte lit dans
+  // la console ; l'hôte appelle ensuite window.ulaTheme(choix) dans chaque page, qui retire
+  // alors son thème forcé et refait l'infobulle du bouton. Sans l'hôte, le choix reste mémorisé ici
+  // (aucune valeur : selon le système).
   const themeDeLHote = /\bStudiesApp\//.test(navigator.userAgent);
   const themeMemorise = themeDeLHote ? null : lireTheme();
-  if (themeMemorise === 'clair' || themeMemorise === 'sombre') racine.dataset.theme = themeMemorise;
+  let choixTheme: ChoixTheme = themeDeLHote
+    ? choixDepuisHote((navigator.userAgent.match(/\bULA-theme\/(\w+)/) || [])[1])
+    : themeMemorise === 'clair' || themeMemorise === 'sombre'
+      ? themeMemorise
+      : 'systeme';
+  if (!themeDeLHote && choixTheme !== 'systeme') racine.dataset.theme = choixTheme;
+  racine.dataset.choixTheme = choixTheme;
   let relibellerTheme: (() => void) | null = null;
-  window.ulaTheme = function () {
+  window.ulaTheme = function (choix?: string) {
     delete racine.dataset.theme;
+    if (choix) {
+      choixTheme = choixDepuisHote(choix);
+      racine.dataset.choixTheme = choixTheme;
+    }
     if (relibellerTheme) relibellerTheme();
   };
 
@@ -135,6 +161,11 @@
     fr: {
       themeClair: 'Passer en thème clair',
       themeSombre: 'Passer en thème sombre',
+      themeAstuce: 'Appui long : {choix}',
+      themeActuel: 'Thème actuel : {choix}',
+      themeAnnonce: 'Thème : {choix}',
+      themeSysteme: 'selon le système',
+      themeWindows: 'selon Windows',
       soutienTitre: "Soutenir Universal Learn Academy : m'offrir un café (Buy Me a Coffee)",
       soutienAria: 'Offrir un café sur Buy Me a Coffee',
       soutien: 'Offrir un café',
@@ -186,6 +217,11 @@
     en: {
       themeClair: 'Switch to light theme',
       themeSombre: 'Switch to dark theme',
+      themeAstuce: 'Long press: {choix}',
+      themeActuel: 'Current theme: {choix}',
+      themeAnnonce: 'Theme: {choix}',
+      themeSysteme: 'match system',
+      themeWindows: 'match Windows',
       soutienTitre: 'Support Universal Learn Academy: buy me a coffee (Buy Me a Coffee)',
       soutienAria: 'Buy me a coffee on Buy Me a Coffee',
       soutien: 'Buy me a coffee',
@@ -266,26 +302,7 @@
     const barre = document.querySelector<HTMLElement>('.barre');
     if (!barre) return;
 
-    const bouton = creer('button', 'bouton-icone bouton-theme');
-    bouton.type = 'button';
-    function libelle() {
-      const texte = themeEffectif() === 'sombre' ? tb('themeClair') : tb('themeSombre');
-      bouton.setAttribute('aria-label', texte);
-      bouton.title = texte;
-    }
-    bouton.addEventListener('click', function () {
-      const suivant = themeEffectif() === 'sombre' ? 'clair' : 'sombre';
-      function appliquer() {
-        racine.dataset.theme = suivant;
-        if (themeDeLHote) console.info('__ula_theme__:' + (suivant === 'sombre' ? 'dark' : 'light'));
-        else ecrireTheme(suivant);
-        libelle();
-      }
-      basculer(bouton, appliquer);
-    });
-    relibellerTheme = libelle;
-    libelle();
-    relibeller.push(libelle);
+    const theme = installerTheme();
     installerHistorique(barre);
     installerQuiz(barre);
     installerSoutien(barre);
@@ -293,7 +310,7 @@
     installerAccueil(barre);
     installerAide(barre);
     installerParametres(barre);
-    barre.appendChild(bouton);
+    barre.appendChild(theme);
     installerQuitter(barre);
     afficherSynchro();
   }
@@ -479,6 +496,62 @@
       racine.classList.remove('bascule-theme');
     }
     transition.finished.then(fin, fin);
+  }
+
+  // Thème : un clic bascule entre clair et sombre, en cercle depuis le bouton ; un appui
+  // long (2.17.0) revient à « selon le système » (« Selon Windows » sous Windows), comme le
+  // menu caché du bouton GitHub. L'infobulle l'indique sur sa seconde ligne.
+  function installerTheme() {
+    const bouton = creer('button', 'bouton-icone bouton-theme');
+    bouton.type = 'button';
+
+    function nomSysteme() {
+      return /Windows/.test(navigator.userAgent) ? tb('themeWindows') : tb('themeSysteme');
+    }
+    function libelle() {
+      const texte = themeEffectif() === 'sombre' ? tb('themeClair') : tb('themeSombre');
+      bouton.setAttribute('aria-label', texte);
+      bouton.title = texte;
+      bouton.dataset.infobulleAstuce = (choixTheme === 'systeme' ? tb('themeActuel') : tb('themeAstuce')).replace(
+        '{choix}',
+        nomSysteme(),
+      );
+    }
+    relibellerTheme = libelle;
+    libelle();
+    relibeller.push(libelle);
+
+    function choisir(choix: ChoixTheme) {
+      if (choix === choixTheme) return;
+      // Apparence visée : connue sauf « selon le système » dans l'application, où la page
+      // ne voit que le thème imposé par l'hôte (elle suivra quand il l'aura appliqué)
+      const avant = themeEffectif();
+      const apres = choix !== 'systeme' ? choix : themeDeLHote ? avant : systemeSombre() ? 'sombre' : 'clair';
+      function appliquer() {
+        choixTheme = choix;
+        racine.dataset.choixTheme = choix;
+        if (choix === 'systeme') delete racine.dataset.theme;
+        else racine.dataset.theme = choix;
+        if (themeDeLHote) console.info('__ula_theme__:' + THEME_HOTE[choix]);
+        else ecrireTheme(choix);
+        libelle();
+      }
+      if (apres === avant) appliquer();
+      else basculer(bouton, appliquer);
+    }
+
+    bouton.addEventListener('click', function () {
+      choisir(themeEffectif() === 'sombre' ? 'clair' : 'sombre');
+    });
+    appuiLong(bouton, {
+      surAppui: function () {
+        const bulle = document.getElementById('ula-infobulle');
+        if (bulle) bulle.classList.remove('visible');
+        choisir('systeme');
+        annoncer(tb('themeAnnonce').replace('{choix}', nomSysteme()));
+      },
+    });
+    return bouton;
   }
 
   // Icône maison, à droite : l'accueil général, cible du premier lien du fil
@@ -1204,8 +1277,11 @@
     function fermer() {
       if (menu.hidden || menu.classList.contains('se-ferme')) return;
       menu.classList.add('se-ferme');
+      // Fin de l'animation ou délai de secours, une seule fois : rien si le menu a été
+      // rouvert entre-temps (sinon le délai le refermerait aussitôt)
       const fait = function () {
         menu.removeEventListener('animationend', fait);
+        if (!menu.classList.contains('se-ferme')) return;
         menu.classList.remove('se-ferme');
         menu.hidden = true;
         a.setAttribute('aria-expanded', 'false');

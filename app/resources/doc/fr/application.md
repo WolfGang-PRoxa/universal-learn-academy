@@ -37,4 +37,4 @@ Dans la documentation, **Ctrl+F** place le curseur dans la recherche. Dans le pa
 
 ## La barre du haut
 
-Sur chaque page, la barre du haut donne accès à l’accueil, au thème clair ou sombre, aux paramètres (roue dentée), à l’aide (**?**) et, si la synchronisation est en place, au bouton nuage.
+Sur chaque page, la barre du haut donne accès à l’accueil, au thème clair ou sombre (appui long : selon Windows), aux paramètres (roue dentée), à l’aide (**?**) et, si la synchronisation est en place, au bouton nuage.

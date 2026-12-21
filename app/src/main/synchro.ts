@@ -20,11 +20,12 @@
 
    ULA_SYNCHRO_INTERVALLE_MS (essais) raccourcit l'intervalle de 30 minutes. */
 
-import { app, BrowserWindow, Notification, ipcMain, nativeTheme, powerMonitor, screen } from 'electron';
+import { app, BrowserWindow, Notification, ipcMain, powerMonitor, screen } from 'electron';
 import type { IpcMainInvokeEvent, WebContents } from 'electron';
 import os from 'node:os';
 
 import * as chemins from './chemins';
+import * as fond from './fond-fenetre';
 import * as moteur from './synchro-git';
 import type { InfosDepot } from './synchro-git';
 import { langue, t, tn } from './i18n';
@@ -266,7 +267,7 @@ function proposer(): Promise<boolean> {
     title: t('p.synchro.titre'),
     autoHideMenuBar: true,
     useContentSize: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1b1c20' : '#ffffff',
+    backgroundColor: fond.couleur(fond.FOND_PANNEAU),
     icon: chemins.ICONE,
     webPreferences: {
       preload: chemins.pont('proposition'),
@@ -277,6 +278,7 @@ function proposer(): Promise<boolean> {
   });
   f.setMenu(null);
   f.studiesAnnexe = true; // pas une fenêtre de cours (fenetres.js)
+  fond.declarer(f, fond.FOND_PANNEAU);
   f.webContents.on('will-navigate', (e) => e.preventDefault());
   f.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   let choix: ChoixProposition = 'plus-tard';

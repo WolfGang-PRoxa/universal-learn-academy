@@ -55,6 +55,7 @@ import { ID_APP, URL_RELEASES } from './depot';
 import * as logger from './logger';
 import type { ErrorOptions } from './logger';
 import * as smoothScroll from './smooth-scroll';
+import * as fond from './fond-fenetre';
 import * as whatsNew from './whats-new';
 import type {
   CursusExemple,
@@ -163,22 +164,33 @@ function annoncerInfobulle(): void {
 }
 // Réglage « affichage.theme » (2.14.0) : « system » (selon Windows, par défaut), « light »
 // ou « dark ». nativeTheme.themeSource l'applique à toutes les fenêtres : leurs pages
-// suivent prefers-color-scheme. Le bouton soleil/lune de la barre des cours (cours.js) le
-// change par un message de console « __ula_theme__:dark » ; chaque page reçoit ensuite
-// window.ulaTheme(), qui retire le thème qu'elle avait forcé pour son animation.
+// suivent prefers-color-scheme, et leur fond aussi (fond-fenetre.ts, 2.17.0). Le bouton de
+// thème de la barre des cours (cours.js) ouvre un menu des trois choix (2.17.0) ; il change
+// le réglage par un message de console « __ula_theme__:dark » ; chaque page reçoit ensuite
+// window.ulaTheme('dark'), qui retire le thème qu'elle avait forcé pour son animation et
+// coche le choix dans son menu. Le choix figure aussi dans l'agent utilisateur
+// (« ULA-theme/system »), pour les pages ouvertes ensuite.
 const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
 const MARQUE_THEME = '__ula_theme__:';
 function themeValide(v: unknown): Theme {
   return THEMES.includes(v as Theme) ? (v as Theme) : 'system';
 }
+function themeChoisi(): Theme {
+  return themeValide(reglages.lire().affichage.theme);
+}
 function appliquerTheme(): void {
-  nativeTheme.themeSource = themeValide(reglages.lire().affichage.theme);
+  nativeTheme.themeSource = themeChoisi();
 }
 function annoncerTheme(): void {
   appliquerTheme();
+  const theme = themeChoisi();
+  if (agentDeBase) session.defaultSession.setUserAgent(agentUtilisateur());
   for (const f of BrowserWindow.getAllWindows()) {
     if (f.isDestroyed()) continue;
-    f.webContents.executeJavaScript('window.ulaTheme && window.ulaTheme()', false).catch(() => {});
+    if (agentDeBase) f.webContents.setUserAgent(agentUtilisateur());
+    f.webContents
+      .executeJavaScript(`window.ulaTheme && window.ulaTheme(${JSON.stringify(theme)})`, false)
+      .catch(() => {});
   }
 }
 function changerTheme(theme: string): void {
@@ -193,6 +205,8 @@ app.on('web-contents-created', (_e, contenu) => {
   });
 });
 appliquerTheme();
+// Le fond des fenêtres suit lui aussi le thème affiché, sans relancer (fond-fenetre.ts)
+fond.suivre();
 
 // Réglage « affichage.scroll » (2.14.1) : défilement désactivé, par défaut ou fluide, dans
 // toutes les pages de l'application, vues intégrées comprises (smooth-scroll.ts)
@@ -239,7 +253,7 @@ function fenetrePreparation(
     maximizable: false,
     frame: false,
     show: false,
-    backgroundColor: sombre ? '#131417' : '#fafaf8',
+    backgroundColor: fond.couleur(fond.FOND_PAGE, sombre),
     icon: chemins.ICONE,
     webPreferences: { sandbox: true, contextIsolation: true },
   });
@@ -500,7 +514,7 @@ function ouvrirGuide(): void {
 // (« ULA-langue/en ») : cours.js (barre du haut) et l'accueil.
 let agentDeBase: string | null = null;
 function agentUtilisateur(): string {
-  return `${agentDeBase} StudiesApp/${app.getVersion()} ULA-langue/${i18n.langue()} ULA-infobulle/${delaiInfobulle()}`;
+  return `${agentDeBase} StudiesApp/${app.getVersion()} ULA-langue/${i18n.langue()} ULA-infobulle/${delaiInfobulle()} ULA-theme/${themeChoisi()}`;
 }
 
 // Changement de langue : agent utilisateur de toutes les pages, barre du haut et

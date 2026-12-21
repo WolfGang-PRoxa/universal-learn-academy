@@ -41,8 +41,9 @@ interface HljsCharte {
 }
 
 interface Window {
-  /** L'hôte a appliqué son thème : la page retire le sien. */
-  ulaTheme(): void;
+  /** L'hôte a appliqué son thème (« system », « light » ou « dark ») : la page retire le
+   *  sien et refait l'infobulle du bouton de thème. */
+  ulaTheme(choix?: string): void;
   /** Langue de l'application changée : la barre est refaite (et ula:langue est émis). */
   ulaLangue(code: string): void;
   ulaLangueCourante(): string;

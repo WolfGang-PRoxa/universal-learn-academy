@@ -11,9 +11,10 @@
    (fenetres.js) ne la compte pas parmi les fenêtres de cours.
    ========================================================================== */
 
-import { BrowserWindow, nativeTheme, screen, shell } from 'electron';
+import { BrowserWindow, screen, shell } from 'electron';
 
 import * as chemins from './chemins';
+import * as fond from './fond-fenetre';
 import type { Rectangle } from '../shared/api';
 
 type Taille = { width: number; height: number };
@@ -94,12 +95,13 @@ export function creer(o: OptionsAnnexe): BrowserWindow {
     title: o.titre,
     autoHideMenuBar: true,
     useContentSize: !redim,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? (redim ? '#131417' : '#1b1c20') : redim ? '#fafaf8' : '#ffffff',
+    backgroundColor: fond.couleur(redim ? fond.FOND_PAGE : fond.FOND_PANNEAU),
     icon: chemins.ICONE,
     webPreferences: { preload: o.preload, contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   f.setMenu(null);
   f.studiesAnnexe = true;
+  fond.declarer(f, redim ? fond.FOND_PAGE : fond.FOND_PANNEAU);
   f.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//i.test(url)) void shell.openExternal(url);
     return { action: 'deny' };

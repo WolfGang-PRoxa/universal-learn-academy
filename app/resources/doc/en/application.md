@@ -37,4 +37,4 @@ In the documentation, **Ctrl+F** moves the cursor to the search box. In the guid
 
 ## The top bar
 
-On every page, the top bar gives access to the home page, the light or dark theme, the settings (gear), the help (**?**) and, when sync is set up, the cloud button.
+On every page, the top bar gives access to the home page, the light or dark theme (long press: match Windows), the settings (gear), the help (**?**) and, when sync is set up, the cloud button.

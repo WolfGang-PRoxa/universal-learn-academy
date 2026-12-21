@@ -148,7 +148,7 @@ export const fr = {
   'p.theme.sombre': 'Sombre',
   'p.theme.note': 'Thème : {nom}',
   'p.theme.aide':
-    'S’applique à toutes les fenêtres : cours, accueil, paramètres et documentation. Le bouton soleil ou lune de la barre des cours change aussi ce réglage.',
+    'S’applique à toutes les fenêtres : cours, accueil, paramètres et documentation. Le bouton soleil ou lune de la barre des cours bascule entre clair et sombre ; un appui long revient à « Selon Windows ».',
   'p.echelle.auto': 'Automatique (100 %)',
   'p.echelle.libelle': 'Échelle',
   'p.echelle.note': 'Échelle de l’interface : {v} %',

@@ -4,7 +4,7 @@ Ce dossier fixe **une seule apparence et une seule structure** pour tous les cou
 
 Principe : une page de cours ne contient que du contenu balisé avec les composants décrits ici. Toute l'apparence vient de `assets/cours.css`, tout le comportement de `assets/cours.ts` (compilé en `assets/cours.js`, le fichier que chargent les pages). Pour changer le rendu de tous les cours, on modifie ces deux sources, jamais une page.
 
-> Pour voir chaque composant rendu, ouvrir `composants.html` dans un navigateur. Le bouton en haut à droite bascule entre thème clair et thème sombre.
+> Pour voir chaque composant rendu, ouvrir `composants.html` dans un navigateur. Le bouton en haut à droite bascule entre thème clair et thème sombre ; un appui long revient au thème du système.
 
 ## Contenu du dossier
 
@@ -99,7 +99,7 @@ L'ordre est fixe, c'est celui du modèle :
 7. Facultatif : `h2.sans-numero` « Références », quand la source en cite.
 8. `nav.pagination`, puis `footer.pied`. Tant que le chapitre voisin n'existe pas, le lien correspondant pointe vers `index.html` ou est omis.
 
-`cours.js` produit la numérotation, le sommaire, les ancres, la durée de lecture, la barre de progression, le bouton de thème, le bouton GitHub (appui long : favori, partage, issue), le lien vers le projet en pied de page, les infobulles, et l'habillage des blocs de code et des tableaux. On ne les écrit pas à la main. Un attribut `title` suffit pour une infobulle ; `data-infobulle-astuce` ajoute une seconde ligne. Pour un autre bouton à appui long : `window.ulaAppuiLong(element, { surAppui, avantClic, bloquerMenu })`.
+`cours.js` produit la numérotation, le sommaire, les ancres, la durée de lecture, la barre de progression, le bouton de thème (appui long : selon le système), le bouton GitHub (appui long : favori, partage, issue), le lien vers le projet en pied de page, les infobulles, et l'habillage des blocs de code et des tableaux. On ne les écrit pas à la main. Un attribut `title` suffit pour une infobulle ; `data-infobulle-astuce` ajoute une seconde ligne. Pour un autre bouton à appui long : `window.ulaAppuiLong(element, { surAppui, avantClic, bloquerMenu })`.
 
 Quand un quiz porte sur la page (voir `_outils/quiz/README.md`), l'en-tête `<head>` contient `<link rel="quiz" href="../generated_quizzes/quiz-….html" title="Quiz · …">` : `cours.js` ajoute alors un bouton « Quiz » dans la barre, ou un menu s'il y a plusieurs quiz.
 
@@ -260,3 +260,4 @@ Pour une nouvelle matière, ajouter une ligne dans la section 2 de `cours.css`, 
 - **1.6**, 23 septembre 2026 : TD interactifs et exemples manipulables avec l'atelier (`_outils/atelier/`) : ligne du tableau « Quel composant », variante TD ; `verifier.py` reconnaît les pages de l'atelier et ignore les modèles quand il parcourt un dossier.
 - **1.17**, 12 novembre 2026 : réorganisation ula. Les pages vont dans `explore/<domaine>/<cours>/generated_courses/` (charte à `../../../../_outils/charte/`), chaque cours a sa fiche `ula-cours.json` ; `index_niveau.py` produit les accueils de domaine (`explore/<domaine>/index.html`) et l'accueil général ; le fil d'Ariane commence par « ULA », puis le domaine ; `verifier.py` l'exige et accepte les liens écrits depuis la racine du serveur (`/_outils/…`, `/explore/…`), propres aux pages de l'espace d'un profil (`ULA_RACINE` donne la racine des données quand les outils sont livrés à part).
 - **1.18**, 27 novembre 2026 : bouton GitHub dans la barre (le chat du logo, queue qui ondule et tête qui s'incline au survol ; appui long : menu favori, partage, issue), mécanisme d'appui long réutilisable (`window.ulaAppuiLong`), lien vers le projet en pied de page, bouton Quitter dans l'application installée, infobulles à la charte à la place des `title` du système (délai réglé dans l'application), ascenseur de la page posé par-dessus le contenu (la barre de défilement du système ne prend plus de largeur) et barres fines à la charte dans les panneaux qui défilent.
+- **1.19**, 21 décembre 2026 : appui long sur le bouton de thème : retour au thème du système (« Selon Windows » sous Windows), indiqué en seconde ligne de l'infobulle. Dans l'application, le choix est le réglage de ses paramètres.

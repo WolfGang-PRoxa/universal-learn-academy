@@ -146,7 +146,7 @@ export const en: Record<CleTexte, string> = {
   'p.theme.sombre': 'Dark',
   'p.theme.note': 'Theme: {nom}',
   'p.theme.aide':
-    'Applies to every window: courses, home page, settings and documentation. The sun or moon button in the course bar also changes this setting.',
+    'Applies to every window: courses, home page, settings and documentation. The sun or moon button in the course bar switches between light and dark; a long press goes back to “Match Windows”.',
   'p.echelle.auto': 'Automatic (100 %)',
   'p.echelle.libelle': 'Scale',
   'p.echelle.note': 'Interface scale: {v} %',

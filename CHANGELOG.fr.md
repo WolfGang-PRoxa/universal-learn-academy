@@ -6,6 +6,17 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-21
+
+### Modifié
+
+- Thème : un appui long sur le bouton de thème de la barre des cours revient à « Selon Windows » (l'infobulle l'indique, comme les options cachées du bouton GitHub) ; un clic bascule toujours entre clair et sombre.
+
+### Corrigé
+
+- Thème : le fond des fenêtres suit le thème et le mode de Windows sans relancer ; un redimensionnement ne montre plus l'ancienne couleur.
+- Barre des cours : un menu (GitHub) rouvert pendant sa fermeture ne se referme plus aussitôt.
+
 ## [2.16.0] - 2026-12-20
 
 ### Modifications
@@ -334,7 +345,8 @@ Les changements notables d'Universal Learn Academy sont notés dans ce fichier. 
 - Première application installable, nommée Studies (Electron, electron-builder, electron-updater) : mise à jour automatique au démarrage, fenêtre au lancement réglable, raccourcis Bureau, menu Démarrer ou dossier choisi, connexion à Claude par Claude Code ou par une clé d'API chiffrée. Installeur NSIS et AppImage avec leurs fichiers `.blockmap`, publiés par la GitHub CLI.
 - Données personnelles exclues des exécutables, avec un contrôle qui fait échouer la construction.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.16.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/universal-learn-academy/compare/v2.17.0...HEAD
+[2.17.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.17.0
 [2.16.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.16.0
 [2.15.0]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.15.0
 [2.14.2]: https://github.com/WolfGang-PRoxa/universal-learn-academy/releases/tag/v2.14.2
